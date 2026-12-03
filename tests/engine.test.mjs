@@ -63,6 +63,8 @@ test('Astro build outputs complete docs/ with Restaurant JSON-LD, base-prefixed 
     'images/catering-feast.png',
     'images/crest-1964.webp',
     'images/heritage-terrace.webp',
+    'images/ig-open-post.jpg',
+    'images/ig-careers-post.jpg',
     'favicon.svg',
     'robots.txt',
   ]) {
