@@ -5,7 +5,7 @@ import path from 'node:path';
 
 const root = path.resolve(import.meta.dirname, '..');
 const wasmPath = path.join(root, 'public', 'wasm', 'cevapi_engine.wasm');
-const distDir = path.join(root, 'dist');
+const distDir = path.join(root, 'docs');
 
 async function loadWasm() {
   const bytes = fs.readFileSync(wasmPath);
@@ -40,9 +40,9 @@ test('Rust/Wasm cevapi_engine calculates exact integer-cent AUD pricing, GST, ca
   assert.equal(ex.estimate_prep_minutes(2, 1), 21);
 });
 
-test('Astro build outputs complete dist/ with Restaurant JSON-LD, base-prefixed assets, and Wasm binary', () => {
+test('Astro build outputs complete docs/ with Restaurant JSON-LD, base-prefixed assets, .nojekyll, and Wasm binary', () => {
   const indexHtmlPath = path.join(distDir, 'index.html');
-  assert.ok(fs.existsSync(indexHtmlPath), 'dist/index.html must exist after npm run build');
+  assert.ok(fs.existsSync(indexHtmlPath), 'docs/index.html must exist after npm run build');
   const html = fs.readFileSync(indexHtmlPath, 'utf8');
 
   assert.match(html, /The Ćevapi Project/);
@@ -54,6 +54,7 @@ test('Astro build outputs complete dist/ with Restaurant JSON-LD, base-prefixed 
   assert.match(html, /\/the-cevapi-project\/images\/catering-feast\.png/);
 
   for (const rel of [
+    '.nojekyll',
     'wasm/cevapi_engine.wasm',
     'images/hero-cevapi.png',
     'images/fico-laneway.png',
@@ -62,6 +63,6 @@ test('Astro build outputs complete dist/ with Restaurant JSON-LD, base-prefixed 
     'favicon.svg',
     'robots.txt',
   ]) {
-    assert.ok(fs.existsSync(path.join(distDir, rel)), `Missing dist asset: ${rel}`);
+    assert.ok(fs.existsSync(path.join(distDir, rel)), `Missing docs asset: ${rel}`);
   }
 });

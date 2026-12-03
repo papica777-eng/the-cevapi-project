@@ -12,12 +12,12 @@ from pathlib import Path
 from playwright.async_api import async_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
-DIST_DIR = ROOT / "dist"
+DIST_DIR = ROOT / "docs"
 ART_DIR = Path(r"C:\Users\papic\.gemini\antigravity\brain\8646c4bb-224f-48da-98c4-c67f30ef2f06")
 
 
 class _BaseMountHandler(http.server.SimpleHTTPRequestHandler):
-    """Serve dist/ mounted at /the-cevapi-project/ to mirror GitHub Pages base path."""
+    """Serve docs/ mounted at /the-cevapi-project/ to mirror GitHub Pages base path."""
 
     def translate_path(self, path: str) -> str:
         clean = path.split("?", 1)[0].split("#", 1)[0]
