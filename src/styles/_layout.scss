@@ -88,6 +88,13 @@
   display: flex;
   align-items: center;
   gap: 0.65rem;
+  flex-shrink: 0;
+
+  @media (max-width: 540px) {
+    a.btn--ghost {
+      display: none;
+    }
+  }
 }
 
 .hero {
