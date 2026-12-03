@@ -48,18 +48,21 @@ test('Astro build outputs complete docs/ with Restaurant JSON-LD, base-prefixed 
   assert.match(html, /The Ćevapi Project/);
   assert.match(html, /15 Dhanga Djeembana Walk/);
   assert.match(html, /"@type":"Restaurant"/);
-  assert.match(html, /\/the-cevapi-project\/images\/hero-cevapi\.png/);
-  assert.match(html, /\/the-cevapi-project\/images\/fico-laneway\.png/);
-  assert.match(html, /\/the-cevapi-project\/images\/chimbi-claypot\.png/);
-  assert.match(html, /\/the-cevapi-project\/images\/catering-feast\.png/);
+  assert.match(html, /\/images\/hero-cevapi\.png/);
+  assert.match(html, /\/images\/fico-laneway\.png/);
+  assert.match(html, /\/images\/chimbi-claypot\.png/);
+  assert.match(html, /\/images\/catering-feast\.png/);
 
   for (const rel of [
     '.nojekyll',
+    'CNAME',
     'wasm/cevapi_engine.wasm',
     'images/hero-cevapi.png',
     'images/fico-laneway.png',
     'images/chimbi-claypot.png',
     'images/catering-feast.png',
+    'images/crest-1964.webp',
+    'images/heritage-terrace.webp',
     'favicon.svg',
     'robots.txt',
   ]) {

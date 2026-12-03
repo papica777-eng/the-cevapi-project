@@ -17,12 +17,10 @@ ART_DIR = Path(r"C:\Users\papic\.gemini\antigravity\brain\8646c4bb-224f-48da-98c
 
 
 class _BaseMountHandler(http.server.SimpleHTTPRequestHandler):
-    """Serve docs/ mounted at /the-cevapi-project/ to mirror GitHub Pages base path."""
+    """Serve docs/ mounted at / to mirror custom domain cevapi.digitalworldau.com."""
 
     def translate_path(self, path: str) -> str:
         clean = path.split("?", 1)[0].split("#", 1)[0]
-        if clean.startswith("/the-cevapi-project"):
-            clean = clean[len("/the-cevapi-project") :] or "/"
         if clean == "/":
             clean = "/index.html"
         return str((DIST_DIR / clean.lstrip("/")).resolve())
@@ -36,7 +34,7 @@ async def verify() -> None:
     port = httpd.server_address[1]
     t = threading.Thread(target=httpd.serve_forever, daemon=True)
     t.start()
-    url = f"http://127.0.0.1:{port}/the-cevapi-project/"
+    url = f"http://127.0.0.1:{port}/"
 
     errors: list[str] = []
     failed_reqs: list[str] = []
