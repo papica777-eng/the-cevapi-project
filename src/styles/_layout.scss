@@ -1,0 +1,291 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+.container {
+  width: min(100% - 2rem, $container-max);
+  margin-inline: auto;
+
+  @include up(md) {
+    width: min(100% - 3rem, $container-max);
+  }
+}
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: $z-header;
+  backdrop-filter: blur(14px);
+  background: rgba($color-charcoal, 0.88);
+  border-bottom: 1px solid $color-border-subtle;
+}
+
+.header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 0;
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+
+  &__badge {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, $color-ochre, $color-ajvar);
+    display: grid;
+    place-items: center;
+    font-family: $font-display;
+    font-size: 1.2rem;
+    color: $color-charcoal;
+    box-shadow: 0 4px 14px rgba($color-ochre, 0.35);
+  }
+
+  &__text {
+    display: flex;
+    flex-direction: column;
+    strong {
+      font-family: $font-display;
+      font-size: 1.08rem;
+      letter-spacing: -0.01em;
+    }
+    span {
+      font-family: $font-mono;
+      font-size: 0.68rem;
+      color: $color-ochre;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+  }
+}
+
+.site-nav {
+  display: none;
+  gap: 1.4rem;
+  align-items: center;
+
+  @include up(lg) {
+    display: flex;
+  }
+
+  a {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: $color-cream-muted;
+    transition: color 0.16s ease;
+
+    &:hover {
+      color: $color-ochre-bright;
+    }
+  }
+}
+
+.header-cta {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.hero {
+  position: relative;
+  padding: 3.5rem 0 4.5rem;
+  overflow: hidden;
+
+  @include up(lg) {
+    padding: 5.2rem 0 6rem;
+  }
+}
+
+.hero-grid {
+  display: grid;
+  gap: 2.5rem;
+  align-items: center;
+
+  @include up(lg) {
+    grid-template-columns: 1.08fr 0.92fr;
+    gap: 3.5rem;
+  }
+}
+
+.hero-title {
+  font-size: clamp(2.5rem, 5.4vw, 4.45rem);
+  line-height: 1.03;
+  color: $color-cream;
+
+  em {
+    font-style: italic;
+    color: $color-ochre-bright;
+  }
+}
+
+.hero-lead {
+  margin-top: 1.25rem;
+  font-size: clamp(1.02rem, 1.4vw, 1.18rem);
+  color: $color-cream-muted;
+  max-width: 56ch;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  margin-top: 2rem;
+}
+
+.hero-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.85rem;
+  margin-top: 2.4rem;
+  padding-top: 1.6rem;
+  border-top: 1px solid $color-border-subtle;
+}
+
+.hero-media {
+  position: relative;
+  border-radius: $radius-lg;
+  overflow: hidden;
+  border: 1px solid rgba($color-ochre, 0.35);
+  box-shadow: 0 32px 72px rgba(0, 0, 0, 0.65);
+
+  img {
+    width: 100%;
+    aspect-ratio: 16 / 11;
+    object-fit: cover;
+  }
+
+  &__caption {
+    position: absolute;
+    left: 1rem;
+    right: 1rem;
+    bottom: 1rem;
+    background: rgba($color-charcoal, 0.88);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba($color-ochre, 0.35);
+    border-radius: $radius-sm;
+    padding: 0.75rem 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.82rem;
+  }
+}
+
+.section-block {
+  padding: 4.5rem 0;
+  border-top: 1px solid $color-border-subtle;
+
+  @include up(lg) {
+    padding: 5.8rem 0;
+  }
+}
+
+.section-head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin-bottom: 2.5rem;
+  max-width: 68ch;
+
+  h2 {
+    font-size: clamp(2rem, 3.8vw, 3rem);
+    color: $color-cream;
+  }
+
+  p {
+    margin: 0;
+    color: $color-cream-muted;
+    font-size: 1.02rem;
+  }
+}
+
+.craft-grid {
+  display: grid;
+  gap: 2rem;
+  align-items: stretch;
+
+  @include up(lg) {
+    grid-template-columns: 1.15fr 0.85fr;
+  }
+}
+
+.craft-gallery {
+  display: grid;
+  gap: 1.25rem;
+
+  @include up(sm) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.craft-photo-card {
+  @include hearth-panel;
+  overflow: hidden;
+
+  img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+
+  &__body {
+    padding: 1.1rem 1.25rem;
+    h3 {
+      font-size: 1.22rem;
+      color: $color-ochre-bright;
+    }
+    p {
+      margin: 0.45rem 0 0;
+      font-size: 0.9rem;
+      color: $color-cream-muted;
+    }
+  }
+}
+
+.craft-pillars {
+  display: grid;
+  gap: 1rem;
+}
+
+.reviews-grid {
+  display: grid;
+  gap: 1.25rem;
+
+  @include up(md) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.visit-grid {
+  display: grid;
+  gap: 2rem;
+
+  @include up(lg) {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+  }
+}
+
+.site-footer {
+  border-top: 1px solid $color-border-subtle;
+  background: rgba($color-hearth, 0.9);
+  padding: 3rem 0 5.5rem;
+
+  @include up(md) {
+    padding: 3.2rem 0 4rem;
+  }
+}
+
+.footer-grid {
+  display: grid;
+  gap: 2rem;
+
+  @include up(md) {
+    grid-template-columns: 1.4fr 1fr 1fr;
+  }
+}

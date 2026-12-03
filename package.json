@@ -1,0 +1,23 @@
+{
+  "name": "the-cevapi-project",
+  "type": "module",
+  "version": "1.0.0",
+  "description": "The Ćevapi Project — Sovereign Melbourne Balkan Street Food & Charcoal Grill Platform (Astro 5 + Svelte 5 + Dart Sass + Rust/Wasm)",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "test": "node --test tests/engine.test.mjs",
+    "wasm:build": "cargo build --manifest-path rust-engine/Cargo.toml --target wasm32-unknown-unknown --release && node -e \"require('fs').copyFileSync('rust-engine/target/wasm32-unknown-unknown/release/cevapi_engine.wasm','public/wasm/cevapi_engine.wasm')\""
+  },
+  "dependencies": {
+    "@astrojs/svelte": "^7.0.0",
+    "astro": "^5.5.0",
+    "svelte": "^5.25.0"
+  },
+  "devDependencies": {
+    "sass": "^1.85.0",
+    "typescript": "^5.8.0"
+  }
+}

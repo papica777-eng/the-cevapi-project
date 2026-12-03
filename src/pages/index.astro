@@ -1,0 +1,365 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import LiveStatusBar from '../components/LiveStatusBar.svelte';
+import InteractiveMenuOrder from '../components/InteractiveMenuOrder.svelte';
+import CateringCalculator from '../components/CateringCalculator.svelte';
+import TableBookingWidget from '../components/TableBookingWidget.svelte';
+import { BUSINESS, REVIEWS, TRADING_HOURS } from '../data/business';
+
+const baseUrl = import.meta.env.BASE_URL || '/';
+const normalizedBase = baseUrl.replace(/\/+$/, '');
+const asset = (rel: string) => `${normalizedBase}/${rel.replace(/^\/+/, '')}`;
+---
+
+<BaseLayout>
+  <LiveStatusBar client:load />
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand-mark">
+        <span class="brand-mark__badge" aria-hidden="true">Ć</span>
+        <span class="brand-mark__text">
+          <strong>The Ćevapi Project</strong>
+          <span>Queen Victoria Market · Melbourne</span>
+        </span>
+      </a>
+
+      <nav class="site-nav" aria-label="Primary navigation">
+        <a href="#menu">Menu &amp; Order</a>
+        <a href="#craft">Our Craft &amp; Fićo</a>
+        <a href="#catering">Catering</a>
+        <a href="#reviews">Reviews</a>
+        <a href="#visit">Visit &amp; Book</a>
+      </nav>
+
+      <div class="header-cta">
+        <a
+          href={BUSINESS.uberEatsUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn--ghost btn--sm"
+        >
+          Uber Eats &nearr;
+        </a>
+        <a href="#menu" class="btn btn--primary btn--sm">Order Pickup</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- HERO SECTION -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="kicker">★ {BUSINESS.rating} ({BUSINESS.reviewCount} Reviews) · {BUSINESS.precinct}</div>
+          <h1 class="hero-title">
+            Melbourne’s <em>Charcoal</em> Ćevapi &amp; Wood-Fired Somun.
+          </h1>
+          <p class="hero-lead">
+            Founded by {BUSINESS.founder}. Hand-rolled skinless Bosnian beef sausages over live
+            hardwood embers, folded into blistered artisan <em>somun</em> bread with house-cultured
+            <em>kajmak</em> and roasted red pepper <em>ajvar</em>—served beside the iconic yellow
+            Zastava 750 on Dhanga Djeembana Walk.
+          </p>
+
+          <div class="hero-actions">
+            <a href="#menu" class="btn btn--primary">Build Pickup Order &rarr;</a>
+            <a href="#catering" class="btn btn--crimson">Book Melbourne Catering</a>
+            <a href="#visit" class="btn btn--ghost">Hours &amp; Map</a>
+          </div>
+
+          <div class="hero-stats">
+            <div class="stat-chip">
+              <strong>{BUSINESS.rating} ★</strong>
+              <span>{BUSINESS.reviewCount} Google Reviews</span>
+            </div>
+            <div class="stat-chip">
+              <strong>A$20–40</strong>
+              <span>Per person · Dine-in &amp; Takeaway</span>
+            </div>
+            <div class="stat-chip">
+              <strong>100% Craft</strong>
+              <span>House Somun, Ajvar &amp; Kajmak</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-media">
+          <img
+            src={asset('images/hero-cevapi.png')}
+            alt="Charcoal-grilled Bosnian beef ćevapi in puffed wood-fired somun flatbread with white kajmak and roasted ajvar"
+            width="960"
+            height="660"
+            fetchpriority="high"
+          />
+          <div class="hero-media__caption">
+            <div>
+              <strong>The Origigi — A$28.00</strong>
+              <div style="font-size:0.76rem;color:#c2b6a6;">10 ćevapi · wood-fired somun · kajmak · white onion</div>
+            </div>
+            <a href="#menu" class="btn btn--primary btn--sm">Order &rarr;</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MENU & INTERACTIVE PICKUP ENGINE -->
+    <section id="menu" class="section-block">
+      <div class="container">
+        <div class="section-head">
+          <span class="kicker">Click &amp; Collect · Exact AUD + 10% GST · Zero Shortcuts</span>
+          <h2>The Grill Menu &amp; Counter Order</h2>
+          <p>
+            Customise your somun soak, extra house kajmak or smoked ajvar, and generate a direct
+            grill counter pickup docket or jump straight to Uber Eats delivery.
+          </p>
+        </div>
+
+        <InteractiveMenuOrder client:load baseUrl={baseUrl} />
+      </div>
+    </section>
+
+    <!-- THE CRAFT & THE FICO STORY -->
+    <section id="craft" class="section-block">
+      <div class="container">
+        <div class="section-head">
+          <span class="kicker">Baščaršija Heritage in Melbourne CBD</span>
+          <h2>The Yellow Fićo &amp; Wood-Fired Discipline</h2>
+          <p>
+            No frozen buns, no industrial sauces. From the unmistakable 1970s ochre Zastava 750
+            parked outside on the bluestone walk to our small-batch cultured cheeses and fermented
+            peppers, every plate honours Balkan street craft.
+          </p>
+        </div>
+
+        <div class="craft-grid">
+          <div class="craft-gallery">
+            <article class="craft-photo-card">
+              <img
+                src={asset('images/fico-laneway.png')}
+                alt="Ochre yellow vintage Zastava 750 Fico parked outside The Cevapi Project in Melbourne laneway"
+                loading="lazy"
+              />
+              <div class="craft-photo-card__body">
+                <h3>The Ochre Fićo Landmark</h3>
+                <p>
+                  Inspired by Sunday drives across former Yugoslavia, our restored Zastava 750 sits
+                  steps from Queen Victoria Market at 15 Dhanga Djeembana Walk.
+                </p>
+              </div>
+            </article>
+
+            <article class="craft-photo-card">
+              <img
+                src={asset('images/chimbi-claypot.png')}
+                alt="Bosnian Chimbi baked minced beef and poached eggs with roasted red pepper ajvar in clay pot"
+                loading="lazy"
+              />
+              <div class="craft-photo-card__body">
+                <h3>Clay-Pot Chimbi &amp; Roasted Relish</h3>
+                <p>
+                  Slow-charred red capsicum ajvar, cultured young white cheese and poached organic
+                  eggs served blistering hot from terracotta pots.
+                </p>
+              </div>
+            </article>
+          </div>
+
+          <div class="craft-pillars">
+            <div class="hearth-card">
+              <span class="mono" style="font-size:0.72rem;color:#e89c1c;">01 · PUFFED ARTISAN SOMUN</span>
+              <h3 style="margin-top:0.35rem;font-size:1.28rem;">Steam-Fired to Drink the Jus</h3>
+              <p style="margin:0.5rem 0 0;color:#c2b6a6;font-size:0.92rem;">
+                True ćevapi rely on <em>somun</em>: blistered pocket flatbread briefly steamed above
+                the grill grates so its airy crumb absorbs the spiced beef roasting juices.
+              </p>
+            </div>
+
+            <div class="hearth-card">
+              <span class="mono" style="font-size:0.72rem;color:#e89c1c;">02 · HARDWOOD EMBER SEAR</span>
+              <h3 style="margin-top:0.35rem;font-size:1.28rem;">Hand-Rolled Skinless Sausages</h3>
+              <p style="margin:0.5rem 0 0;color:#c2b6a6;font-size:0.92rem;">
+                Coarse-ground prime Victorian beef rested for snap and juiciness, grilled hard and
+                fast without casings—finished strictly with sweet raw onion and kajmak.
+              </p>
+            </div>
+
+            <div class="hearth-card">
+              <span class="mono" style="font-size:0.72rem;color:#e89c1c;">03 · MORNING &amp; MARKET RITUALS</span>
+              <h3 style="margin-top:0.35rem;font-size:1.28rem;">From 7:00 AM Coffee to Saturday Dusk</h3>
+              <p style="margin:0.5rem 0 0;color:#c2b6a6;font-size:0.92rem;">
+                Stop by from 7 AM on market days for copper-pot <em>džezva</em> coffee and Red
+                Pogaccia, or swing through Saturday evenings until 8 PM for shared grill platters.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CATERING ESTIMATOR -->
+    <section id="catering" class="section-block">
+      <div class="container">
+        <div class="section-head">
+          <span class="kicker">Events · Studio Lunches · Celebrations (15–250+ Guests)</span>
+          <h2>Melbourne Balkan Feast Catering</h2>
+          <p>
+            Estimate your live event package per guest—complete with group volume discounts and
+            Australian GST breakdown—then send the brief straight to Goran’s kitchen team.
+          </p>
+        </div>
+
+        <div class="banner-photo">
+          <img
+            src={asset('images/catering-feast.png')}
+            alt="Full Balkan street-food catering banquet platter with grilled cevapi, pljeskavica, somun bread, kajmak and ajvar"
+            loading="lazy"
+          />
+        </div>
+
+        <CateringCalculator client:visible />
+      </div>
+    </section>
+
+    <!-- REVIEWS -->
+    <section id="reviews" class="section-block">
+      <div class="container">
+        <div class="section-head">
+          <span class="kicker">4.7 ★ Across 454 Reviews</span>
+          <h2>Word From the Laneway</h2>
+          <p>
+            Loved by early-morning Queen Victoria Market traders, CBD office crews and Balkan
+            purists hunting real Sarajevo charcoal smoke.
+          </p>
+        </div>
+
+        <div class="reviews-grid">
+          {REVIEWS.map((rev) => (
+            <article class="review-card">
+              <div>
+                <div class="review-card__stars" aria-label={`${rev.rating} out of 5 stars`}>
+                  {'★★★★★'.slice(0, rev.rating)}
+                </div>
+                <blockquote style="margin-top:0.75rem;">“{rev.quote}”</blockquote>
+              </div>
+              <footer>
+                <strong>{rev.author}</strong>
+                <span>{rev.source}</span>
+              </footer>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- VISIT & BOOKING -->
+    <section id="visit" class="section-block">
+      <div class="container">
+        <div class="section-head">
+          <span class="kicker">{BUSINESS.plusCode} · Queen Victoria Market Precinct</span>
+          <h2>Visit Dhanga Djeembana Walk</h2>
+          <p>
+            Dine-in, takeaway pickup, outdoor tables beside the Fićo, or late-afternoon delivery.
+            Note that the grill rests every Monday &amp; Wednesday alongside market schedule.
+          </p>
+        </div>
+
+        <div class="visit-grid">
+          <div class="hearth-card">
+            <h3 style="font-size:1.45rem;margin-bottom:0.85rem;">Trading Hours &amp; Direct Contacts</h3>
+            <table class="hours-table">
+              <tbody>
+                {TRADING_HOURS.map((h) => (
+                  <tr class={h.openHour === null ? 'is-closed' : ''}>
+                    <th>{h.dayName}</th>
+                    <td>{h.label}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+
+            <div style="margin-top:1.4rem;display:grid;gap:0.6rem;font-size:0.92rem;color:#c2b6a6;">
+              <div>
+                <strong style="color:#f5efe6;">Address:</strong> {BUSINESS.address}
+              </div>
+              <div>
+                <strong style="color:#f5efe6;">Kitchen Email:</strong>{' '}
+                <a href={`mailto:${BUSINESS.email}`} style="color:#ffb638;">
+                  {BUSINESS.email}
+                </a>
+              </div>
+              <div>
+                <strong style="color:#f5efe6;">Instagram:</strong>{' '}
+                <a
+                  href={BUSINESS.instagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style="color:#ffb638;"
+                >
+                  {BUSINESS.instagramHandle} &nearr;
+                </a>
+              </div>
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;gap:0.65rem;margin-top:1.35rem;">
+              <a
+                href={BUSINESS.mapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn--primary btn--sm"
+              >
+                Open in Google Maps &nearr;
+              </a>
+              <a
+                href={BUSINESS.uberEatsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn--ghost btn--sm"
+              >
+                Order on Uber Eats &nearr;
+              </a>
+            </div>
+          </div>
+
+          <TableBookingWidget client:visible />
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <div class="brand-mark" style="margin-bottom:0.85rem;">
+          <span class="brand-mark__badge" aria-hidden="true">Ć</span>
+          <span class="brand-mark__text">
+            <strong>{BUSINESS.name}</strong>
+            <span>{BUSINESS.address}</span>
+          </span>
+        </div>
+        <p style="margin:0;font-size:0.86rem;color:#c2b6a6;max-width:44ch;">
+          Handmade Bosnian charcoal ćevapi, clay-pot Chimbi and wood-fired somun in the heart of
+          Queen Victoria Market, Melbourne.
+        </p>
+      </div>
+
+      <div>
+        <strong style="display:block;margin-bottom:0.55rem;font-size:0.9rem;">Explore</strong>
+        <div style="display:grid;gap:0.38rem;font-size:0.86rem;color:#c2b6a6;">
+          <a href="#menu">Grill Menu &amp; Click-and-Collect</a>
+          <a href="#craft">Our Story &amp; The Yellow Fićo</a>
+          <a href="#catering">Melbourne Event Catering</a>
+          <a href="#visit">Trading Hours &amp; Location</a>
+        </div>
+      </div>
+
+      <div>
+        <strong style="display:block;margin-bottom:0.55rem;font-size:0.9rem;">Engine &amp; Service</strong>
+        <p class="mono" style="margin:0;font-size:0.74rem;color:#8c7f70;line-height:1.6;">
+          Pricing, bundle savings &amp; 10% AU GST verified deterministically in Rust/Wasm.<br />
+          Dine-in · Takeaway · Uber Eats · Walk-ins welcome.
+        </p>
+      </div>
+    </div>
+  </footer>
+</BaseLayout>

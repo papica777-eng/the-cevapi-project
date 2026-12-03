@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" fill="#0e0c0a"/>
+  <rect x="3" y="3" width="58" height="58" rx="11" fill="none" stroke="#e89c1c" stroke-width="2.5"/>
+  <path d="M16 38c0-9 7-15 16-15s16 6 16 15v5H16v-5z" fill="#e89c1c"/>
+  <rect x="20" y="27" width="24" height="7" rx="3" fill="#0e0c0a"/>
+  <circle cx="22" cy="45" r="4" fill="#c83724"/>
+  <circle cx="42" cy="45" r="4" fill="#c83724"/>
+  <text x="32" y="18" text-anchor="middle" font-family="Georgia,serif" font-size="11" font-weight="bold" fill="#f5efe6">Ć</text>
+</svg>

@@ -1,0 +1,40 @@
+// Design tokens — Sarajevo Charcoal, Fico Ochre & Somun Cream
+
+// Color Palette
+$color-charcoal: #0e0c0a;
+$color-hearth: #171310;
+$color-hearth-raised: #221c17;
+$color-slate: #2b241d;
+$color-border-subtle: rgba(245, 239, 230, 0.11);
+$color-border-strong: rgba(232, 156, 28, 0.42);
+
+$color-cream: #f5efe6;
+$color-cream-muted: #c2b6a6;
+$color-cream-dim: #8c7f70;
+
+$color-ochre: #e89c1c; // Vintage Zastava 750 Fico yellow-ochre
+$color-ochre-bright: #ffb638;
+$color-ajvar: #c83724;   // Fire-roasted capsicum relish
+$color-ajvar-dark: #972517;
+$color-brass: #d4a359;
+$color-herb: #498755;
+
+// Typography
+$font-display: 'Young Serif', Georgia, 'Times New Roman', serif;
+$font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+$font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+
+// Spacing & Radii
+$radius-xs: 6px;
+$radius-sm: 10px;
+$radius-md: 16px;
+$radius-lg: 24px;
+$radius-pill: 999px;
+
+$container-max: 1240px;
+
+// Z-index layers
+$z-header: 40;
+$z-cartbar: 55;
+$z-drawer: 80;
+$z-modal: 95;

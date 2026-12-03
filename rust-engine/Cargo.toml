@@ -1,0 +1,15 @@
+[package]
+name = "cevapi_engine"
+version = "1.0.0"
+edition = "2021"
+description = "Deterministic AUD integer-cent pricing, Australian GST, catering estimator, and kitchen prep-time Wasm kernel for The Cevapi Project"
+
+[lib]
+crate-type = ["cdylib"]
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

@@ -1,0 +1,168 @@
+@use 'tokens' as *;
+@use 'mixins' as *;
+
+.kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: $font-mono;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: $color-ochre-bright;
+  background: rgba($color-ochre, 0.12);
+  border: 1px solid rgba($color-ochre, 0.35);
+  border-radius: $radius-pill;
+  padding: 0.35rem 0.85rem;
+  width: fit-content;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.82rem 1.45rem;
+  border-radius: $radius-pill;
+  font-weight: 700;
+  font-size: 0.94rem;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+
+  &:active {
+    transform: translateY(1px);
+  }
+
+  &--primary {
+    background: linear-gradient(135deg, $color-ochre-bright, $color-ochre);
+    color: $color-charcoal;
+    box-shadow: 0 10px 26px rgba($color-ochre, 0.28);
+
+    &:hover {
+      background: $color-ochre-bright;
+      box-shadow: 0 12px 30px rgba($color-ochre, 0.4);
+    }
+  }
+
+  &--crimson {
+    background: linear-gradient(135deg, $color-ajvar, $color-ajvar-dark);
+    color: $color-cream;
+
+    &:hover {
+      background: $color-ajvar;
+    }
+  }
+
+  &--ghost {
+    background: rgba($color-cream, 0.05);
+    border-color: $color-border-subtle;
+    color: $color-cream;
+
+    &:hover {
+      border-color: $color-ochre;
+      color: $color-ochre-bright;
+    }
+  }
+
+  &--sm {
+    padding: 0.52rem 1rem;
+    font-size: 0.82rem;
+  }
+}
+
+.stat-chip {
+  strong {
+    display: block;
+    font-family: $font-display;
+    font-size: 1.45rem;
+    color: $color-cream;
+  }
+  span {
+    display: block;
+    font-size: 0.78rem;
+    color: $color-cream-dim;
+  }
+}
+
+.hearth-card {
+  @include hearth-panel;
+  padding: 1.4rem;
+}
+
+.review-card {
+  @include hearth-panel;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
+
+  &__stars {
+    color: $color-ochre-bright;
+    letter-spacing: 0.12em;
+    font-size: 0.95rem;
+  }
+
+  blockquote {
+    margin: 0;
+    color: $color-cream;
+    font-size: 0.96rem;
+    line-height: 1.62;
+  }
+
+  footer {
+    border-top: 1px solid $color-border-subtle;
+    padding-top: 0.85rem;
+    strong {
+      display: block;
+      font-size: 0.9rem;
+    }
+    span {
+      font-size: 0.78rem;
+      color: $color-cream-dim;
+    }
+  }
+}
+
+.hours-table {
+  width: 100%;
+  border-collapse: collapse;
+
+  tr {
+    border-bottom: 1px solid $color-border-subtle;
+  }
+  th,
+  td {
+    padding: 0.7rem 0.25rem;
+    text-align: left;
+    font-size: 0.93rem;
+  }
+  th {
+    font-weight: 600;
+    color: $color-cream;
+  }
+  td {
+    font-family: $font-mono;
+    font-size: 0.86rem;
+    text-align: right;
+    color: $color-cream-muted;
+  }
+  tr.is-closed td {
+    color: #ef6f62;
+  }
+}
+
+.banner-photo {
+  border-radius: $radius-md;
+  overflow: hidden;
+  border: 1px solid $color-border-subtle;
+  margin-bottom: 1.75rem;
+
+  img {
+    width: 100%;
+    max-height: 330px;
+    object-fit: cover;
+  }
+}
