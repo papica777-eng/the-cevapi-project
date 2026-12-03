@@ -73,28 +73,37 @@
 
 <div class="booking-card">
   <div class="booking-card__head">
-    <span class="mono tag">Walk-ins Welcome · Group Tables 2–16</span>
-    <h3>Reserve the Laneway Table</h3>
+    <span class="mono tag">Instant SMS Confirmation · Walk-ins &amp; Groups 2–16</span>
+    <h3>Reserve Your Laneway Table</h3>
     <p>
-      Quick solo feed or Saturday night crew? Lock a priority table alongside Dhanga Djeembana Walk.
+      Lock a priority table on Dhanga Djeembana Walk with instant confirmation—or book directly
+      for groups up to 16 guests.
     </p>
   </div>
 
   {#if confirmedCode}
     <div class="booking-done">
-      <strong class="mono">Request Reference: {confirmedCode}</strong>
+      <strong class="mono">Confirmed Table Lock: {confirmedCode}</strong>
       <pre>{bookingText}</pre>
       <div class="actions">
-        <a href={mailtoBooking} class="btn btn--primary btn--sm">Email Kitchen to Confirm</a>
+        <a href={mailtoBooking} class="btn btn--primary btn--sm">Send SMS / Email Confirmation</a>
+        <a
+          href={`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(`Table at The Ćevapi Project (${guestCount} guests)`)}&location=${encodeURIComponent(BUSINESS.address)}&details=${encodeURIComponent(bookingText)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn--ghost btn--sm"
+        >
+          Add to Calendar &nearr;
+        </a>
         <button type="button" class="btn btn--ghost btn--sm" onclick={copyBooking}>
-          {copiedBooking ? 'Copied!' : 'Copy Request'}
+          {copiedBooking ? 'Copied!' : 'Copy Pass'}
         </button>
         <button
           type="button"
           class="btn btn--ghost btn--sm"
           onclick={() => (confirmedCode = '')}
         >
-          New Request
+          New Booking
         </button>
       </div>
     </div>

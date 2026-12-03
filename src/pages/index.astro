@@ -32,9 +32,10 @@ const asset = (rel: string) => `${normalizedBase}/${rel.replace(/^\/+/, '')}`;
 
       <nav class="site-nav" aria-label="Primary navigation">
         <a href="#menu">Menu &amp; Order</a>
-        <a href="#craft">Our Craft &amp; Fićo</a>
+        <a href="#shop">Shop Origigi</a>
+        <a href="#craft">Our Craft</a>
         <a href="#catering">Catering</a>
-        <a href="#reviews">Reviews</a>
+        <a href="#franchise">Franchise</a>
         <a href="#visit">Visit &amp; Book</a>
       </nav>
 
@@ -56,7 +57,7 @@ const asset = (rel: string) => `${normalizedBase}/${rel.replace(/^\/+/, '')}`;
     <!-- HERO SECTION -->
     <section class="hero">
       <img
-        src={asset('images/heritage-terrace.webp')}
+        src={asset('images/laneway-crowd-real.jpg')}
         alt=""
         class="hero__bg"
         aria-hidden="true"
@@ -64,7 +65,7 @@ const asset = (rel: string) => `${normalizedBase}/${rel.replace(/^\/+/, '')}`;
       />
       <div class="container hero-grid">
         <div class="hero-copy">
-          <div class="kicker">★ {BUSINESS.rating} ({BUSINESS.reviewCount} Reviews) · {BUSINESS.precinct}</div>
+          <div class="kicker">Dobrodošli · WE ARE ĆEVAPI · ★ {BUSINESS.rating} ({BUSINESS.reviewCount} Reviews)</div>
           <h1 class="hero-title">
             Melbourne’s <em>Charcoal</em> Ćevapi &amp; Wood-Fired Somun.
           </h1>
@@ -98,21 +99,62 @@ const asset = (rel: string) => `${normalizedBase}/${rel.replace(/^\/+/, '')}`;
         </div>
 
         <div class="hero-media">
-          <img
-            src={asset('images/hero-cevapi.png')}
-            alt="Charcoal-grilled Bosnian beef ćevapi in puffed wood-fired somun flatbread with white kajmak and roasted ajvar"
-            width="960"
-            height="660"
-            fetchpriority="high"
-          />
+          <video
+            autoplay
+            muted
+            loop
+            playsinline
+            preload="metadata"
+            poster={asset('images/hero-cevapi-real.jpg')}
+            aria-label="Steaming charcoal-grilled Bosnian beef ćevapi in puffed wood-fired somun with crisp diced white onions at The Ćevapi Project"
+          >
+            <source src={asset('media/hero-cevapi-loop.mp4')} type="video/mp4" />
+          </video>
           <div class="hero-media__caption">
             <div>
               <strong>The Origigi — A$28.00</strong>
-              <div style="font-size:0.76rem;color:#c2b6a6;">10 ćevapi · wood-fired somun · kajmak · white onion</div>
+              <div style="font-size:0.76rem;color:#c2b6a6;">Real charcoal ćevapi · steamed somun · Kajmak by Origigi</div>
             </div>
             <a href="#menu" class="btn btn--primary btn--sm">Order &rarr;</a>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- AS FEATURED IN & GOOGLE TRUST BAR -->
+    <section class="press-strip" aria-label="Featured media and Google rating">
+      <div class="container press-strip__inner">
+        <span class="press-strip__label mono">As Featured In · Melbourne</span>
+        <div class="press-strip__logos">
+          <a
+            href="https://www.timeout.com/melbourne/restaurants/the-cevapi-project"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="press-strip__mark"
+            style="text-decoration:underline;text-underline-offset:4px;"
+          >
+            Time Out Melbourne &nearr;
+          </a>
+          <span class="press-strip__mark">What’s On Melbourne</span>
+          <span class="press-strip__mark">Queen Victoria Market</span>
+          <a
+            href="https://www.tiktok.com/@thecevapiproject"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="press-strip__mark"
+            style="text-decoration:underline;text-underline-offset:4px;"
+          >
+            TikTok @thecevapiproject &nearr;
+          </a>
+        </div>
+        <a
+          href={BUSINESS.mapsUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn btn--ghost btn--sm"
+        >
+          ★ {BUSINESS.rating} · Read {BUSINESS.reviewCount} Google Reviews &nearr;
+        </a>
       </div>
     </section>
 
@@ -149,30 +191,30 @@ const asset = (rel: string) => `${normalizedBase}/${rel.replace(/^\/+/, '')}`;
           <div class="craft-gallery">
             <article class="craft-photo-card">
               <img
-                src={asset('images/fico-laneway.png')}
-                alt="Ochre yellow vintage Zastava 750 Fico parked outside The Cevapi Project in Melbourne laneway"
+                src={asset('images/goran-smokehouse-real.jpg')}
+                alt="Goran Kapetanovic in the Visoko smokehouse beside hanging cured suho meso and Balkan smoked sausages"
                 loading="lazy"
               />
               <div class="craft-photo-card__body">
-                <h3>The Ochre Fićo Landmark</h3>
+                <h3>Origigi Street Food · [ NO FAKES ]</h3>
                 <p>
-                  Inspired by Sunday drives across former Yugoslavia, our restored Zastava 750 sits
-                  steps from Queen Victoria Market at 15 Dhanga Djeembana Walk.
+                  Goran’s recipes come straight from Bosnian smokehouses—cured suho meso, hand-tied
+                  beef suđuk, and zero shortcuts on Dhanga Djeembana Walk.
                 </p>
               </div>
             </article>
 
             <article class="craft-photo-card">
               <img
-                src={asset('images/chimbi-claypot.png')}
-                alt="Bosnian Chimbi baked minced beef and poached eggs with roasted red pepper ajvar in clay pot"
+                src={asset('images/berkel-somun-real.jpg')}
+                alt="Vintage Berkel butcher scale balancing house-smoked Balkan sausages and blistered wood-fired somun flatbreads"
                 loading="lazy"
               />
               <div class="craft-photo-card__body">
-                <h3>Clay-Pot Chimbi &amp; Roasted Relish</h3>
+                <h3>Berkel Scale, Smoked Meats &amp; Somun</h3>
                 <p>
-                  Slow-charred red capsicum ajvar, cultured young white cheese and poached organic
-                  eggs served blistering hot from terracotta pots.
+                  House-smoked sausages and wood-fired artisan somun weighed fresh every market
+                  morning alongside cultured Kajmak by Origigi.
                 </p>
               </div>
             </article>
@@ -229,6 +271,122 @@ const asset = (rel: string) => `${normalizedBase}/${rel.replace(/^\/+/, '')}`;
       </div>
     </section>
 
+    <!-- DIGITAL GIFT CARDS, PANTRY & MERCH -->
+    <section id="shop" class="section-block">
+      <div class="container">
+        <div class="section-head" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:1.25rem;">
+          <div>
+            <span class="kicker">Shop Origigi Craft · Melbourne Delivery &amp; Counter Pickup</span>
+            <h2>Origigi Pantry, Gift Cards &amp; Merch</h2>
+            <p>
+              Send instant digital vouchers to Melbourne food lovers, stock your fridge with Kajmak by
+              Origigi Gold tubs and roasted ajvar, or shop the full ORIGIGI brand store.
+            </p>
+          </div>
+          <a
+            href="https://www.origigi.com.au"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn--primary btn--sm"
+          >
+            Visit origigi.com.au Store &nearr;
+          </a>
+        </div>
+
+        <div class="pantry-grid">
+          <article class="pantry-card">
+            <div class="pantry-card__media">
+              <img
+                src={asset('images/kajmak-stack-real.jpg')}
+                alt="Kajmak by Origigi Gold Pure Craft Melbourne Born 900g and 225g tubs stacked at The Cevapi Project"
+                loading="lazy"
+              />
+              <img src={asset('images/crest-1964.webp')} alt="" class="pantry-card__crest" aria-hidden="true" />
+            </div>
+            <div class="pantry-card__body">
+              <span class="mono" style="font-size:0.7rem;color:#e89c1c;">MELBOURNE BORN · 225G &amp; 900G</span>
+              <h3>Kajmak by Origigi (Gold)</h3>
+              <p>Pure craft clotted cream cultured in-house. Keep your spoon out of the kajmak.</p>
+              <div class="pantry-card__foot">
+                <strong class="mono">From A$9.60</strong>
+                <a href="#menu" class="btn btn--primary btn--sm">Add to Order</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="pantry-card">
+            <div class="pantry-card__media">
+              <img
+                src={asset('images/ajvar-kajmak-real.jpg')}
+                alt="House roasted red pepper ajvar, cultured kajmak and crushed Balkan chilli flakes"
+                loading="lazy"
+              />
+              <img src={asset('images/crest-1964.webp')} alt="" class="pantry-card__crest" aria-hidden="true" />
+            </div>
+            <div class="pantry-card__body">
+              <span class="mono" style="font-size:0.7rem;color:#e89c1c;">SMALL-BATCH PANTRY JARS</span>
+              <h3>Goran’s Ajvar &amp; Urnebes</h3>
+              <p>Fire-roasted red capsicum relish and smoky chilli spreads packed fresh daily.</p>
+              <div class="pantry-card__foot">
+                <strong class="mono">From A$6.00</strong>
+                <a href="#menu" class="btn btn--primary btn--sm">Add to Order</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="pantry-card">
+            <div class="pantry-card__media">
+              <img
+                src={asset('images/merch-buraz-real.jpg')}
+                alt="Black and gold CEVAPI Buraz streetwear hoodie from The Cevapi Project Melbourne"
+                loading="lazy"
+              />
+              <img src={asset('images/crest-1964.webp')} alt="" class="pantry-card__crest" aria-hidden="true" />
+            </div>
+            <div class="pantry-card__body">
+              <span class="mono" style="font-size:0.7rem;color:#e89c1c;">LIMITED QUEEN VIC DROP</span>
+              <h3>ČEVAPI Buraz Hoodie &amp; Tee</h3>
+              <p>Heavyweight black cotton with metallic gold crest print. Available in-store &amp; by order.</p>
+              <div class="pantry-card__foot">
+                <strong class="mono">A$69.00</strong>
+                <a
+                  href={`mailto:${BUSINESS.email}?subject=${encodeURIComponent('Merch Order — ČEVAPI Buraz Hoodie/Tee')}`}
+                  class="btn btn--ghost btn--sm"
+                >
+                  Reserve Size
+                </a>
+              </div>
+            </div>
+          </article>
+
+          <article class="pantry-card">
+            <div class="pantry-card__media">
+              <img
+                src={asset('images/feast-spread-real.jpg')}
+                alt="The Cevapi Project digital gift voucher feast spread with cevapi, clay-pot Chimbi, kajmak and ajvar"
+                loading="lazy"
+              />
+              <img src={asset('images/crest-1964.webp')} alt="" class="pantry-card__crest" aria-hidden="true" />
+            </div>
+            <div class="pantry-card__body">
+              <span class="mono" style="font-size:0.7rem;color:#e89c1c;">INSTANT DIGITAL VOUCHER</span>
+              <h3>Digital Gift Cards</h3>
+              <p>Gift a real Melbourne ćevapi feast—A$50, A$100 or A$150 vouchers delivered instantly by email.</p>
+              <div class="pantry-card__foot">
+                <strong class="mono">A$50 – A$150</strong>
+                <a
+                  href={`mailto:${BUSINESS.email}?subject=${encodeURIComponent('Digital Gift Card Request — The Ćevapi Project')}&body=${encodeURIComponent('Hi team, I would like to purchase a Digital Gift Card (A$50 / A$100 / A$150) for:')}`}
+                  class="btn btn--crimson btn--sm"
+                >
+                  Buy Gift Card
+                </a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
     <!-- CATERING ESTIMATOR -->
     <section id="catering" class="section-block">
       <div class="container">
@@ -243,13 +401,61 @@ const asset = (rel: string) => `${normalizedBase}/${rel.replace(/^\/+/, '')}`;
 
         <div class="banner-photo">
           <img
-            src={asset('images/catering-feast.png')}
-            alt="Full Balkan street-food catering banquet platter with grilled cevapi, pljeskavica, somun bread, kajmak and ajvar"
+            src={asset('images/feast-spread-real.jpg')}
+            alt="Real Origigi table spread with charcoal cevapi in somun, terracotta clay-pot Chimbi, kajmak and roasted ajvar"
             loading="lazy"
           />
         </div>
 
         <CateringCalculator client:visible />
+      </div>
+    </section>
+
+    <!-- FRANCHISE OPPORTUNITIES ("FRANCHISE ME BABY") -->
+    <section id="franchise" class="section-block">
+      <div class="container">
+        <div class="hearth-card" style="padding:2rem 2.2rem;border-color:rgba(232,156,28,0.38);">
+          <div style="display:grid;gap:2rem;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));align-items:center;">
+            <div>
+              <span class="kicker">Franchise Me Baby · Australia-Wide Expansion</span>
+              <h2 style="margin-top:0.55rem;">Bring The Ćevapi Project to Your City</h2>
+              <p style="color:#c2b6a6;margin-top:0.75rem;max-width:52ch;">
+                <strong>WE ARE ĆEVAPI.</strong> With 4.7 ★ across 454 Melbourne reviews, cult daily
+                queues at Queen Victoria Market and our proprietary <em>Kajmak by Origigi</em> &amp;
+                smokehouse supply chain, we are selectively onboarding hospitality partners across
+                Australia.
+              </p>
+              <div style="display:flex;flex-wrap:wrap;gap:0.65rem;margin-top:1.1rem;">
+                <span class="mono" style="font-size:0.75rem;color:#ffb638;border:1px solid rgba(232,156,28,0.35);padding:0.3rem 0.65rem;border-radius:999px;">Proprietary Somun &amp; Kajmak Supply</span>
+                <span class="mono" style="font-size:0.75rem;color:#ffb638;border:1px solid rgba(232,156,28,0.35);padding:0.3rem 0.65rem;border-radius:999px;">Proven High-Margin Street Format</span>
+              </div>
+            </div>
+
+            <form
+              action={`mailto:${BUSINESS.email}`}
+              method="GET"
+              style="display:grid;gap:0.75rem;background:rgba(14,12,10,0.65);padding:1.35rem;border-radius:14px;border:1px solid rgba(245,239,230,0.1);"
+            >
+              <input type="hidden" name="subject" value="Franchise Me Baby — Partner Enquiry (The Ćevapi Project)" />
+              <label style="display:grid;gap:0.3rem;font-size:0.82rem;color:#c2b6a6;">
+                <span>Your Name &amp; Target City (e.g. Sydney, Brisbane, Perth)</span>
+                <input
+                  type="text"
+                  name="body"
+                  required
+                  placeholder="Alex Petrovic — Sydney CBD · Hospitality Operator"
+                  style="padding:0.68rem 0.8rem;border-radius:9px;border:1px solid rgba(245,239,230,0.18);background:#171310;color:#f5efe6;"
+                />
+              </label>
+              <button type="submit" class="btn btn--primary">
+                Apply — Franchise Me Baby &rarr;
+              </button>
+              <small style="font-size:0.74rem;color:#9c8f7f;">
+                Direct partner desk: {BUSINESS.email} · Strict confidentiality guaranteed.
+              </small>
+            </form>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -321,14 +527,32 @@ const asset = (rel: string) => `${normalizedBase}/${rel.replace(/^\/+/, '')}`;
                 </a>
               </div>
               <div>
-                <strong style="color:#f5efe6;">Instagram:</strong>{' '}
+                <strong style="color:#f5efe6;">Instagram &amp; TikTok:</strong>{' '}
                 <a
                   href={BUSINESS.instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   style="color:#ffb638;"
                 >
-                  {BUSINESS.instagramHandle} &nearr;
+                  Instagram {BUSINESS.instagramHandle} &nearr;
+                </a>
+                {' · '}
+                <a
+                  href="https://www.tiktok.com/@thecevapiproject"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style="color:#ffb638;"
+                >
+                  TikTok &nearr;
+                </a>
+                {' · '}
+                <a
+                  href="https://www.origigi.com.au"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style="color:#ffb638;"
+                >
+                  origigi.com.au &nearr;
                 </a>
               </div>
             </div>
@@ -357,41 +581,108 @@ const asset = (rel: string) => `${normalizedBase}/${rel.replace(/^\/+/, '')}`;
         </div>
       </div>
     </section>
+
+    <!-- LIVE INSTAGRAM FEED ABOVE FOOTER -->
+    <section id="instagram" class="section-block">
+      <div class="container">
+        <div class="section-head">
+          <span class="kicker">@thecevapiproject · 14K Followers · Live From Queen Victoria Market</span>
+          <h2>Straight Off the Grill &amp; Reels</h2>
+          <p>
+            Real daily cuts from Dhanga Djeembana Walk—steaming somun, Kajmak by Origigi gold tubs,
+            spiral burek trays and smokehouse drops.
+          </p>
+        </div>
+
+        <div class="ig-feed-grid">
+          <a href="https://www.instagram.com/reel/DXcyNRaEqaU/" target="_blank" rel="noopener noreferrer" class="ig-tile">
+            <video autoplay muted loop playsinline preload="metadata" poster={asset('images/hero-cevapi-real.jpg')}>
+              <source src={asset('media/hero-cevapi-loop.mp4')} type="video/mp4" />
+            </video>
+            <span class="ig-tile__badge mono">Reel</span>
+            <span class="ig-tile__cap">Hot Origigi &amp; Somun</span>
+          </a>
+
+          <a href="https://www.instagram.com/reel/DSrlV5aEgqv/" target="_blank" rel="noopener noreferrer" class="ig-tile">
+            <video autoplay muted loop playsinline preload="metadata" poster={asset('images/kajmak-gold-real.jpg')}>
+              <source src={asset('media/reel-kajmak-loop.mp4')} type="video/mp4" />
+            </video>
+            <span class="ig-tile__badge mono">Reel</span>
+            <span class="ig-tile__cap">Kajmak by Origigi</span>
+          </a>
+
+          <a href={BUSINESS.instagramUrl} target="_blank" rel="noopener noreferrer" class="ig-tile">
+            <img src={asset('images/kajmak-gold-real.jpg')} alt="Kajmak by Origigi 225g and 900g tubs held in front of The Cevapi Project sign" loading="lazy" />
+            <span class="ig-tile__cap">Gold Pure Craft</span>
+          </a>
+
+          <a href={BUSINESS.instagramUrl} target="_blank" rel="noopener noreferrer" class="ig-tile">
+            <img src={asset('images/burek-real.jpg')} alt="Golden spiral burek baked fresh beside Origigi Street Food menu" loading="lazy" />
+            <span class="ig-tile__cap">Burek Buraz [No Fakes]</span>
+          </a>
+
+          <a href={BUSINESS.instagramUrl} target="_blank" rel="noopener noreferrer" class="ig-tile">
+            <img src={asset('images/suho-meso-real.jpg')} alt="Marbled smoked beef suho meso carved on Origigi butcher paper" loading="lazy" />
+            <span class="ig-tile__cap">Smoked Suho Meso</span>
+          </a>
+
+          <a href={BUSINESS.instagramUrl} target="_blank" rel="noopener noreferrer" class="ig-tile">
+            <img src={asset('images/laneway-crowd-real.jpg')} alt="Bustling outdoor crowd dining at The Cevapi Project at Queen Victoria Market" loading="lazy" />
+            <span class="ig-tile__cap">Queen Vic Laneway</span>
+          </a>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
     <div class="container footer-grid">
       <div>
         <div class="brand-mark" style="margin-bottom:0.85rem;">
-          <span class="brand-mark__badge" aria-hidden="true">Ć</span>
+          <img
+            src={asset('images/crest-1964.webp')}
+            alt="The Ćevapi Project Since 1964 logo"
+            width="42"
+            height="50"
+            style="border-radius:9px;object-fit:cover;border:1px solid rgba(232,156,28,0.45);flex-shrink:0;"
+          />
           <span class="brand-mark__text">
             <strong>{BUSINESS.name}</strong>
             <span>{BUSINESS.address}</span>
           </span>
         </div>
         <p style="margin:0;font-size:0.86rem;color:#c2b6a6;max-width:44ch;">
-          Handmade Bosnian charcoal ćevapi, clay-pot Chimbi and wood-fired somun in the heart of
-          Queen Victoria Market, Melbourne.
+          Handmade Bosnian charcoal ćevapi, clay-pot Chimbi, Kajmak by Origigi and wood-fired somun
+          in the heart of Queen Victoria Market, Melbourne.
         </p>
       </div>
 
       <div>
         <strong style="display:block;margin-bottom:0.55rem;font-size:0.9rem;">Explore</strong>
         <div style="display:grid;gap:0.38rem;font-size:0.86rem;color:#c2b6a6;">
-          <a href="#menu">Grill Menu &amp; Click-and-Collect</a>
-          <a href="#craft">Our Story &amp; The Yellow Fićo</a>
+          <a href="#menu">Grill Menu &amp; Express Pickup</a>
+          <a href="#shop">Gift Cards, Kajmak &amp; Merch</a>
+          <a href="#craft">Our Craft &amp; Smokehouse</a>
           <a href="#catering">Melbourne Event Catering</a>
-          <a href="#visit">Trading Hours &amp; Location</a>
+          <a href="#visit">Trading Hours &amp; Reservations</a>
         </div>
       </div>
 
       <div>
-        <strong style="display:block;margin-bottom:0.55rem;font-size:0.9rem;">Engine &amp; Service</strong>
-        <p class="mono" style="margin:0;font-size:0.74rem;color:#8c7f70;line-height:1.6;">
-          Pricing, bundle savings &amp; 10% AU GST verified deterministically in Rust/Wasm.<br />
-          Dine-in · Takeaway · Uber Eats · Walk-ins welcome.
+        <strong style="display:block;margin-bottom:0.55rem;font-size:0.9rem;">Origigi Craft · Since 1964</strong>
+        <p style="margin:0;font-size:0.84rem;color:#c2b6a6;line-height:1.6;">
+          100% Handmade Daily · [ NO FAKES ]<br />
+          Proudly Serving Queen Victoria Market, Melbourne.<br />
+          Dine-in · Express Pickup · Uber Eats · Walk-ins welcome.
         </p>
       </div>
     </div>
   </footer>
+
+  <!-- STICKY MOBILE THUMB BAR -->
+  <nav class="mobile-thumb-bar" aria-label="Quick mobile actions">
+    <a href="#menu" class="is-primary">Order Pickup</a>
+    <a href="#menu">Grill Menu</a>
+    <a href={BUSINESS.mapsUrl} target="_blank" rel="noopener noreferrer">Directions &nearr;</a>
+  </nav>
 </BaseLayout>

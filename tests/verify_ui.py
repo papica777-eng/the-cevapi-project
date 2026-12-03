@@ -68,8 +68,8 @@ async def verify() -> None:
             await page.click("button:has-text('Review Pickup Order')")
             await page.wait_for_timeout(300)
 
-            wasm_active = await page.locator("text=Rust Wasm Engine").count()
-            assert wasm_active > 0, "Expected Rust Wasm Engine badge inside cart drawer"
+            wasm_active = await page.locator("aside.cart-drawer[data-wasm-active='true']").count()
+            assert wasm_active > 0, "Expected silent Rust/Wasm engine active attribute on cart drawer"
             await page.screenshot(path=str(ART_DIR / "cevapi_desktop_cart.png"))
 
             # Close drawer & check mobile viewport

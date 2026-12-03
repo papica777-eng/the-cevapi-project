@@ -49,7 +49,7 @@ const restaurantSchema = {
     { '@type': 'OpeningHoursSpecification', dayOfWeek: 'Sunday', opens: '10:00', closes: '16:00' },
   ],
   sameAs: [BUSINESS.instagramUrl],
-  image: `${canonicalUrl}images/hero-cevapi.png`,
+  image: `${canonicalUrl}images/hero-cevapi-real.jpg`,
 };
 ---
 
@@ -62,12 +62,13 @@ const restaurantSchema = {
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
     <link rel="icon" type="image/svg+xml" href={asset('favicon.svg')} />
+    <link rel="apple-touch-icon" href={asset('images/crest-1964.webp')} />
 
     <meta property="og:type" content="restaurant.restaurant" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
-    <meta property="og:image" content={`${canonicalUrl}images/hero-cevapi.png`} />
+    <meta property="og:image" content={`${canonicalUrl}images/hero-cevapi-real.jpg`} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />

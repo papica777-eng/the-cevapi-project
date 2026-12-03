@@ -188,10 +188,12 @@
   border: 1px solid rgba($color-ochre, 0.35);
   box-shadow: 0 32px 72px rgba(0, 0, 0, 0.65);
 
-  img {
+  img,
+  video {
     width: 100%;
     aspect-ratio: 16 / 11;
     object-fit: cover;
+    display: block;
   }
 
   &__caption {
@@ -323,5 +325,223 @@
 
   @include up(md) {
     grid-template-columns: 1.4fr 1fr 1fr;
+  }
+}
+
+.press-strip {
+  border-top: 1px solid $color-border-subtle;
+  border-bottom: 1px solid $color-border-subtle;
+  background: rgba($color-hearth, 0.72);
+  padding: 1.35rem 0;
+
+  &__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+  }
+
+  &__label {
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: $color-ochre-bright;
+    font-weight: 700;
+  }
+
+  &__logos {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.5rem 2.2rem;
+  }
+
+  &__mark {
+    font-family: $font-display;
+    font-size: 1.05rem;
+    color: $color-cream-muted;
+    letter-spacing: 0.02em;
+    opacity: 0.88;
+  }
+}
+
+.pantry-grid {
+  display: grid;
+  gap: 1.25rem;
+
+  @include up(sm) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include up(lg) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.pantry-card {
+  @include hearth-panel;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+
+  &__media {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+
+  &__crest {
+    position: absolute;
+    top: 0.65rem;
+    right: 0.65rem;
+    width: 34px;
+    height: 40px;
+    border-radius: 7px;
+    object-fit: cover;
+    border: 1px solid rgba($color-ochre, 0.55);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+  }
+
+  &__body {
+    padding: 1.1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    flex: 1;
+
+    h3 {
+      font-size: 1.1rem;
+      color: $color-cream;
+    }
+
+    p {
+      margin: 0;
+      font-size: 0.86rem;
+      color: $color-cream-muted;
+      flex: 1;
+    }
+  }
+
+  &__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+    padding-top: 0.65rem;
+    border-top: 1px solid $color-border-subtle;
+  }
+}
+
+.ig-feed-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+
+  @include up(md) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  @include up(lg) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.ig-tile {
+  position: relative;
+  display: block;
+  border-radius: $radius-md;
+  overflow: hidden;
+  aspect-ratio: 4 / 5;
+  border: 1px solid $color-border-subtle;
+  background: $color-hearth;
+
+  img,
+  video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.3s ease;
+  }
+
+  &:hover img,
+  &:hover video {
+    transform: scale(1.04);
+  }
+
+  &__badge {
+    position: absolute;
+    top: 0.55rem;
+    left: 0.55rem;
+    background: rgba($color-charcoal, 0.84);
+    color: $color-ochre-bright;
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 0.22rem 0.48rem;
+    border-radius: 999px;
+    border: 1px solid rgba($color-ochre, 0.35);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  &__cap {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 0.65rem 0.7rem;
+    background: linear-gradient(180deg, transparent 0%, rgba($color-charcoal, 0.9) 100%);
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: $color-cream;
+  }
+}
+
+.mobile-thumb-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 48;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45rem;
+  padding: 0.55rem 0.75rem calc(0.55rem + env(safe-area-inset-bottom, 0px));
+  background: rgba($color-charcoal, 0.96);
+  backdrop-filter: blur(12px);
+  border-top: 1px solid rgba($color-ochre, 0.35);
+
+  @include up(lg) {
+    display: none;
+  }
+
+  a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    padding: 0.62rem 0.5rem;
+    border-radius: 10px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-align: center;
+    white-space: nowrap;
+    border: 1px solid $color-border-subtle;
+    color: $color-cream;
+    background: rgba($color-hearth, 0.9);
+
+    &.is-primary {
+      background: linear-gradient(135deg, $color-ochre-bright, $color-ochre);
+      color: $color-charcoal;
+      border-color: transparent;
+    }
   }
 }

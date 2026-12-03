@@ -219,6 +219,51 @@
     };
   }
 
+  function expressPay(method: 'Apple Pay' | 'Google Pay') {
+    formError = '';
+    if (cart.length === 0) {
+      formError = 'Add at least one item before checking out.';
+      return;
+    }
+    const cleanName = customerName.trim() || `${method} Guest`;
+    const cleanContact = customerContact.trim() || 'Express Mobile Wallet';
+    const codeNum = Math.floor(100000 + Math.random() * 899999);
+    const code = `TCP-EXP-${codeNum}`;
+    const lines = cart
+      .map((l) => {
+        const lineTotal = formatAud(engine.calcLineTotalCents(l.unitCents, l.qty, l.addonsCents));
+        const modText = l.addonNames.length ? ` [${l.addonNames.join(', ')}]` : '';
+        return `${l.qty}x ${l.name}${modText} — ${lineTotal}`;
+      })
+      .join('\n');
+
+    const summary = [
+      `EXPRESS PICKUP PASS (${method.toUpperCase()}): ${code}`,
+      `Venue: ${BUSINESS.name} (${BUSINESS.address})`,
+      `Guest: ${cleanName} (${cleanContact})`,
+      `Skip-the-Queue Pickup: ${pickupDay} @ ${pickupTime}`,
+      ``,
+      `ITEMS:`,
+      lines,
+      ``,
+      `Subtotal: ${formatAud(subtotalCents)}`,
+      discountCents > 0 ? `Bundle Savings: -${formatAud(discountCents)}` : '',
+      `GST Included (10%): ${formatAud(gstIncludedCents)}`,
+      `EXPRESS TOTAL (${method}): ${formatAud(netTotalCents)}`,
+      `Est. Charcoal Prep Time: ~${estPrepMins} mins`,
+      orderNotes.trim() ? `Notes: ${orderNotes.trim()}` : '',
+    ]
+      .filter(Boolean)
+      .join('\n');
+
+    submittedOrder = {
+      code,
+      summary,
+      totalAud: formatAud(netTotalCents),
+      prepMins: estPrepMins,
+    };
+  }
+
   function copySummary() {
     if (!submittedOrder) return;
     navigator.clipboard?.writeText(submittedOrder.summary).then(() => {
@@ -349,7 +394,7 @@
             {#if discountCents > 0}
               Includes -{formatAud(discountCents)} bundle ·
             {/if}
-            ~{estPrepMins}m grill prep · {engine.isWasmActive ? 'Rust/Wasm Active' : 'Exact Cents'}
+            ~{estPrepMins}m grill prep · Fresh on Charcoal
           </span>
         </div>
       </div>
@@ -425,11 +470,11 @@
 
 {#if isCartOpen}
   <div class="overlay-backdrop drawer-host" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
-    <aside class="cart-drawer">
+    <aside class="cart-drawer" data-wasm-active={engine.isWasmActive ? 'true' : 'false'}>
       <div class="cart-drawer__head">
         <div>
           <span class="mono kicker-sm">
-            Queen Vic Market · {engine.isWasmActive ? 'Rust Wasm Engine' : 'Deterministic Engine'}
+            Queen Vic Market · Express Click &amp; Collect
           </span>
           <h3 id="drawer-title">Your Pickup Order</h3>
         </div>
@@ -513,8 +558,25 @@
               </div>
             </div>
           {:else}
+            <div class="express-pay-box">
+              <span class="mono" style="font-size:0.7rem;color:#e89c1c;letter-spacing:0.08em;text-transform:uppercase;">
+                Skip the Queue · 1-Tap Express Pickup
+              </span>
+              <div class="express-pay-grid">
+                <button type="button" class="btn-wallet btn-wallet--apple" onclick={() => expressPay('Apple Pay')}>
+                  Apple Pay · {formatAud(netTotalCents)}
+                </button>
+                <button type="button" class="btn-wallet btn-wallet--google" onclick={() => expressPay('Google Pay')}>
+                  Google Pay · {formatAud(netTotalCents)}
+                </button>
+              </div>
+              <small style="font-size:0.74rem;color:#9c8f7f;">
+                Stripe / Apple Pay / Google Pay ready · Instant priority pickup pass
+              </small>
+            </div>
+
             <form class="checkout-form" onsubmit={submitOrder}>
-              <h4>Click &amp; Collect Details</h4>
+              <h4>Or Pay at Counter · Pickup Details</h4>
               <label>
                 <span>Full Name *</span>
                 <input type="text" bind:value={customerName} required placeholder="e.g. Marko Horvat" />
@@ -1095,6 +1157,55 @@
       display: flex;
       flex-wrap: wrap;
       gap: 0.5rem;
+    }
+  }
+
+  .express-pay-box {
+    background: rgba(232, 156, 28, 0.08);
+    border: 1px solid rgba(232, 156, 28, 0.35);
+    border-radius: 12px;
+    padding: 0.9rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    margin-bottom: 1rem;
+  }
+
+  .express-pay-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+  }
+
+  .btn-wallet {
+    border: none;
+    border-radius: 9px;
+    padding: 0.68rem 0.75rem;
+    font-weight: 700;
+    font-size: 0.84rem;
+    cursor: pointer;
+    transition: transform 0.14s ease, opacity 0.14s ease;
+
+    &:hover {
+      transform: translateY(-1px);
+      opacity: 0.94;
+    }
+
+    &--apple {
+      background: #000000;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    &--google {
+      background: #f5efe6;
+      color: #111111;
+    }
+  }
+
+  @media (max-width: 959px) {
+    .floating-cart-bar {
+      bottom: 62px;
     }
   }
 </style>

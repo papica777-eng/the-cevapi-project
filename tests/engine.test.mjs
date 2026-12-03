@@ -48,21 +48,36 @@ test('Astro build outputs complete docs/ with Restaurant JSON-LD, base-prefixed 
   assert.match(html, /The Ćevapi Project/);
   assert.match(html, /15 Dhanga Djeembana Walk/);
   assert.match(html, /"@type":"Restaurant"/);
-  assert.match(html, /\/images\/hero-cevapi\.png/);
-  assert.match(html, /\/images\/fico-laneway\.png/);
-  assert.match(html, /\/images\/chimbi-claypot\.png/);
-  assert.match(html, /\/images\/catering-feast\.png/);
+  assert.match(html, /\/media\/hero-cevapi-loop\.mp4/);
+  assert.match(html, /\/images\/hero-cevapi-real\.jpg/);
+  assert.match(html, /\/images\/crest-1964\.webp/);
+  assert.match(html, /Franchise Me Baby/);
+  assert.match(html, /origigi\.com\.au/);
+  assert.match(html, /timeout\.com\/melbourne\/restaurants\/the-cevapi-project/);
+  assert.match(html, /tiktok\.com\/@thecevapiproject/);
+  assert.doesNotMatch(html, /Rust\/Wasm/i, 'Customer-facing HTML must not contain developer Rust/Wasm jargon');
 
   for (const rel of [
     '.nojekyll',
     'CNAME',
     'wasm/cevapi_engine.wasm',
-    'images/hero-cevapi.png',
-    'images/fico-laneway.png',
-    'images/chimbi-claypot.png',
-    'images/catering-feast.png',
+    'media/hero-cevapi-loop.mp4',
+    'media/reel-kajmak-loop.mp4',
+    'images/hero-cevapi-real.jpg',
+    'images/chimbi-real.jpg',
+    'images/feast-spread-real.jpg',
+    'images/berkel-somun-real.jpg',
+    'images/kajmak-gold-real.jpg',
+    'images/kajmak-stack-real.jpg',
+    'images/goran-smokehouse-real.jpg',
+    'images/burek-real.jpg',
+    'images/suho-meso-real.jpg',
+    'images/ajvar-kajmak-real.jpg',
+    'images/merch-buraz-real.jpg',
+    'images/laneway-crowd-real.jpg',
+    'images/ustipci-real.jpg',
+    'images/knedle-real.jpg',
     'images/crest-1964.webp',
-    'images/heritage-terrace.webp',
     'favicon.svg',
     'robots.txt',
   ]) {

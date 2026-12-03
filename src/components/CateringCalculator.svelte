@@ -154,7 +154,7 @@
   <div class="catering-summary">
     <div class="quote-display">
       <div class="quote-display__badge mono">
-        {engine.isWasmActive ? 'Rust/Wasm Deterministic Quote' : 'Deterministic AUD Quote'}
+        Instant Melbourne Event Quote · AUD (GST Incl.)
       </div>
       <div class="quote-display__amount mono">{formatAud(totalQuoteCents)}</div>
       <div class="quote-display__meta">
