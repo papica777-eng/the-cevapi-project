@@ -64,6 +64,32 @@
     loadCevapiWasm().then((ex) => {
       engine = ex;
     });
+
+    const onOpenCart = () => {
+      isCartOpen = true;
+    };
+
+    const onQuickAdd = (ev: Event) => {
+      const customEv = ev as CustomEvent<{ itemId?: string }>;
+      const itemId = customEv.detail?.itemId;
+      if (!itemId) return;
+      const item = MENU_ITEMS.find((m) => m.id === itemId);
+      if (!item) return;
+      addToCart(item, 1, item.customizable ? ['soaked-somun'] : []);
+      isCartOpen = true;
+    };
+
+    window.addEventListener('cevapi:open-cart', onOpenCart);
+    window.addEventListener('cevapi:quick-add', onQuickAdd);
+    return () => {
+      window.removeEventListener('cevapi:open-cart', onOpenCart);
+      window.removeEventListener('cevapi:quick-add', onQuickAdd);
+    };
+  });
+
+  $effect(() => {
+    const count = totalItems;
+    window.dispatchEvent(new CustomEvent('cevapi:cart-count', { detail: { count } }));
   });
 
   const filteredItems = $derived.by(() => {
@@ -338,6 +364,9 @@
           {#if item.image}
             <div class="menu-card__img">
               <img src={asset(item.image)} alt={item.name} loading="lazy" />
+              {#if item.badges.length > 0}
+                <span class="menu-card__corner-tag">{item.badges[0]}</span>
+              {/if}
             </div>
           {/if}
 
@@ -364,10 +393,19 @@
               <button
                 type="button"
                 class="btn btn--primary btn--sm add-btn"
-                onclick={() => openCustomizer(item)}
+                onclick={() => addToCart(item, 1, item.customizable ? ['soaked-somun'] : [])}
               >
-                {item.customizable ? 'Customise & Add +' : 'Add to Order +'}
+                + ADD
               </button>
+              {#if item.customizable}
+                <button
+                  type="button"
+                  class="btn btn--ghost btn--sm"
+                  onclick={() => openCustomizer(item)}
+                >
+                  Customise
+                </button>
+              {/if}
             </div>
           </div>
         </article>
@@ -603,7 +641,7 @@
             </div>
           {:else}
             <div class="express-pay-box">
-              <span class="mono" style="font-size:0.7rem;color:#e89c1c;letter-spacing:0.08em;text-transform:uppercase;">
+              <span class="mono" style="font-size:0.7rem;color:#d4af37;letter-spacing:0.08em;text-transform:uppercase;">
                 Skip the Queue · 1-Tap Express Pickup
               </span>
               <div class="express-pay-grid">
@@ -614,7 +652,7 @@
                   Google Pay · {formatAud(netTotalCents)}
                 </button>
               </div>
-              <small style="font-size:0.74rem;color:#9c8f7f;">
+              <small style="font-size:0.74rem;color:#9ba0ae;">
                 Stripe / Apple Pay / Google Pay ready · Instant priority pickup pass
               </small>
             </div>
@@ -696,25 +734,25 @@
   }
 
   .filter-pill {
-    background: rgba(245, 239, 230, 0.05);
-    border: 1px solid rgba(245, 239, 230, 0.14);
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: 999px;
     padding: 0.5rem 1.1rem;
     font-size: 0.86rem;
     font-weight: 700;
-    color: #c2b6a6;
+    color: #d9cdb8;
     cursor: pointer;
     transition: all 0.15s ease;
 
     &:hover {
-      border-color: #e89c1c;
-      color: #f5efe6;
+      border-color: #d4af37;
+      color: #f4ebdd;
     }
 
     &.is-active {
-      background: #e89c1c;
-      border-color: #e89c1c;
-      color: #0e0c0a;
+      background: linear-gradient(135deg, #d4af37 0%, #e5c158 100%);
+      border-color: #d4af37;
+      color: #0a0a0a;
     }
   }
 
@@ -734,29 +772,29 @@
 
   .chip-btn {
     background: transparent;
-    border: 1px solid rgba(245, 239, 230, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.09);
     border-radius: 8px;
     padding: 0.34rem 0.72rem;
     font-size: 0.76rem;
     font-weight: 600;
-    color: #c2b6a6;
+    color: #d9cdb8;
     cursor: pointer;
 
     &.is-active {
-      background: rgba(200, 55, 36, 0.25);
-      border-color: #c83724;
-      color: #fff;
+      background: rgba(212, 175, 55, 0.18);
+      border-color: #d4af37;
+      color: #e5c158;
     }
   }
 
   .search-box input {
-    background: #171310;
-    border: 1px solid rgba(245, 239, 230, 0.16);
+    background: #111111;
+    border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 999px;
     padding: 0.45rem 1rem;
     min-width: 240px;
     font-size: 0.86rem;
-    color: #f5efe6;
+    color: #f4ebdd;
   }
 
   .menu-tier-head {
@@ -768,26 +806,34 @@
     .mono {
       font-size: 0.72rem;
       letter-spacing: 0.14em;
-      color: #c5a059;
+      color: #d4af37;
     }
 
     h3 {
       font-size: 1.55rem;
-      color: #f5efe6;
+      color: #f4ebdd;
     }
   }
 
   .menu-grid {
     display: grid;
     gap: 1.25rem;
-    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    grid-template-columns: 1fr;
+
+    @media (min-width: 640px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @media (min-width: 1024px) {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
   }
 
   .menu-ledger {
     margin-top: 2.75rem;
     padding: 1.75rem;
-    background: linear-gradient(180deg, rgba(24, 20, 18, 0.92), rgba(15, 13, 12, 0.96));
-    border: 1px solid rgba(197, 160, 89, 0.35);
+    background: linear-gradient(180deg, rgba(22, 22, 22, 0.96), rgba(17, 17, 17, 0.99));
+    border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 18px;
 
     &__grid {
@@ -807,7 +853,7 @@
     justify-content: space-between;
     gap: 1rem;
     padding-bottom: 1rem;
-    border-bottom: 1px solid rgba(197, 160, 89, 0.16);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 
     &__main {
       flex: 1;
@@ -821,14 +867,14 @@
 
       h4 {
         font-size: 1.12rem;
-        color: #f5efe6;
+        color: #f4ebdd;
         white-space: nowrap;
       }
     }
 
     &__dots {
       flex: 1;
-      border-bottom: 1px dotted rgba(197, 160, 89, 0.45);
+      border-bottom: 1px dotted rgba(212, 175, 55, 0.35);
       transform: translateY(-4px);
       min-width: 16px;
     }
@@ -836,7 +882,7 @@
     &__desc {
       margin: 0.32rem 0 0;
       font-size: 0.84rem;
-      color: #b8aba0;
+      color: #d9cdb8;
       line-height: 1.5;
     }
 
@@ -847,8 +893,8 @@
   }
 
   .menu-card {
-    background: linear-gradient(180deg, #181412 0%, #12100e 100%);
-    border: 1px solid rgba(197, 160, 89, 0.45);
+    background: linear-gradient(180deg, #161616 0%, #111111 100%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 16px;
     overflow: hidden;
     display: flex;
@@ -856,12 +902,13 @@
     transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.22s ease;
 
     &:hover {
-      border-color: #c5a059;
+      border-color: rgba(212, 175, 55, 0.55);
       transform: translateY(-3px);
-      box-shadow: 0 14px 38px rgba(197, 160, 89, 0.2);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
     }
 
     &__img {
+      position: relative;
       aspect-ratio: 16 / 10;
       overflow: hidden;
       img {
@@ -869,6 +916,23 @@
         height: 100%;
         object-fit: cover;
       }
+    }
+
+    &__corner-tag {
+      position: absolute;
+      top: 0.75rem;
+      left: 0.75rem;
+      padding: 0.24rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(10, 10, 10, 0.84);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(212, 175, 55, 0.44);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #e5c158;
     }
 
     &__body {
@@ -888,7 +952,7 @@
       h3 {
         font-size: 1.32rem;
         margin-top: 0.18rem;
-        color: #f5efe6;
+        color: #f4ebdd;
       }
     }
 
@@ -896,17 +960,19 @@
       font-size: 0.7rem;
       text-transform: uppercase;
       letter-spacing: 0.06em;
-      color: #e89c1c;
+      color: #d4af37;
     }
 
     &__desc {
       margin: 0;
       font-size: 0.89rem;
-      color: #c2b6a6;
+      color: #d9cdb8;
       flex: 1;
     }
 
     &__actions {
+      display: flex;
+      gap: 0.5rem;
       margin-top: 0.4rem;
     }
   }
@@ -914,7 +980,7 @@
   .price-tag {
     font-size: 1.02rem;
     font-weight: 700;
-    color: #ffb638;
+    color: #e5c158;
     white-space: nowrap;
   }
 
@@ -931,11 +997,14 @@
     letter-spacing: 0.05em;
     padding: 0.16rem 0.55rem;
     border-radius: 6px;
-    background: rgba(245, 239, 230, 0.07);
-    color: #e6dccf;
+    background: rgba(255, 255, 255, 0.06);
+    color: #f4ebdd;
   }
 
-  .add-btn,
+  .add-btn {
+    flex: 1;
+  }
+
   .full-w {
     width: 100%;
   }
@@ -944,8 +1013,8 @@
     grid-column: 1 / -1;
     padding: 2.5rem;
     text-align: center;
-    background: #171310;
-    border: 1px dashed rgba(245, 239, 230, 0.2);
+    background: #111111;
+    border: 1px dashed rgba(255, 255, 255, 0.16);
     border-radius: 16px;
   }
 
@@ -955,9 +1024,9 @@
     right: 0;
     bottom: 0;
     z-index: 55;
-    background: rgba(14, 12, 10, 0.94);
+    background: rgba(10, 10, 10, 0.95);
     backdrop-filter: blur(12px);
-    border-top: 1px solid rgba(232, 156, 28, 0.45);
+    border-top: 1px solid rgba(212, 175, 55, 0.42);
     padding: 0.75rem 0;
     box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.55);
 
@@ -977,12 +1046,12 @@
     strong {
       display: block;
       font-size: 1.08rem;
-      color: #ffb638;
+      color: #e5c158;
     }
 
     .sub-note {
       font-size: 0.72rem;
-      color: #c2b6a6;
+      color: #d9cdb8;
     }
   }
 
@@ -990,8 +1059,8 @@
     width: 34px;
     height: 34px;
     border-radius: 10px;
-    background: #c83724;
-    color: #fff;
+    background: linear-gradient(135deg, #d4af37 0%, #e5c158 100%);
+    color: #0a0a0a;
     font-weight: 800;
     display: grid;
     place-items: center;
@@ -1001,7 +1070,7 @@
     position: fixed;
     inset: 0;
     z-index: 95;
-    background: rgba(0, 0, 0, 0.74);
+    background: rgba(10, 10, 10, 0.82);
     backdrop-filter: blur(6px);
     display: grid;
     place-items: center;
@@ -1015,9 +1084,9 @@
 
   .modal-sheet,
   .cart-drawer {
-    background: #171310;
-    border: 1px solid rgba(232, 156, 28, 0.35);
-    color: #f5efe6;
+    background: #111111;
+    border: 1px solid rgba(212, 175, 55, 0.35);
+    color: #f4ebdd;
     display: flex;
     flex-direction: column;
   }
@@ -1042,11 +1111,11 @@
     width: min(100%, 460px);
     height: 100vh;
     border-radius: 0;
-    border-left: 1px solid rgba(232, 156, 28, 0.35);
+    border-left: 1px solid rgba(212, 175, 55, 0.35);
 
     &__head {
       padding: 1.25rem 1.4rem;
-      border-bottom: 1px solid rgba(245, 239, 230, 0.12);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -1055,6 +1124,7 @@
     &__body {
       padding: 1.25rem 1.4rem 2.2rem;
       overflow-y: auto;
+      overflow-x: hidden;
       flex: 1;
       display: flex;
       flex-direction: column;
@@ -1066,14 +1136,15 @@
     font-size: 0.68rem;
     text-transform: uppercase;
     letter-spacing: 0.08em;
-    color: #e89c1c;
+    color: #d4af37;
     display: block;
     margin-bottom: 0.2rem;
   }
 
   .close-x {
-    background: rgba(245, 239, 230, 0.08);
-    border: 1px solid rgba(245, 239, 230, 0.16);
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #f4ebdd;
     border-radius: 999px;
     width: 34px;
     height: 34px;
@@ -1083,22 +1154,22 @@
   }
 
   .modal-desc {
-    color: #c2b6a6;
+    color: #d9cdb8;
     font-size: 0.92rem;
     margin: 0.75rem 0 1.1rem;
   }
 
   .addon-group {
-    border-top: 1px solid rgba(245, 239, 230, 0.1);
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
     padding-top: 0.9rem;
     margin-bottom: 1.25rem;
 
     h4 {
-      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-family: 'Inter', sans-serif;
       font-size: 0.85rem;
       text-transform: uppercase;
       letter-spacing: 0.06em;
-      color: #e89c1c;
+      color: #d4af37;
       margin-bottom: 0.65rem;
     }
   }
@@ -1109,13 +1180,13 @@
     align-items: center;
     gap: 0.65rem;
     padding: 0.55rem 0;
-    border-bottom: 1px solid rgba(245, 239, 230, 0.06);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     font-size: 0.9rem;
     cursor: pointer;
 
     strong {
       font-size: 0.8rem;
-      color: #c2b6a6;
+      color: #d9cdb8;
     }
   }
 
@@ -1123,8 +1194,8 @@
     display: inline-flex;
     align-items: center;
     gap: 0.65rem;
-    background: #221c17;
-    border: 1px solid rgba(245, 239, 230, 0.15);
+    background: #0a0a0a;
+    border: 1px solid rgba(255, 255, 255, 0.14);
     border-radius: 999px;
     padding: 0.25rem 0.5rem;
 
@@ -1135,7 +1206,7 @@
       height: 28px;
       font-weight: 800;
       cursor: pointer;
-      color: #ffb638;
+      color: #e5c158;
     }
   }
 
@@ -1154,27 +1225,27 @@
     align-items: center;
     gap: 0.75rem;
     padding-bottom: 0.75rem;
-    border-bottom: 1px solid rgba(245, 239, 230, 0.08);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 
     &__info {
       display: flex;
       flex-direction: column;
       small {
         font-size: 0.76rem;
-        color: #c2b6a6;
+        color: #d9cdb8;
       }
     }
   }
 
   .line-price {
     font-size: 0.84rem;
-    color: #ffb638;
+    color: #e5c158;
     margin-top: 0.15rem;
   }
 
   .totals-box {
-    background: #221c17;
-    border: 1px solid rgba(245, 239, 230, 0.1);
+    background: #161616;
+    border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 12px;
     padding: 1rem;
     display: flex;
@@ -1192,15 +1263,15 @@
       color: #6ee787;
     }
     .hint-line {
-      color: #e89c1c;
+      color: #d4af37;
       font-size: 0.78rem;
     }
     .grand-total {
-      border-top: 1px solid rgba(245, 239, 230, 0.15);
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
       padding-top: 0.55rem;
       margin-top: 0.2rem;
       font-size: 1.02rem;
-      color: #ffb638;
+      color: #e5c158;
     }
   }
 
@@ -1210,9 +1281,9 @@
     gap: 0.75rem;
 
     h4 {
-      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-family: 'Inter', sans-serif;
       font-size: 0.92rem;
-      color: #f5efe6;
+      color: #f4ebdd;
       margin: 0;
     }
 
@@ -1221,16 +1292,19 @@
       flex-direction: column;
       gap: 0.25rem;
       font-size: 0.78rem;
-      color: #c2b6a6;
+      color: #d9cdb8;
+      min-width: 0;
     }
 
     input,
     select {
-      background: #0e0c0a;
-      border: 1px solid rgba(245, 239, 230, 0.18);
+      background: #0a0a0a;
+      border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 8px;
       padding: 0.55rem 0.75rem;
-      color: #f5efe6;
+      color: #f4ebdd;
+      min-width: 0;
+      width: 100%;
     }
 
     .two-col {
@@ -1265,18 +1339,19 @@
     p {
       margin: 0;
       font-size: 0.84rem;
-      color: #f5efe6;
+      color: #f4ebdd;
     }
 
     pre {
       margin: 0;
-      background: #0e0c0a;
+      background: #0a0a0a;
+      border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 8px;
       padding: 0.75rem;
       font-family: 'JetBrains Mono', monospace;
       font-size: 0.72rem;
       white-space: pre-wrap;
-      color: #e6dccf;
+      color: #d9cdb8;
     }
 
     .ticket-actions {
@@ -1287,8 +1362,8 @@
   }
 
   .express-pay-box {
-    background: rgba(232, 156, 28, 0.08);
-    border: 1px solid rgba(232, 156, 28, 0.35);
+    background: rgba(212, 175, 55, 0.08);
+    border: 1px solid rgba(212, 175, 55, 0.35);
     border-radius: 12px;
     padding: 0.9rem;
     display: flex;
@@ -1324,8 +1399,8 @@
     }
 
     &--google {
-      background: #f5efe6;
-      color: #111111;
+      background: #f4ebdd;
+      color: #0a0a0a;
     }
   }
 

@@ -2,70 +2,91 @@
 @use 'mixins' as *;
 
 .container {
-  width: min(100% - 2rem, $container-max);
+  width: min(100% - 2.25rem, $container-max);
   margin-inline: auto;
 
   @include up(md) {
-    width: min(100% - 3rem, $container-max);
+    width: min(100% - 4rem, $container-max);
   }
 }
 
+// =========================================================
+// 1. FIXED EDITORIAL HEADER (Transparent -> Scrolled Glass)
+// =========================================================
 .site-header {
-  position: sticky;
+  position: fixed;
+  inset-inline: 0;
   top: 0;
   z-index: $z-header;
-  backdrop-filter: blur(14px);
-  background: rgba($color-charcoal, 0.88);
-  border-bottom: 1px solid $color-border-subtle;
+  padding: 1.15rem 0;
+  transition: background-color 0.35s ease, padding 0.35s ease, border-color 0.35s ease, backdrop-filter 0.35s ease;
+  border-bottom: 1px solid transparent;
+
+  &.is-scrolled {
+    padding: 0.72rem 0;
+    background: rgba($color-charcoal, 0.88);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-bottom-color: $color-border-hairline;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+  }
 }
 
 .header-inner {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  padding: 0.85rem 0;
+  gap: 1.25rem;
 }
 
 .brand-mark {
   display: inline-flex;
   align-items: center;
-  gap: 0.7rem;
+  gap: 0.6rem;
+  padding: 0.42rem 0.9rem;
+  border-radius: 10px;
+  border: 1px solid rgba($color-gold, 0.58);
+  background: rgba($color-charcoal, 0.55);
+  backdrop-filter: blur(8px);
+  min-width: 0;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
 
-  &__badge {
-    width: 38px;
-    height: 38px;
-    border-radius: 10px;
-    background: linear-gradient(135deg, $color-ochre, $color-ajvar);
-    display: grid;
-    place-items: center;
-    font-family: $font-display;
-    font-size: 1.2rem;
-    color: $color-charcoal;
-    box-shadow: 0 4px 14px rgba($color-ochre, 0.35);
+  &:hover {
+    border-color: $color-gold-bright;
+    background: rgba($color-hearth, 0.85);
   }
 
-  &__text {
-    display: flex;
-    flex-direction: column;
-    strong {
-      font-family: $font-display;
-      font-size: 1.08rem;
-      letter-spacing: -0.01em;
+  &__img {
+    width: 24px;
+    height: 28px;
+    border-radius: 5px;
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+
+  &__wordmark {
+    font-family: $font-display;
+    font-size: 0.88rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: $color-cream;
+    white-space: nowrap;
+
+    .gold-accent {
+      color: $color-gold;
     }
-    span {
-      font-family: $font-mono;
-      font-size: 0.68rem;
-      color: $color-ochre;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+
+    @media (max-width: 480px) {
+      font-size: 0.76rem;
+      letter-spacing: 0.12em;
     }
   }
 }
 
 .site-nav {
   display: none;
-  gap: 1.4rem;
+  gap: 2.15rem;
   align-items: center;
 
   @include up(lg) {
@@ -73,13 +94,15 @@
   }
 
   a {
-    font-size: 0.9rem;
-    font-weight: 600;
+    font-size: 0.72rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
     color: $color-cream-muted;
-    transition: color 0.16s ease;
+    transition: color 0.2s ease;
 
     &:hover {
-      color: $color-ochre-bright;
+      color: $color-gold-bright;
     }
   }
 }
@@ -87,27 +110,94 @@
 .header-cta {
   display: flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.75rem;
   flex-shrink: 0;
 
   @media (max-width: 540px) {
-    a.btn--ghost {
+    .btn-outline-gold {
       display: none;
     }
   }
 }
 
+.cart-icon-btn {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba($color-cream, 0.16);
+  background: rgba($color-hearth-raised, 0.72);
+  backdrop-filter: blur(10px);
+  color: $color-cream;
+  display: inline-grid;
+  place-items: center;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+
+  &:hover {
+    border-color: $color-gold-bright;
+    color: $color-gold-bright;
+    background: rgba($color-gold, 0.12);
+  }
+
+  &__count {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: $gold-gradient;
+    color: $color-charcoal;
+    font-family: $font-mono;
+    font-size: 0.65rem;
+    font-weight: 700;
+    display: inline-grid;
+    place-items: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+  }
+}
+
+.btn-outline-gold {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.62rem 1.35rem;
+  border-radius: $radius-pill;
+  border: 1px solid rgba($color-gold, 0.55);
+  background: rgba($color-hearth, 0.5);
+  backdrop-filter: blur(8px);
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: $color-cream;
+  white-space: nowrap;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+
+  &:hover {
+    border-color: $color-gold-bright;
+    color: $color-gold-bright;
+    background: rgba($color-gold, 0.12);
+  }
+}
+
+// =========================================================
+// 2. HERO WITH PRESERVED SMOKE VIDEO + EMBERS CANVAS
+// =========================================================
 .hero {
   position: relative;
-  min-height: min(90vh, 860px);
+  min-height: 100svh;
   display: flex;
-  align-items: center;
-  padding: 4rem 0 4.8rem;
-  background-color: #0b0908;
+  flex-direction: column;
+  justify-content: center;
+  padding: 6.5rem 0 0;
+  background-color: $color-charcoal;
   overflow: hidden;
 
   @include up(lg) {
-    padding: 5.2rem 0 5.8rem;
+    padding: 7rem 0 0;
   }
 }
 
@@ -118,7 +208,7 @@
   height: 100%;
   object-fit: cover;
   object-position: center;
-  opacity: 0.86;
+  opacity: 0.78;
   z-index: 1;
   pointer-events: none;
 }
@@ -135,32 +225,41 @@
 .hero__overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    95deg,
-    rgba(11, 9, 8, 0.88) 0%,
-    rgba(11, 9, 8, 0.56) 52%,
-    rgba(11, 9, 8, 0.30) 100%
-  ),
-  linear-gradient(
-    180deg,
-    rgba(15, 13, 12, 0.22) 0%,
-    rgba(15, 13, 12, 0.08) 65%,
-    #0f0d0c 100%
-  );
+  background:
+    radial-gradient(ellipse 68% 62% at 74% 46%, rgba($color-gold, 0.1), transparent 68%),
+    linear-gradient(
+      95deg,
+      rgba($color-charcoal, 0.88) 0%,
+      rgba($color-charcoal, 0.62) 48%,
+      rgba($color-charcoal, 0.34) 100%
+    ),
+    linear-gradient(
+      180deg,
+      rgba($color-charcoal, 0.45) 0%,
+      rgba($color-charcoal, 0.08) 55%,
+      $color-charcoal 100%
+    );
   z-index: 3;
   pointer-events: none;
 }
 
-.hero-grid {
+.hero-main {
   position: relative;
   z-index: 4;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  padding: 1rem 0 2.5rem;
+}
+
+.hero-grid {
   display: grid;
-  gap: 2.5rem;
+  gap: 3rem;
   align-items: center;
 
   @include up(lg) {
-    grid-template-columns: 1.12fr 0.88fr;
-    gap: 3.5rem;
+    grid-template-columns: 1.04fr 0.96fr;
+    gap: 2.5rem;
   }
 }
 
@@ -183,21 +282,24 @@
 }
 
 .hero-title {
-  font-size: clamp(2.5rem, 5.4vw, 4.45rem);
-  line-height: 1.03;
+  font-size: clamp(2.5rem, 4.8vw, 4.3rem);
+  font-weight: 700;
+  line-height: 1.04;
   color: $color-cream;
+  letter-spacing: -0.015em;
 
   em {
     font-style: italic;
-    color: $color-ochre-bright;
+    color: $color-gold-bright;
   }
 }
 
 .hero-lead {
-  margin-top: 1.25rem;
-  font-size: clamp(1.02rem, 1.4vw, 1.18rem);
+  margin: 1.25rem 0 0;
+  font-size: clamp(1rem, 1.3vw, 1.12rem);
   color: $color-cream-muted;
-  max-width: 56ch;
+  max-width: 54ch;
+  line-height: 1.68;
 }
 
 .hero-actions {
@@ -211,163 +313,563 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.85rem;
-  margin-top: 2.4rem;
-  padding-top: 1.6rem;
-  border-top: 1px solid $color-border-subtle;
+  margin-top: 2.35rem;
+  padding-top: 1.55rem;
+  border-top: 1px solid rgba($color-gold, 0.2);
 }
 
-.hero-media {
-  position: relative;
-  border-radius: $radius-lg;
-  overflow: hidden;
-  border: 1px solid rgba($color-ochre, 0.35);
-  box-shadow: 0 32px 72px rgba(0, 0, 0, 0.65);
+@keyframes us-orbit-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
 
-  img,
-  video {
+.hero-showcase {
+  position: relative;
+  max-width: 560px;
+  width: 100%;
+  margin-inline: auto;
+  padding: 0.75rem 0 2.25rem;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.hero-stage-glow {
+  position: absolute;
+  inset: 10% 8%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba($color-gold, 0.24) 0%, rgba($color-gold-bright, 0.08) 42%, transparent 72%);
+  filter: blur(42px);
+  pointer-events: none;
+  z-index: 0;
+  transform: translate3d(0, 0, -40px);
+}
+
+.hero-orbit {
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 1;
+  will-change: transform;
+
+  &--outer {
+    --z: -28px;
+    width: min(620px, 114%);
+    aspect-ratio: 1;
+    transform: translate3d(calc(-50% + var(--px, 0px)), calc(-50% + var(--py, 0px)), var(--z));
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 2px dotted rgba($color-gold, 0.36);
+      animation: us-orbit-spin 80s linear infinite;
+    }
+  }
+
+  &--inner {
+    --z: -14px;
+    width: min(544px, 100%);
+    aspect-ratio: 1;
+    border: 1px solid rgba($color-gold, 0.22);
+    transform: translate3d(calc(-50% + var(--px, 0px)), calc(-50% + var(--py, 0px)), var(--z));
+  }
+}
+
+.hero-arch {
+  --z: 24px;
+  position: relative;
+  z-index: 2;
+  max-width: 476px;
+  aspect-ratio: 0.85;
+  margin-inline: auto;
+  border-radius: 999px 999px 18px 18px;
+  overflow: hidden;
+  border: 1px solid rgba($color-gold, 0.44);
+  background: $color-hearth;
+  box-shadow:
+    0 38px 86px rgba(0, 0, 0, 0.84),
+    0 0 0 1px rgba($color-gold-bright, 0.12) inset;
+  transform: translate3d(var(--px, 0px), var(--py, 0px), var(--z));
+  will-change: transform;
+
+  img {
     width: 100%;
-    aspect-ratio: 16 / 11;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 46%;
+    display: block;
+    filter: contrast(1.07) saturate(1.12);
+  }
+
+  &__sheen {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    mix-blend-mode: soft-light;
+    background: radial-gradient(circle at 38% 28%, rgba(255, 240, 200, 0.35), transparent 60%);
+  }
+}
+
+.hero-sat {
+  position: absolute;
+  margin: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid rgba($color-gold, 0.62);
+  background: $color-charcoal;
+  box-shadow: 0 22px 46px rgba(0, 0, 0, 0.86);
+  z-index: 3;
+  transform: translate3d(var(--px, 0px), var(--py, 0px), var(--z, 60px));
+  will-change: transform;
+
+  img {
+    width: 100%;
+    height: 100%;
     object-fit: cover;
     display: block;
   }
 
-  &__caption {
-    position: absolute;
-    left: 1rem;
-    right: 1rem;
-    bottom: 1rem;
-    background: rgba($color-charcoal, 0.88);
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba($color-ochre, 0.35);
-    border-radius: $radius-sm;
-    padding: 0.75rem 1rem;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 0.75rem;
-    font-size: 0.82rem;
+  &--left {
+    --z: 62px;
+    width: 148px;
+    height: 148px;
+    top: 18%;
+    left: -18px;
+
+    img {
+      object-position: center 58%;
+    }
+  }
+
+  &--right {
+    --z: 74px;
+    width: 134px;
+    height: 134px;
+    bottom: 24%;
+    right: -14px;
+  }
+
+  @media (max-width: 640px) {
+    &--left {
+      width: 90px;
+      height: 90px;
+      left: 0;
+    }
+
+    &--right {
+      width: 82px;
+      height: 82px;
+      right: 0;
+    }
   }
 }
 
-.section-block {
+.hero-special-card {
+  --z: 92px;
   position: relative;
-  padding: 4.5rem 0;
+  z-index: 4;
+  width: min(88%, 380px);
+  margin: -2.6rem auto 0;
+  background: rgba($color-hearth, 0.94);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba($color-gold, 0.25);
+  border-radius: 14px;
+  padding: 1.05rem 1.35rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  box-shadow: 0 28px 56px rgba(0, 0, 0, 0.8);
+  transform: translate3d(var(--px, 0px), var(--py, 0px), var(--z));
+  will-change: transform;
 
-  @include up(lg) {
-    padding: 5.8rem 0;
-  }
+  &__info {
+    min-width: 0;
 
-  &::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 50%;
-    transform: translateX(-50%);
-    width: min(88%, 1080px);
-    height: 1px;
-    background: linear-gradient(90deg, transparent 0%, rgba($color-gold, 0.55) 50%, transparent 100%);
-    pointer-events: none;
-  }
-}
-
-// Alternating Section Theme 1: Matte Black Menu (#12100E)
-.section-menu {
-  background-color: $color-matte;
-}
-
-// Alternating Section Theme 2: Vintage 1964 Parchment (#F4EFE6) + Origigi Burgundy (#5B1422)
-.section-heritage {
-  background:
-    radial-gradient(circle at 12% 18%, rgba($color-burgundy, 0.06), transparent 42%),
-    radial-gradient(circle at 88% 82%, rgba($color-gold, 0.14), transparent 45%),
-    $color-parchment;
-  color: $color-ink-espresso;
-
-  &::before {
-    background: linear-gradient(90deg, transparent 0%, rgba($color-burgundy, 0.45) 50%, transparent 100%);
-  }
-
-  .kicker {
-    color: $color-burgundy;
-    background: rgba($color-burgundy, 0.08);
-    border-color: rgba($color-burgundy, 0.32);
-  }
-
-  .section-head {
-    h2 {
-      color: $color-burgundy;
-    }
-    p {
-      color: #463730;
+    strong {
+      display: block;
+      font-family: $font-display;
+      font-size: 1.05rem;
+      font-weight: 500;
+      color: $color-cream;
+      margin: 0.14rem 0 0.18rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
   }
 
-  .craft-photo-card {
-    background: $color-parchment-card;
-    border: 1px solid rgba($color-burgundy, 0.22);
-    box-shadow: 0 18px 40px rgba(36, 26, 22, 0.1);
-
-    &__body {
-      h3 {
-        color: $color-burgundy;
-      }
-      p {
-        color: #4a3a32;
-      }
-    }
+  &__kicker {
+    display: block;
+    font-family: $font-mono;
+    font-size: 0.6rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: $color-gold;
   }
 
-  .hearth-card {
-    background: $color-parchment-card;
-    border: 1px solid rgba($color-burgundy, 0.22);
-    box-shadow: 0 12px 30px rgba(36, 26, 22, 0.08);
-    color: $color-ink-espresso;
-
-    .mono {
-      color: $color-burgundy !important;
-    }
-    h3 {
-      color: $color-burgundy;
-    }
-    p {
-      color: #4a3a32 !important;
-    }
+  &__price {
+    display: block;
+    font-family: $font-mono;
+    font-size: 0.78rem;
+    color: $color-cream-muted;
   }
-}
 
-// Alternating Section Theme 3: Deep Charcoal Smoked-Glass (Shop Origigi & Franchise)
-.section-glass {
-  background:
-    radial-gradient(circle at 80% 20%, rgba($color-gold, 0.1), transparent 42%),
-    radial-gradient(circle at 15% 85%, rgba($color-burgundy, 0.16), transparent 45%),
-    $color-charcoal;
-
-  .pantry-card {
-    background: rgba($color-hearth, 0.62);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
-    border: 1px solid rgba($color-gold, 0.36);
-    transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  &__add {
+    padding: 0.48rem 0.9rem;
+    border-radius: $radius-pill;
+    border: 1px solid rgba($color-cream, 0.18);
+    background: rgba(255, 255, 255, 0.03);
+    color: $color-cream;
+    font-family: $font-mono;
+    font-size: 0.68rem;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
 
     &:hover {
       border-color: $color-gold-bright;
-      transform: translateY(-3px);
-      box-shadow: 0 18px 44px rgba($color-gold, 0.16);
+      color: $color-charcoal;
+      background: $gold-gradient;
     }
   }
 }
 
-// Alternating Section Theme 4: Deep Espresso (#181412)
-.section-espresso {
+.hero-scroll-cue {
+  position: relative;
+  z-index: 4;
+  display: block;
+  width: fit-content;
+  margin: 0 auto 1.2rem;
+  font-family: $font-mono;
+  font-size: 0.64rem;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: $color-cream-dim;
+  transition: color 0.2s ease;
+
+  &:hover {
+    color: $color-gold-bright;
+  }
+}
+
+.hero-live-strip-wrap {
+  background: $color-charcoal;
+  padding: 1.25rem 0 0.25rem;
+}
+
+// Marquee strip pinned at bottom of hero
+.marquee-strip {
+  position: relative;
+  z-index: 4;
+  margin-top: 0;
+  border-top: 1px solid $color-border-hairline;
+  border-bottom: 1px solid $color-border-hairline;
+  background: rgba($color-hearth, 0.55);
+  backdrop-filter: blur(8px);
+  overflow: hidden;
+  padding: 0.85rem 0;
+
+  &__track {
+    display: flex;
+    width: max-content;
+    gap: 2.5rem;
+    animation: us-marquee 42s linear infinite;
+
+    &:hover {
+      animation-play-state: paused;
+    }
+  }
+
+  &__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.85rem;
+    font-family: $font-mono;
+    font-size: 0.72rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: $color-cream-muted;
+    white-space: nowrap;
+
+    &::after {
+      content: '✦';
+      color: $color-gold;
+      font-size: 0.65rem;
+    }
+  }
+}
+
+// =========================================================
+// 3. SECTION BANDS (Alternating #07080c & #0b1020)
+// =========================================================
+.section-block {
+  position: relative;
+  padding: 5.25rem 0;
+
+  @include up(lg) {
+    padding: 6.75rem 0;
+  }
+}
+
+.section-obsidian {
+  background-color: $color-charcoal;
+}
+
+.section-midnight {
   background-color: $color-hearth;
+  border-top: 1px solid $color-border-hairline;
+  border-bottom: 1px solid $color-border-hairline;
 }
 
 .section-head {
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
-  margin-bottom: 2.5rem;
-  max-width: 68ch;
+  gap: 0.75rem;
+  margin-bottom: 3rem;
+  max-width: 66ch;
+
+  h2 {
+    font-size: clamp(2rem, 4vw, 3.1rem);
+    color: $color-cream;
+  }
+
+  p {
+    margin: 0;
+    color: $color-cream-muted;
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+
+  &--split {
+    max-width: none;
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1.5rem;
+
+    > div {
+      max-width: 60ch;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+  }
+}
+
+// =========================================================
+// 4. SIGNATURES (#signatures — 3 Large Editorial Dish Cards)
+// =========================================================
+.signatures-grid {
+  display: grid;
+  gap: 1.5rem;
+
+  @include up(md) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.75rem;
+  }
+}
+
+.sig-card {
+  position: relative;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid $color-border-hairline;
+  border-radius: $radius-lg;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+
+  &:hover {
+    border-color: rgba($color-gold, 0.45);
+    transform: translateY(-4px);
+    box-shadow: 0 28px 64px rgba(0, 0, 0, 0.62);
+
+    .sig-card__media img {
+      transform: scale(1.06);
+    }
+  }
+
+  &__media {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: $color-hearth;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  }
+
+  &__tag {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    padding: 0.28rem 0.72rem;
+    border-radius: $radius-pill;
+    background: rgba($color-charcoal, 0.82);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba($color-gold, 0.38);
+    font-family: $font-mono;
+    font-size: 0.66rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: $color-gold-bright;
+  }
+
+  &__body {
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 0.65rem;
+  }
+
+  &__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.75rem;
+
+    h3 {
+      font-size: 1.48rem;
+      color: $color-cream;
+    }
+
+    span {
+      font-family: $font-mono;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: $color-gold-bright;
+      white-space: nowrap;
+    }
+  }
+
+  &__sub {
+    font-family: $font-mono;
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: $color-gold;
+  }
+
+  p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: $color-cream-muted;
+    line-height: 1.62;
+    flex: 1;
+  }
+
+  &__foot {
+    margin-top: 0.75rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid $color-border-hairline;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+
+    small {
+      font-size: 0.74rem;
+      color: $color-cream-dim;
+    }
+  }
+}
+
+// =========================================================
+// 5. STORY & HERITAGE (#story — Midnight Editorial Split)
+// =========================================================
+.story-grid {
+  display: grid;
+  gap: 3rem;
+  align-items: center;
+
+  @include up(lg) {
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 4.5rem;
+  }
+}
+
+.story-visual {
+  position: relative;
+
+  &__main {
+    border-radius: $radius-lg;
+    overflow: hidden;
+    border: 1px solid rgba($color-gold, 0.3);
+    box-shadow: 0 32px 72px rgba(0, 0, 0, 0.62);
+
+    img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+    }
+  }
+
+  &__inset {
+    margin-top: 1rem;
+    border-radius: $radius-md;
+    overflow: hidden;
+    border: 1px solid rgba($color-gold, 0.42);
+    background: $color-charcoal;
+    box-shadow: 0 22px 50px rgba(0, 0, 0, 0.7);
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    align-items: center;
+
+    @include up(sm) {
+      position: absolute;
+      right: -1.25rem;
+      bottom: -1.5rem;
+      width: min(76%, 340px);
+      margin-top: 0;
+    }
+
+    img {
+      width: 100%;
+      height: 100%;
+      min-height: 96px;
+      object-fit: cover;
+    }
+
+    div {
+      padding: 0.85rem 1rem;
+      strong {
+        display: block;
+        font-family: $font-display;
+        font-size: 0.96rem;
+        color: $color-cream;
+      }
+      span {
+        display: block;
+        font-size: 0.74rem;
+        color: $color-cream-dim;
+        margin-top: 0.15rem;
+      }
+    }
+  }
+}
+
+.story-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
 
   h2 {
     font-size: clamp(2rem, 3.8vw, 3rem);
@@ -377,134 +879,152 @@
   p {
     margin: 0;
     color: $color-cream-muted;
-    font-size: 1.02rem;
+    font-size: 0.98rem;
+    line-height: 1.75;
   }
 }
 
-.craft-grid {
-  display: grid;
-  gap: 2rem;
-  align-items: start;
+.story-quote {
+  margin: 0.25rem 0;
+  padding: 0.35rem 0 0.35rem 1.15rem;
+  border-left: 2px solid $color-gold;
+  font-family: $font-display;
+  font-style: italic;
+  font-size: 1.12rem;
+  line-height: 1.62;
+  color: $color-cream;
 
-  @include up(lg) {
-    grid-template-columns: 1.15fr 0.85fr;
-  }
-}
-
-.craft-gallery {
-  display: grid;
-  gap: 1.25rem;
-
-  @include up(sm) {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-
-.craft-photo-card {
-  @include hearth-panel;
-  overflow: hidden;
-
-  img {
-    width: 100%;
-    aspect-ratio: 4 / 3;
-    object-fit: cover;
-  }
-
-  &__body {
-    padding: 1.1rem 1.25rem;
-    h3 {
-      font-size: 1.22rem;
-      color: $color-ochre-bright;
-    }
-    p {
-      margin: 0.45rem 0 0;
-      font-size: 0.9rem;
-      color: $color-cream-muted;
-    }
-  }
-}
-
-.craft-pillars {
-  display: grid;
-  gap: 1rem;
-}
-
-.reviews-grid {
-  display: grid;
-  gap: 1.25rem;
-
-  @include up(md) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-.visit-grid {
-  display: grid;
-  gap: 2rem;
-
-  @include up(lg) {
-    grid-template-columns: 1fr 1fr;
-    align-items: start;
-  }
-}
-
-.site-footer {
-  border-top: 1px solid $color-border-subtle;
-  background: rgba($color-hearth, 0.9);
-  padding: 3rem 0 5.5rem;
-
-  @include up(md) {
-    padding: 3.2rem 0 4rem;
-  }
-}
-
-.footer-grid {
-  display: grid;
-  gap: 2rem;
-
-  @include up(md) {
-    grid-template-columns: 1.4fr 1fr 1fr;
-  }
-}
-
-.press-strip {
-  border-top: 1px solid $color-border-subtle;
-  border-bottom: 1px solid $color-border-subtle;
-  background: rgba($color-hearth, 0.72);
-  padding: 1.35rem 0;
-
-  &__inner {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1.25rem;
-  }
-
-  &__label {
+  cite {
+    display: block;
+    margin-top: 0.55rem;
+    font-style: normal;
+    font-family: $font-mono;
     font-size: 0.72rem;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: $color-ochre-bright;
-    font-weight: 700;
-  }
-
-  &__logos {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 1.5rem 2.2rem;
-  }
-
-  &__mark {
-    font-family: $font-display;
-    font-size: 1.05rem;
-    color: $color-cream-muted;
-    letter-spacing: 0.02em;
-    opacity: 0.88;
+    color: $color-gold-bright;
   }
 }
 
+.story-milestones {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 0.75rem;
+  padding-top: 1.45rem;
+  border-top: 1px solid $color-border-hairline;
+
+  strong {
+    display: block;
+    font-family: $font-display;
+    font-size: 1.75rem;
+    color: $color-gold-bright;
+    line-height: 1.1;
+  }
+
+  span {
+    display: block;
+    font-size: 0.76rem;
+    color: $color-cream-dim;
+    margin-top: 0.25rem;
+  }
+}
+
+// =========================================================
+// 6. GALLERY (#gallery — Editorial Bento + Live Reels)
+// =========================================================
+.gallery-bento {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem;
+
+  @include up(md) {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 1.1rem;
+  }
+}
+
+.bento-tile {
+  position: relative;
+  border-radius: $radius-md;
+  overflow: hidden;
+  border: 1px solid $color-border-hairline;
+  background: $color-hearth;
+  aspect-ratio: 4 / 3;
+
+  @include up(md) {
+    aspect-ratio: auto;
+    min-height: 240px;
+  }
+
+  &--wide {
+    grid-column: span 2;
+    @include up(md) {
+      grid-column: span 6;
+      min-height: 320px;
+    }
+  }
+
+  &--tall {
+    @include up(md) {
+      grid-column: span 3;
+      min-height: 320px;
+    }
+  }
+
+  &--std {
+    @include up(md) {
+      grid-column: span 4;
+      min-height: 250px;
+    }
+  }
+
+  img,
+  video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  &:hover img,
+  &:hover video {
+    transform: scale(1.05);
+  }
+
+  &__badge {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    background: rgba($color-charcoal, 0.82);
+    backdrop-filter: blur(8px);
+    color: $color-gold-bright;
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 0.24rem 0.6rem;
+    border-radius: $radius-pill;
+    border: 1px solid rgba($color-gold, 0.35);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  &__cap {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 1.4rem 1rem 0.85rem;
+    background: linear-gradient(180deg, transparent 0%, rgba($color-charcoal, 0.92) 100%);
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: $color-cream;
+  }
+}
+
+// =========================================================
+// 7. PANTRY & RESERVE & REVIEWS & VISIT
+// =========================================================
 .pantry-grid {
   display: grid;
   gap: 1.25rem;
@@ -519,10 +1039,19 @@
 }
 
 .pantry-card {
-  @include hearth-panel;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid $color-border-hairline;
+  border-radius: $radius-md;
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+
+  &:hover {
+    border-color: rgba($color-gold, 0.48);
+    transform: translateY(-3px);
+    box-shadow: 0 22px 48px rgba(0, 0, 0, 0.55);
+  }
 
   &__media {
     position: relative;
@@ -536,27 +1065,15 @@
     }
   }
 
-  &__crest {
-    position: absolute;
-    top: 0.65rem;
-    right: 0.65rem;
-    width: 34px;
-    height: 40px;
-    border-radius: 7px;
-    object-fit: cover;
-    border: 1px solid rgba($color-ochre, 0.55);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
-  }
-
   &__body {
-    padding: 1.1rem;
+    padding: 1.15rem;
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
     flex: 1;
 
     h3 {
-      font-size: 1.1rem;
+      font-size: 1.12rem;
       color: $color-cream;
     }
 
@@ -575,72 +1092,182 @@
     gap: 0.5rem;
     margin-top: 0.5rem;
     padding-top: 0.65rem;
-    border-top: 1px solid $color-border-subtle;
+    border-top: 1px solid $color-border-hairline;
   }
 }
 
-.ig-feed-grid {
+.reserve-shell {
+  position: relative;
+  max-width: 820px;
+  margin-inline: auto;
+  z-index: 2;
+}
+
+.reserve-glow {
+  position: relative;
+  overflow: hidden;
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: min(760px, 95vw);
+    height: 460px;
+    background: radial-gradient(circle, rgba($color-gold, 0.14) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 1;
+  }
+}
+
+.reviews-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.9rem;
+  gap: 1.35rem;
 
   @include up(md) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+}
+
+.visit-grid {
+  display: grid;
+  gap: 2rem;
 
   @include up(lg) {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: 1fr 1fr;
+    align-items: stretch;
   }
 }
 
-.ig-tile {
+.venue-card {
   position: relative;
-  display: block;
-  border-radius: $radius-md;
+  border-radius: $radius-lg;
   overflow: hidden;
-  aspect-ratio: 4 / 5;
-  border: 1px solid $color-border-subtle;
-  background: $color-hearth;
+  border: 1px solid $color-border-hairline;
+  min-height: 360px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background: $color-charcoal;
 
-  img,
-  video {
+  &--map {
+    min-height: 430px;
+    border-color: rgba($color-gold, 0.28);
+  }
+
+  .dark-map-iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    filter: grayscale(100%) invert(92%) contrast(94%) hue-rotate(180deg);
+  }
+
+  &__map-bar {
+    position: relative;
+    z-index: 2;
+    margin: 1rem;
+    padding: 0.95rem 1.15rem;
+    border-radius: $radius-md;
+    background: rgba($color-charcoal, 0.92);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid rgba($color-gold, 0.35);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem;
+
+    p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: $color-cream;
+      font-weight: 500;
+    }
+  }
+
+  img {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    display: block;
-    transition: transform 0.3s ease;
+    opacity: 0.72;
   }
 
-  &:hover img,
-  &:hover video {
-    transform: scale(1.04);
-  }
-
-  &__badge {
+  &__scrim {
     position: absolute;
-    top: 0.55rem;
-    left: 0.55rem;
-    background: rgba($color-charcoal, 0.84);
-    color: $color-ochre-bright;
-    font-size: 0.65rem;
-    font-weight: 700;
-    padding: 0.22rem 0.48rem;
-    border-radius: 999px;
-    border: 1px solid rgba($color-ochre, 0.35);
-    letter-spacing: 0.06em;
+    inset: 0;
+    background: linear-gradient(180deg, rgba($color-charcoal, 0.2) 0%, rgba($color-charcoal, 0.94) 85%);
+  }
+
+  &__content {
+    position: relative;
+    z-index: 2;
+    padding: 1.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+
+    h3 {
+      font-size: 1.5rem;
+      color: $color-cream;
+    }
+
+    p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: $color-cream-muted;
+    }
+  }
+}
+
+// =========================================================
+// 8. LUXURY 4-COLUMN FOOTER & MOBILE THUMB BAR
+// =========================================================
+.site-footer {
+  border-top: 1px solid $color-border-hairline;
+  background: $color-charcoal;
+  padding: 4rem 0 5.8rem;
+
+  @include up(lg) {
+    padding: 4.5rem 0 4.5rem;
+  }
+}
+
+.footer-grid {
+  display: grid;
+  gap: 2.25rem;
+
+  @include up(sm) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include up(lg) {
+    grid-template-columns: 1.45fr 1fr 1fr 1fr;
+  }
+
+  h4 {
+    font-family: $font-sans;
+    font-size: 0.78rem;
     text-transform: uppercase;
+    letter-spacing: 0.14em;
+    color: $color-gold;
+    margin-bottom: 0.85rem;
   }
+}
 
-  &__cap {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    padding: 0.65rem 0.7rem;
-    background: linear-gradient(180deg, transparent 0%, rgba($color-charcoal, 0.9) 100%);
-    font-size: 0.76rem;
-    font-weight: 600;
-    color: $color-cream;
+.footer-links {
+  display: grid;
+  gap: 0.48rem;
+  font-size: 0.86rem;
+  color: $color-cream-muted;
+
+  a:hover {
+    color: $color-gold-bright;
   }
 }
 
@@ -654,9 +1281,9 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.45rem;
   padding: 0.55rem 0.75rem calc(0.55rem + env(safe-area-inset-bottom, 0px));
-  background: rgba($color-charcoal, 0.96);
-  backdrop-filter: blur(12px);
-  border-top: 1px solid rgba($color-ochre, 0.35);
+  background: rgba($color-charcoal, 0.95);
+  backdrop-filter: blur(14px);
+  border-top: 1px solid $color-border-hairline;
 
   @include up(lg) {
     display: none;
@@ -673,12 +1300,12 @@
     font-weight: 700;
     text-align: center;
     white-space: nowrap;
-    border: 1px solid $color-border-subtle;
+    border: 1px solid $color-border-hairline;
     color: $color-cream;
     background: rgba($color-hearth, 0.9);
 
     &.is-primary {
-      background: linear-gradient(135deg, $color-ochre-bright, $color-ochre);
+      background: $gold-gradient;
       color: $color-charcoal;
       border-color: transparent;
     }

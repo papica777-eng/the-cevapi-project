@@ -224,8 +224,8 @@
 
   .catering-controls,
   .catering-summary {
-    background: linear-gradient(180deg, rgba(34, 28, 23, 0.94), rgba(23, 19, 16, 0.98));
-    border: 1px solid rgba(245, 239, 230, 0.11);
+    background: linear-gradient(180deg, rgba(22, 22, 22, 0.96), rgba(17, 17, 17, 0.99));
+    border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 18px;
     padding: 1.5rem;
   }
@@ -237,25 +237,26 @@
     gap: 1rem;
 
     label {
-      font-family: 'Young Serif', Georgia, serif;
+      font-family: 'Playfair Display', Georgia, serif;
       font-size: 1.35rem;
+      color: #f4ebdd;
     }
     .sub {
       margin: 0.15rem 0 0;
       font-size: 0.82rem;
-      color: #c2b6a6;
+      color: #d9cdb8;
     }
   }
 
   .guest-readout {
     font-size: 1.35rem;
-    color: #ffb638;
+    color: #e5c158;
   }
 
   .range-slider {
     width: 100%;
     margin: 1rem 0 1.4rem;
-    accent-color: #e89c1c;
+    accent-color: #d4af37;
     cursor: pointer;
   }
 
@@ -266,16 +267,16 @@
 
   .tier-card {
     text-align: left;
-    background: rgba(14, 12, 10, 0.7);
-    border: 1px solid rgba(245, 239, 230, 0.12);
+    background: rgba(10, 10, 10, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 12px;
     padding: 1rem;
     cursor: pointer;
     transition: border-color 0.15s ease, background-color 0.15s ease;
 
     &.is-selected {
-      border-color: #e89c1c;
-      background: rgba(232, 156, 28, 0.1);
+      border-color: #d4af37;
+      background: rgba(212, 175, 55, 0.12);
     }
 
     &__top {
@@ -285,12 +286,12 @@
       gap: 0.5rem;
 
       strong {
-        font-family: 'Young Serif', Georgia, serif;
+        font-family: 'Playfair Display', Georgia, serif;
         font-size: 1.12rem;
-        color: #f5efe6;
+        color: #f4ebdd;
       }
       span {
-        color: #ffb638;
+        color: #e5c158;
         font-weight: 700;
         font-size: 0.9rem;
       }
@@ -299,14 +300,14 @@
     p {
       margin: 0.35rem 0 0.6rem;
       font-size: 0.84rem;
-      color: #c2b6a6;
+      color: #d9cdb8;
     }
 
     ul {
       margin: 0;
       padding-left: 1.15rem;
       font-size: 0.82rem;
-      color: #dfd5c8;
+      color: #d9cdb8;
       display: grid;
       gap: 0.2rem;
     }
@@ -328,30 +329,30 @@
     align-items: flex-start;
     padding: 0.85rem;
     border-radius: 12px;
-    background: rgba(14, 12, 10, 0.65);
-    border: 1px solid rgba(245, 239, 230, 0.12);
+    background: rgba(10, 10, 10, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.08);
     cursor: pointer;
 
     &.is-on {
-      border-color: #c83724;
-      background: rgba(200, 55, 36, 0.14);
+      border-color: #d4af37;
+      background: rgba(212, 175, 55, 0.14);
     }
 
     strong {
       display: block;
       font-size: 0.86rem;
-      color: #f5efe6;
+      color: #f4ebdd;
     }
     span {
       display: block;
       font-size: 0.77rem;
-      color: #c2b6a6;
+      color: #d9cdb8;
       margin-top: 0.15rem;
     }
   }
 
   .quote-display {
-    border-bottom: 1px solid rgba(245, 239, 230, 0.12);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     padding-bottom: 1.15rem;
     margin-bottom: 1.15rem;
 
@@ -359,13 +360,13 @@
       font-size: 0.7rem;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      color: #e89c1c;
+      color: #d4af37;
     }
 
     &__amount {
       font-size: clamp(2.1rem, 4vw, 2.9rem);
       font-weight: 800;
-      color: #fff;
+      color: #f4ebdd;
       margin: 0.3rem 0;
     }
 
@@ -374,10 +375,10 @@
       flex-wrap: wrap;
       gap: 0.5rem;
       font-size: 0.86rem;
-      color: #c2b6a6;
+      color: #d9cdb8;
 
       strong {
-        color: #ffb638;
+        color: #e5c158;
       }
     }
   }
@@ -403,15 +404,15 @@
       flex-direction: column;
       gap: 0.25rem;
       font-size: 0.8rem;
-      color: #c2b6a6;
+      color: #d9cdb8;
     }
 
     input {
-      background: #0e0c0a;
-      border: 1px solid rgba(245, 239, 230, 0.18);
+      background: #0a0a0a;
+      border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 8px;
       padding: 0.58rem 0.75rem;
-      color: #f5efe6;
+      color: #f4ebdd;
     }
 
     .two-col {
@@ -446,7 +447,8 @@
 
     pre {
       margin: 0;
-      background: #0e0c0a;
+      background: #0a0a0a;
+      border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 8px;
       padding: 0.75rem;
       font-family: 'JetBrains Mono', monospace;

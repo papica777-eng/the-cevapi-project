@@ -171,7 +171,7 @@
         <p class="err">{errorMsg}</p>
       {/if}
 
-      <button type="submit" class="btn btn--crimson full">
+      <button type="submit" class="btn btn--primary full">
         Request Group Table &rarr;
       </button>
     </form>
@@ -180,8 +180,8 @@
 
 <style lang="scss">
   .booking-card {
-    background: linear-gradient(180deg, rgba(34, 28, 23, 0.94), rgba(23, 19, 16, 0.98));
-    border: 1px solid rgba(245, 239, 230, 0.12);
+    background: linear-gradient(180deg, rgba(22, 22, 22, 0.96), rgba(17, 17, 17, 0.99));
+    border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 18px;
     padding: 1.5rem;
   }
@@ -193,18 +193,19 @@
       font-size: 0.7rem;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      color: #e89c1c;
+      color: #d4af37;
     }
 
     h3 {
       font-size: 1.45rem;
       margin: 0.28rem 0 0.35rem;
+      color: #f4ebdd;
     }
 
     p {
       margin: 0;
       font-size: 0.88rem;
-      color: #c2b6a6;
+      color: #d9cdb8;
     }
   }
 
@@ -226,16 +227,16 @@
       flex-direction: column;
       gap: 0.25rem;
       font-size: 0.79rem;
-      color: #c2b6a6;
+      color: #d9cdb8;
     }
 
     input,
     select {
-      background: #0e0c0a;
-      border: 1px solid rgba(245, 239, 230, 0.18);
+      background: #0a0a0a;
+      border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 8px;
       padding: 0.56rem 0.75rem;
-      color: #f5efe6;
+      color: #f4ebdd;
     }
   }
 
@@ -265,7 +266,8 @@
 
     pre {
       margin: 0;
-      background: #0e0c0a;
+      background: #0a0a0a;
+      border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 8px;
       padding: 0.75rem;
       font-family: 'JetBrains Mono', monospace;

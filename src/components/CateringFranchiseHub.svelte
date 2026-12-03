@@ -239,7 +239,7 @@
             <button type="submit" class="btn btn--primary">
               Generate Franchise Partner Brief &rarr;
             </button>
-            <small style="font-size:0.75rem;color:#9c8f7f;">
+            <small style="font-size:0.75rem;color:#9ba0ae;">
               Direct partner desk: {BUSINESS.email} · Strict confidentiality guaranteed.
             </small>
           </form>
@@ -260,17 +260,17 @@
   }
 
   .hub-banner {
-    background: rgba(24, 20, 18, 0.66);
+    background: rgba(17, 17, 17, 0.78);
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
-    border: 1px solid rgba(197, 160, 89, 0.38);
+    border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 18px;
     overflow: hidden;
     display: grid;
     transition: border-color 0.2s ease, transform 0.2s ease;
 
     &:hover {
-      border-color: #e4c580;
+      border-color: rgba(212, 175, 55, 0.48);
       transform: translateY(-2px);
     }
 
@@ -281,8 +281,8 @@
     &--franchise {
       display: flex;
       background:
-        radial-gradient(circle at 90% 10%, rgba(197, 160, 89, 0.16), transparent 50%),
-        rgba(24, 20, 18, 0.72);
+        radial-gradient(circle at 90% 10%, rgba(212, 175, 55, 0.16), transparent 50%),
+        rgba(17, 17, 17, 0.84);
     }
 
     &__media {
@@ -304,13 +304,13 @@
 
       h3 {
         font-size: 1.55rem;
-        color: #f5efe6;
+        color: #f4ebdd;
       }
 
       p {
         margin: 0;
         font-size: 0.92rem;
-        color: #c8bdb0;
+        color: #d9cdb8;
         line-height: 1.58;
       }
     }
@@ -324,7 +324,7 @@
     font-size: 0.7rem;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: #e4c580;
+    color: #d4af37;
   }
 
   .hub-pills {
@@ -334,11 +334,11 @@
 
     span {
       font-size: 0.72rem;
-      color: #e4c580;
-      border: 1px solid rgba(197, 160, 89, 0.35);
+      color: #e5c158;
+      border: 1px solid rgba(212, 175, 55, 0.35);
       border-radius: 999px;
       padding: 0.24rem 0.65rem;
-      background: rgba(15, 13, 12, 0.5);
+      background: rgba(10, 10, 10, 0.6);
     }
   }
 
@@ -346,7 +346,7 @@
     position: fixed;
     inset: 0;
     z-index: 95;
-    background: rgba(7, 5, 4, 0.82);
+    background: rgba(10, 10, 10, 0.86);
     backdrop-filter: blur(8px);
     display: flex;
     align-items: center;
@@ -358,8 +358,8 @@
     width: min(560px, 100%);
     max-height: 90vh;
     overflow-y: auto;
-    background: #14110f;
-    border: 1px solid rgba(197, 160, 89, 0.52);
+    background: #111111;
+    border: 1px solid rgba(212, 175, 55, 0.45);
     border-radius: 20px;
     box-shadow: 0 32px 80px rgba(0, 0, 0, 0.75);
 
@@ -373,12 +373,12 @@
       align-items: flex-start;
       gap: 1rem;
       padding: 1.35rem 1.6rem;
-      border-bottom: 1px solid rgba(197, 160, 89, 0.22);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 
       h3 {
         font-size: 1.5rem;
         margin-top: 0.25rem;
-        color: #f5efe6;
+        color: #f4ebdd;
       }
     }
 
@@ -391,17 +391,17 @@
     width: 38px;
     height: 38px;
     border-radius: 999px;
-    border: 1px solid rgba(197, 160, 89, 0.35);
+    border: 1px solid rgba(212, 175, 55, 0.35);
     background: rgba(255, 255, 255, 0.05);
-    color: #f5efe6;
+    color: #f4ebdd;
     font-size: 1.4rem;
     line-height: 1;
     cursor: pointer;
     flex-shrink: 0;
 
     &:hover {
-      border-color: #e4c580;
-      color: #e4c580;
+      border-color: #e5c158;
+      color: #e5c158;
     }
   }
 
@@ -413,16 +413,16 @@
       display: grid;
       gap: 0.3rem;
       font-size: 0.8rem;
-      color: #c8bdb0;
+      color: #d9cdb8;
     }
 
     input,
     select {
-      background: #0f0d0c;
-      border: 1px solid rgba(197, 160, 89, 0.28);
+      background: #0a0a0a;
+      border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 9px;
       padding: 0.62rem 0.8rem;
-      color: #f5efe6;
+      color: #f4ebdd;
     }
 
     .two-col {
@@ -454,13 +454,14 @@
 
     pre {
       margin: 0;
-      background: #0f0d0c;
+      background: #0a0a0a;
+      border: 1px solid rgba(255, 255, 255, 0.08);
       padding: 0.85rem;
       border-radius: 8px;
       font-family: 'JetBrains Mono', monospace;
       font-size: 0.74rem;
       white-space: pre-wrap;
-      color: #f5efe6;
+      color: #f4ebdd;
     }
   }
 
