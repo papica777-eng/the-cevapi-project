@@ -99,25 +99,15 @@
 
 .hero {
   position: relative;
-  padding: 3.5rem 0 4.5rem;
+  min-height: min(90vh, 860px);
+  display: flex;
+  align-items: center;
+  padding: 4rem 0 4.8rem;
+  background-color: #0b0908;
   overflow: hidden;
 
   @include up(lg) {
-    padding: 5.2rem 0 6rem;
-  }
-
-  &::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      105deg,
-      rgba($color-charcoal, 0.92) 0%,
-      rgba($color-charcoal, 0.78) 52%,
-      rgba($color-charcoal, 0.9) 100%
-    );
-    z-index: 0;
-    pointer-events: none;
+    padding: 5.2rem 0 5.8rem;
   }
 }
 
@@ -127,24 +117,69 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 35%;
-  opacity: 0.32;
-  filter: saturate(0.85) contrast(1.06);
-  z-index: 0;
+  object-position: center;
+  opacity: 0.86;
+  z-index: 1;
+  pointer-events: none;
+}
+
+#smokeCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.hero__overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    95deg,
+    rgba(11, 9, 8, 0.88) 0%,
+    rgba(11, 9, 8, 0.56) 52%,
+    rgba(11, 9, 8, 0.30) 100%
+  ),
+  linear-gradient(
+    180deg,
+    rgba(15, 13, 12, 0.22) 0%,
+    rgba(15, 13, 12, 0.08) 65%,
+    #0f0d0c 100%
+  );
+  z-index: 3;
   pointer-events: none;
 }
 
 .hero-grid {
   position: relative;
-  z-index: 1;
+  z-index: 4;
   display: grid;
   gap: 2.5rem;
   align-items: center;
 
   @include up(lg) {
-    grid-template-columns: 1.08fr 0.92fr;
+    grid-template-columns: 1.12fr 0.88fr;
     gap: 3.5rem;
   }
+}
+
+.hero-crest-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.35rem;
+  flex-wrap: wrap;
+}
+
+.hero-crest-emblem {
+  width: 78px;
+  height: 92px;
+  border-radius: 14px;
+  object-fit: cover;
+  border: 1.5px solid rgba($color-gold, 0.72);
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.65), 0 0 24px rgba($color-gold, 0.22);
+  flex-shrink: 0;
 }
 
 .hero-title {
@@ -215,12 +250,116 @@
 }
 
 .section-block {
+  position: relative;
   padding: 4.5rem 0;
-  border-top: 1px solid $color-border-subtle;
 
   @include up(lg) {
     padding: 5.8rem 0;
   }
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(88%, 1080px);
+    height: 1px;
+    background: linear-gradient(90deg, transparent 0%, rgba($color-gold, 0.55) 50%, transparent 100%);
+    pointer-events: none;
+  }
+}
+
+// Alternating Section Theme 1: Matte Black Menu (#12100E)
+.section-menu {
+  background-color: $color-matte;
+}
+
+// Alternating Section Theme 2: Vintage 1964 Parchment (#F4EFE6) + Origigi Burgundy (#5B1422)
+.section-heritage {
+  background:
+    radial-gradient(circle at 12% 18%, rgba($color-burgundy, 0.06), transparent 42%),
+    radial-gradient(circle at 88% 82%, rgba($color-gold, 0.14), transparent 45%),
+    $color-parchment;
+  color: $color-ink-espresso;
+
+  &::before {
+    background: linear-gradient(90deg, transparent 0%, rgba($color-burgundy, 0.45) 50%, transparent 100%);
+  }
+
+  .kicker {
+    color: $color-burgundy;
+    background: rgba($color-burgundy, 0.08);
+    border-color: rgba($color-burgundy, 0.32);
+  }
+
+  .section-head {
+    h2 {
+      color: $color-burgundy;
+    }
+    p {
+      color: #463730;
+    }
+  }
+
+  .craft-photo-card {
+    background: $color-parchment-card;
+    border: 1px solid rgba($color-burgundy, 0.22);
+    box-shadow: 0 18px 40px rgba(36, 26, 22, 0.1);
+
+    &__body {
+      h3 {
+        color: $color-burgundy;
+      }
+      p {
+        color: #4a3a32;
+      }
+    }
+  }
+
+  .hearth-card {
+    background: $color-parchment-card;
+    border: 1px solid rgba($color-burgundy, 0.22);
+    box-shadow: 0 12px 30px rgba(36, 26, 22, 0.08);
+    color: $color-ink-espresso;
+
+    .mono {
+      color: $color-burgundy !important;
+    }
+    h3 {
+      color: $color-burgundy;
+    }
+    p {
+      color: #4a3a32 !important;
+    }
+  }
+}
+
+// Alternating Section Theme 3: Deep Charcoal Smoked-Glass (Shop Origigi & Franchise)
+.section-glass {
+  background:
+    radial-gradient(circle at 80% 20%, rgba($color-gold, 0.1), transparent 42%),
+    radial-gradient(circle at 15% 85%, rgba($color-burgundy, 0.16), transparent 45%),
+    $color-charcoal;
+
+  .pantry-card {
+    background: rgba($color-hearth, 0.62);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid rgba($color-gold, 0.36);
+    transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+
+    &:hover {
+      border-color: $color-gold-bright;
+      transform: translateY(-3px);
+      box-shadow: 0 18px 44px rgba($color-gold, 0.16);
+    }
+  }
+}
+
+// Alternating Section Theme 4: Deep Espresso (#181412)
+.section-espresso {
+  background-color: $color-hearth;
 }
 
 .section-head {
@@ -245,7 +384,7 @@
 .craft-grid {
   display: grid;
   gap: 2rem;
-  align-items: stretch;
+  align-items: start;
 
   @include up(lg) {
     grid-template-columns: 1.15fr 0.85fr;

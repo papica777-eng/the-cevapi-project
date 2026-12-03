@@ -12,19 +12,32 @@ html {
   background-color: $color-charcoal;
   color: $color-cream;
   font-family: $font-sans;
-  line-height: 1.58;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
 
 body {
+  position: relative;
   margin: 0;
   min-height: 100vh;
   background:
-    radial-gradient(circle at 12% 8%, rgba($color-ajvar, 0.14), transparent 36%),
-    radial-gradient(circle at 88% 22%, rgba($color-ochre, 0.10), transparent 38%),
+    radial-gradient(circle at 14% 10%, rgba($color-burgundy, 0.16), transparent 36%),
+    radial-gradient(circle at 86% 24%, rgba($color-gold, 0.08), transparent 40%),
     $color-charcoal;
   color: $color-cream;
   overflow-x: hidden;
+
+  // Fine artisanal film-grain / charcoal noise texture overlay
+  &::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 90;
+    opacity: 0.036;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 220 220' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+  }
 }
 
 img {
@@ -52,9 +65,9 @@ h2,
 h3,
 h4 {
   font-family: $font-display;
-  font-weight: 400;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.08;
   margin: 0;
 }
 

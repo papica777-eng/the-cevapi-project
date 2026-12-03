@@ -52,13 +52,50 @@ async def verify() -> None:
             await page.goto(url, wait_until="networkidle")
             await page.wait_for_timeout(500)
 
-            # Assert all 4 images loaded properly
+            # Assert all visible images loaded properly and NO content photo is duplicated
             broken = await page.evaluate(
                 "() => Array.from(document.querySelectorAll('img')).filter(i => i.complete && i.naturalWidth === 0).map(i => i.src)"
             )
             assert not broken, f"Broken images: {broken}"
 
+            dup_photos = await page.evaluate(
+                """() => {
+                    const counts = {};
+                    for (const img of document.querySelectorAll('img')) {
+                        const src = img.getAttribute('src') || '';
+                        if (!src || src.includes('crest-1964')) continue;
+                        counts[src] = (counts[src] || 0) + 1;
+                    }
+                    return Object.entries(counts).filter(([, c]) => c > 1);
+                }"""
+            )
+            assert not dup_photos, f"Duplicated content photos detected in DOM: {dup_photos}"
+
             await page.screenshot(path=str(ART_DIR / "cevapi_desktop_hero.png"))
+
+            # Scroll & verify Vintage Parchment Heritage & Shop Gift Card visuals
+            await page.locator("#craft").scroll_into_view_if_needed()
+            await page.wait_for_timeout(300)
+            await page.screenshot(path=str(ART_DIR / "cevapi_heritage_parchment.png"))
+
+            # Verify Catering Modal opens & closes cleanly
+            await page.locator("button:has-text('Open Catering Calculator')").scroll_into_view_if_needed()
+            await page.click("button:has-text('Open Catering Calculator')")
+            await page.wait_for_timeout(250)
+            assert await page.locator("#catering-modal-title").count() == 1, "Catering modal did not open"
+            await page.click("button[aria-label='Close catering modal']")
+            await page.wait_for_timeout(150)
+
+            # Verify Franchise Modal opens & closes cleanly
+            await page.click("button:has-text('Apply — Franchise Me Baby')")
+            await page.wait_for_timeout(250)
+            assert await page.locator("#franchise-modal-title").count() == 1, "Franchise modal did not open"
+            await page.click("button[aria-label='Close franchise modal']")
+            await page.wait_for_timeout(150)
+
+            await page.locator("#menu").scroll_into_view_if_needed()
+            await page.wait_for_timeout(250)
+            await page.screenshot(path=str(ART_DIR / "cevapi_menu_2tier.png"))
 
             # Click Origigi "Customise & Add +", confirm add, open drawer
             await page.click("text=Customise & Add +")
@@ -83,7 +120,7 @@ async def verify() -> None:
 
         assert not errors, f"Page JS errors: {errors}"
         assert not failed_reqs, f"Failed requests: {failed_reqs}"
-        print("[UI-E2E OK] Zero JS/network errors, Wasm loaded, 3 screenshots saved.")
+        print("[UI-E2E OK] Zero JS/network errors, zero duplicate photos, Catering/Franchise modals & Wasm verified, 5 screenshots saved.")
     finally:
         httpd.shutdown()
 

@@ -84,6 +84,9 @@
     });
   });
 
+  const featuredPhotoItems = $derived(filteredItems.filter((item) => Boolean(item.image)));
+  const ledgerItems = $derived(filteredItems.filter((item) => !item.image));
+
   const totalItems = $derived(cart.reduce((acc, line) => acc + line.qty, 0));
   const prepItemLoad = $derived(
     cart.reduce((acc, line) => acc + line.qty * Math.max(1, line.prepWeight), 0)
@@ -323,64 +326,105 @@
     </div>
   </div>
 
-  <div class="menu-grid">
-    {#each filteredItems as item (item.id)}
-      <article class="menu-card" data-category={item.category}>
-        {#if item.image}
-          <div class="menu-card__img">
-            <img src={asset(item.image)} alt={item.name} loading="lazy" />
-          </div>
-        {/if}
+  {#if featuredPhotoItems.length > 0}
+    <div class="menu-tier-head">
+      <span class="mono">SIGNATURE SPECIALTIES · CHARCOAL &amp; WOOD-FIRED</span>
+      <h3>Featured From the Grill</h3>
+    </div>
 
-        <div class="menu-card__body">
-          <div class="menu-card__top">
-            <div>
-              <span class="menu-card__cat mono">{item.balkanSubtitle}</span>
-              <h3>{item.name}</h3>
-            </div>
-            <span class="price-tag mono">{formatAud(item.priceCents)}</span>
-          </div>
-
-          <p class="menu-card__desc">{item.description}</p>
-
-          {#if item.badges.length > 0}
-            <div class="badge-row">
-              {#each item.badges as b}
-                <span class="dish-badge">{b}</span>
-              {/each}
+    <div class="menu-grid">
+      {#each featuredPhotoItems as item (item.id)}
+        <article class="menu-card" data-category={item.category}>
+          {#if item.image}
+            <div class="menu-card__img">
+              <img src={asset(item.image)} alt={item.name} loading="lazy" />
             </div>
           {/if}
 
-          <div class="menu-card__actions">
-            <button
-              type="button"
-              class="btn btn--primary btn--sm add-btn"
-              onclick={() => openCustomizer(item)}
-            >
-              {item.customizable ? 'Customise & Add +' : 'Add to Order +'}
-            </button>
-          </div>
-        </div>
-      </article>
-    {/each}
+          <div class="menu-card__body">
+            <div class="menu-card__top">
+              <div>
+                <span class="menu-card__cat mono">{item.balkanSubtitle}</span>
+                <h3>{item.name}</h3>
+              </div>
+              <span class="price-tag mono">{formatAud(item.priceCents)}</span>
+            </div>
 
-    {#if filteredItems.length === 0}
-      <div class="empty-state">
-        <p>No dishes match that filter. Reset filters to view the full grill menu.</p>
-        <button
-          type="button"
-          class="btn btn--ghost btn--sm"
-          onclick={() => {
-            activeCategory = 'All';
-            activeDietary = 'All Dietary';
-            searchQuery = '';
-          }}
-        >
-          Reset Menu Filters
-        </button>
+            <p class="menu-card__desc">{item.description}</p>
+
+            {#if item.badges.length > 0}
+              <div class="badge-row">
+                {#each item.badges as b}
+                  <span class="dish-badge">{b}</span>
+                {/each}
+              </div>
+            {/if}
+
+            <div class="menu-card__actions">
+              <button
+                type="button"
+                class="btn btn--primary btn--sm add-btn"
+                onclick={() => openCustomizer(item)}
+              >
+                {item.customizable ? 'Customise & Add +' : 'Add to Order +'}
+              </button>
+            </div>
+          </div>
+        </article>
+      {/each}
+    </div>
+  {/if}
+
+  {#if ledgerItems.length > 0}
+    <div class="menu-ledger">
+      <div class="menu-tier-head">
+        <span class="mono">COUNTER CLASSICS · SIDES, RELISHES &amp; BALKAN DRINKS</span>
+        <h3>Full Restaurant Menu List</h3>
       </div>
-    {/if}
-  </div>
+
+      <div class="menu-ledger__grid">
+        {#each ledgerItems as item (item.id)}
+          <article class="ledger-row" data-category={item.category}>
+            <div class="ledger-row__main">
+              <div class="ledger-row__line">
+                <h4>{item.name}</h4>
+                <span class="ledger-row__dots" aria-hidden="true"></span>
+                <span class="price-tag mono">{formatAud(item.priceCents)}</span>
+              </div>
+              <span class="menu-card__cat mono">{item.balkanSubtitle}</span>
+              <p class="ledger-row__desc">{item.description}</p>
+            </div>
+            <div class="ledger-row__cta">
+              <button
+                type="button"
+                class={item.customizable ? 'btn btn--primary btn--sm' : 'btn btn--ghost btn--sm'}
+                onclick={() => openCustomizer(item)}
+              >
+                {item.customizable ? 'Customise +' : '+ Add'}
+              </button>
+            </div>
+          </article>
+        {/each}
+      </div>
+    </div>
+  {/if}
+
+  {#if filteredItems.length === 0}
+    <div class="empty-state">
+      <p>No dishes match that filter. Reset filters to view the full grill menu.</p>
+      <button
+        type="button"
+        class="btn btn--ghost btn--sm"
+        onclick={() => {
+          activeCategory = 'All';
+          activeDietary = 'All Dietary';
+          searchQuery = '';
+        }}
+      >
+        Reset Menu Filters
+      </button>
+    </div>
+  {/if}
 </div>
 
 {#if totalItems > 0}
@@ -715,24 +759,106 @@
     color: #f5efe6;
   }
 
+  .menu-tier-head {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin: 0.4rem 0 1.15rem;
+
+    .mono {
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      color: #c5a059;
+    }
+
+    h3 {
+      font-size: 1.55rem;
+      color: #f5efe6;
+    }
+  }
+
   .menu-grid {
     display: grid;
-    gap: 1.2rem;
-    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 1.25rem;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  }
+
+  .menu-ledger {
+    margin-top: 2.75rem;
+    padding: 1.75rem;
+    background: linear-gradient(180deg, rgba(24, 20, 18, 0.92), rgba(15, 13, 12, 0.96));
+    border: 1px solid rgba(197, 160, 89, 0.35);
+    border-radius: 18px;
+
+    &__grid {
+      display: grid;
+      gap: 1.15rem 2.25rem;
+      grid-template-columns: 1fr;
+
+      @media (min-width: 860px) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+  }
+
+  .ledger-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid rgba(197, 160, 89, 0.16);
+
+    &__main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    &__line {
+      display: flex;
+      align-items: baseline;
+      gap: 0.6rem;
+
+      h4 {
+        font-size: 1.12rem;
+        color: #f5efe6;
+        white-space: nowrap;
+      }
+    }
+
+    &__dots {
+      flex: 1;
+      border-bottom: 1px dotted rgba(197, 160, 89, 0.45);
+      transform: translateY(-4px);
+      min-width: 16px;
+    }
+
+    &__desc {
+      margin: 0.32rem 0 0;
+      font-size: 0.84rem;
+      color: #b8aba0;
+      line-height: 1.5;
+    }
+
+    &__cta {
+      flex-shrink: 0;
+      padding-top: 0.15rem;
+    }
   }
 
   .menu-card {
-    background: linear-gradient(180deg, rgba(34, 28, 23, 0.94), rgba(23, 19, 16, 0.98));
-    border: 1px solid rgba(245, 239, 230, 0.1);
+    background: linear-gradient(180deg, #181412 0%, #12100e 100%);
+    border: 1px solid rgba(197, 160, 89, 0.45);
     border-radius: 16px;
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    transition: border-color 0.16s ease, transform 0.16s ease;
+    transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.22s ease;
 
     &:hover {
-      border-color: rgba(232, 156, 28, 0.45);
-      transform: translateY(-2px);
+      border-color: #c5a059;
+      transform: translateY(-3px);
+      box-shadow: 0 14px 38px rgba(197, 160, 89, 0.2);
     }
 
     &__img {

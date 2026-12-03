@@ -1,7 +1,7 @@
 <script lang="ts">
   import { BUSINESS, TRADING_HOURS } from '../data/business';
 
-  let guestCount = $state(4);
+  let guestCount = $state(8);
   let targetDate = $state('');
   let targetSlot = $state('12:30 PM');
   let bookingName = $state('');
@@ -73,11 +73,11 @@
 
 <div class="booking-card">
   <div class="booking-card__head">
-    <span class="mono tag">Instant SMS Confirmation · Walk-ins &amp; Groups 2–16</span>
-    <h3>Reserve Your Laneway Table</h3>
+    <span class="mono tag">Walk-ins Only (1–6 Guests) · Group Tables 8–16+</span>
+    <h3>Walk-ins Welcome · Group Tables</h3>
     <p>
-      Lock a priority table on Dhanga Djeembana Walk with instant confirmation—or book directly
-      for groups up to 16 guests.
+      For 1–6 guests, simply walk in on Dhanga Djeembana Walk (no reservation needed) or order
+      Express Click &amp; Collect above. Bringing a crew of 8–16+? Lock a long laneway table below.
     </p>
   </div>
 
@@ -113,12 +113,11 @@
         <label>
           <span>Party Size</span>
           <select bind:value={guestCount}>
-            <option value={2}>2 Guests</option>
-            <option value={4}>4 Guests</option>
-            <option value={6}>6 Guests</option>
-            <option value={8}>8 Guests</option>
+            <option value={8}>8 Guests (Laneway Table)</option>
+            <option value={10}>10 Guests</option>
             <option value={12}>12 Guests (Long Table)</option>
-            <option value={16}>16 Guests (Laneway Group)</option>
+            <option value={16}>16 Guests (Full Crew)</option>
+            <option value={20}>20+ Guests (Private Group)</option>
           </select>
         </label>
 

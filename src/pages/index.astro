@@ -2,7 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import LiveStatusBar from '../components/LiveStatusBar.svelte';
 import InteractiveMenuOrder from '../components/InteractiveMenuOrder.svelte';
-import CateringCalculator from '../components/CateringCalculator.svelte';
+import CateringFranchiseHub from '../components/CateringFranchiseHub.svelte';
 import TableBookingWidget from '../components/TableBookingWidget.svelte';
 import { BUSINESS, REVIEWS, TRADING_HOURS } from '../data/business';
 
@@ -54,18 +54,35 @@ const asset = (rel: string) => `${normalizedBase}/${rel.replace(/^\/+/, '')}`;
   </header>
 
   <main id="top">
-    <!-- HERO SECTION -->
+    <!-- HERO SECTION WITH ANIMATED SMOKE & GLOWING EMBERS VIDEO -->
     <section class="hero">
-      <img
-        src={asset('images/laneway-crowd-real.jpg')}
-        alt=""
+      <video
+        autoplay
+        muted
+        loop
+        playsinline
+        preload="auto"
+        poster={asset('images/smoke-embers-bg.jpg')}
         class="hero__bg"
         aria-hidden="true"
-        fetchpriority="high"
-      />
+      >
+        <source src={asset('media/hero-smoke-bg.mp4')} type="video/mp4" />
+      </video>
+      <canvas id="smokeCanvas" aria-hidden="true"></canvas>
+      <div class="hero__overlay" aria-hidden="true"></div>
+
       <div class="container hero-grid">
         <div class="hero-copy">
-          <div class="kicker">Dobrodošli · WE ARE ĆEVAPI · ★ {BUSINESS.rating} ({BUSINESS.reviewCount} Reviews)</div>
+          <div class="hero-crest-row">
+            <img
+              src={asset('images/crest-1964.webp')}
+              alt="The Ćevapi Project Since 1964 Official Emblem"
+              width="78"
+              height="92"
+              class="hero-crest-emblem"
+            />
+            <div class="kicker">Dobrodošli · WE ARE ĆEVAPI · ★ {BUSINESS.rating} ({BUSINESS.reviewCount} Reviews)</div>
+          </div>
           <h1 class="hero-title">
             Melbourne’s <em>Charcoal</em> Ćevapi &amp; Wood-Fired Somun.
           </h1>
@@ -147,19 +164,29 @@ const asset = (rel: string) => `${normalizedBase}/${rel.replace(/^\/+/, '')}`;
             TikTok @thecevapiproject &nearr;
           </a>
         </div>
-        <a
-          href={BUSINESS.mapsUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="btn btn--ghost btn--sm"
-        >
-          ★ {BUSINESS.rating} · Read {BUSINESS.reviewCount} Google Reviews &nearr;
-        </a>
+        <div style="display:flex;flex-wrap:wrap;gap:0.65rem;align-items:center;">
+          <a
+            href={BUSINESS.instagramUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn--primary btn--sm"
+          >
+            Follow @thecevapiproject (14K+) &nearr;
+          </a>
+          <a
+            href={BUSINESS.mapsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn--ghost btn--sm"
+          >
+            ★ {BUSINESS.rating} · {BUSINESS.reviewCount} Google Reviews &nearr;
+          </a>
+        </div>
       </div>
     </section>
 
-    <!-- MENU & INTERACTIVE PICKUP ENGINE -->
-    <section id="menu" class="section-block">
+    <!-- MENU & INTERACTIVE PICKUP ENGINE (MATTE BLACK #12100E + GOLD CARDS) -->
+    <section id="menu" class="section-block section-menu">
       <div class="container">
         <div class="section-head">
           <span class="kicker">Click &amp; Collect · Exact AUD + 10% GST · Zero Shortcuts</span>
@@ -174,8 +201,8 @@ const asset = (rel: string) => `${normalizedBase}/${rel.replace(/^\/+/, '')}`;
       </div>
     </section>
 
-    <!-- THE CRAFT & THE FICO STORY -->
-    <section id="craft" class="section-block">
+    <!-- THE CRAFT & HERITAGE (VINTAGE 1964 PARCHMENT #F4EFE6 + ORIGIGI BURGUNDY) -->
+    <section id="craft" class="section-block section-heritage">
       <div class="container">
         <div class="section-head">
           <span class="kicker">Baščaršija Heritage in Melbourne CBD</span>
@@ -191,15 +218,15 @@ const asset = (rel: string) => `${normalizedBase}/${rel.replace(/^\/+/, '')}`;
           <div class="craft-gallery">
             <article class="craft-photo-card">
               <img
-                src={asset('images/goran-smokehouse-real.jpg')}
-                alt="Goran Kapetanovic in the Visoko smokehouse beside hanging cured suho meso and Balkan smoked sausages"
+                src={asset('images/fico-real-hood.jpg')}
+                alt="The iconic yellow vintage Zastava 750 Fico parked outside The Cevapi Project with Origigi merch and cured smoked meats"
                 loading="lazy"
               />
               <div class="craft-photo-card__body">
-                <h3>Origigi Street Food · [ NO FAKES ]</h3>
+                <h3>The Yellow Zastava 750 Fićo</h3>
                 <p>
-                  Goran’s recipes come straight from Bosnian smokehouses—cured suho meso, hand-tied
-                  beef suđuk, and zero shortcuts on Dhanga Djeembana Walk.
+                  Our unmistakable ochre Zastava 750 sits outside on Dhanga Djeembana Walk—loaded
+                  with smoked suho meso, suđuk and ČEVAPI Buraz streetwear.
                 </p>
               </div>
             </article>
@@ -250,11 +277,11 @@ const asset = (rel: string) => `${normalizedBase}/${rel.replace(/^\/+/, '')}`;
             </div>
 
             <div class="hearth-card">
-              <span class="mono" style="font-size:0.72rem;color:#e89c1c;">02 · HARDWOOD EMBER SEAR</span>
-              <h3 style="margin-top:0.35rem;font-size:1.28rem;">Hand-Rolled Skinless Sausages</h3>
+              <span class="mono" style="font-size:0.72rem;color:#e89c1c;">02 · WAGYU &amp; PRIME BEEF CRAFT</span>
+              <h3 style="margin-top:0.35rem;font-size:1.28rem;">Hand-Rolled Over Live Hardwood</h3>
               <p style="margin:0.5rem 0 0;color:#c2b6a6;font-size:0.92rem;">
-                Coarse-ground prime Victorian beef rested for snap and juiciness, grilled hard and
-                fast without casings—finished strictly with sweet raw onion and kajmak.
+                Coarse-ground Wagyu &amp; prime Victorian beef rested for snap and juiciness,
+                grilled hard and fast without casings—finished strictly with sweet raw onion and kajmak.
               </p>
             </div>
 
@@ -271,8 +298,8 @@ const asset = (rel: string) => `${normalizedBase}/${rel.replace(/^\/+/, '')}`;
       </div>
     </section>
 
-    <!-- DIGITAL GIFT CARDS, PANTRY & MERCH -->
-    <section id="shop" class="section-block">
+    <!-- DIGITAL GIFT CARDS, PANTRY & MERCH (SMOKED GLASSMORPHISM + GOLD) -->
+    <section id="shop" class="section-block section-glass">
       <div class="container">
         <div class="section-head" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:1.25rem;">
           <div>
@@ -301,15 +328,21 @@ const asset = (rel: string) => `${normalizedBase}/${rel.replace(/^\/+/, '')}`;
                 alt="Kajmak by Origigi Gold Pure Craft Melbourne Born 900g and 225g tubs stacked at The Cevapi Project"
                 loading="lazy"
               />
-              <img src={asset('images/crest-1964.webp')} alt="" class="pantry-card__crest" aria-hidden="true" />
             </div>
             <div class="pantry-card__body">
-              <span class="mono" style="font-size:0.7rem;color:#e89c1c;">MELBOURNE BORN · 225G &amp; 900G</span>
+              <span class="mono" style="font-size:0.7rem;color:#e4c580;">MELBOURNE BORN · 225G &amp; 900G</span>
               <h3>Kajmak by Origigi (Gold)</h3>
               <p>Pure craft clotted cream cultured in-house. Keep your spoon out of the kajmak.</p>
               <div class="pantry-card__foot">
                 <strong class="mono">From A$9.60</strong>
-                <a href="#menu" class="btn btn--primary btn--sm">Add to Order</a>
+                <a
+                  href={BUSINESS.origigiUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="btn btn--primary btn--sm"
+                >
+                  Shop Origigi &nearr;
+                </a>
               </div>
             </div>
           </article>
@@ -321,15 +354,19 @@ const asset = (rel: string) => `${normalizedBase}/${rel.replace(/^\/+/, '')}`;
                 alt="House roasted red pepper ajvar, cultured kajmak and crushed Balkan chilli flakes"
                 loading="lazy"
               />
-              <img src={asset('images/crest-1964.webp')} alt="" class="pantry-card__crest" aria-hidden="true" />
             </div>
             <div class="pantry-card__body">
-              <span class="mono" style="font-size:0.7rem;color:#e89c1c;">SMALL-BATCH PANTRY JARS</span>
+              <span class="mono" style="font-size:0.7rem;color:#e4c580;">SMALL-BATCH PANTRY JARS</span>
               <h3>Goran’s Ajvar &amp; Urnebes</h3>
               <p>Fire-roasted red capsicum relish and smoky chilli spreads packed fresh daily.</p>
               <div class="pantry-card__foot">
                 <strong class="mono">From A$6.00</strong>
-                <a href="#menu" class="btn btn--primary btn--sm">Add to Order</a>
+                <a
+                  href={`mailto:${BUSINESS.email}?subject=${encodeURIComponent('Pantry Jar Order — Goran Ajvar & Urnebes')}`}
+                  class="btn btn--primary btn--sm"
+                >
+                  Order Jar
+                </a>
               </div>
             </div>
           </article>
@@ -341,10 +378,9 @@ const asset = (rel: string) => `${normalizedBase}/${rel.replace(/^\/+/, '')}`;
                 alt="Black and gold CEVAPI Buraz streetwear hoodie from The Cevapi Project Melbourne"
                 loading="lazy"
               />
-              <img src={asset('images/crest-1964.webp')} alt="" class="pantry-card__crest" aria-hidden="true" />
             </div>
             <div class="pantry-card__body">
-              <span class="mono" style="font-size:0.7rem;color:#e89c1c;">LIMITED QUEEN VIC DROP</span>
+              <span class="mono" style="font-size:0.7rem;color:#e4c580;">LIMITED QUEEN VIC DROP</span>
               <h3>ČEVAPI Buraz Hoodie &amp; Tee</h3>
               <p>Heavyweight black cotton with metallic gold crest print. Available in-store &amp; by order.</p>
               <div class="pantry-card__foot">
@@ -361,15 +397,25 @@ const asset = (rel: string) => `${normalizedBase}/${rel.replace(/^\/+/, '')}`;
 
           <article class="pantry-card">
             <div class="pantry-card__media">
-              <img
-                src={asset('images/feast-spread-real.jpg')}
-                alt="The Cevapi Project digital gift voucher feast spread with cevapi, clay-pot Chimbi, kajmak and ajvar"
-                loading="lazy"
-              />
-              <img src={asset('images/crest-1964.webp')} alt="" class="pantry-card__crest" aria-hidden="true" />
+              <div class="gift-voucher-art" role="img" aria-label="The Cevapi Project Official Digital Gift Card Voucher">
+                <div class="gift-voucher-art__frame">
+                  <div class="gift-voucher-art__top mono">
+                    <span>SINCE 1964</span>
+                    <span>OFFICIAL VOUCHER</span>
+                  </div>
+                  <div class="gift-voucher-art__title">
+                    The Ćevapi Project<br />
+                    <span style="color:#e4c580;font-style:italic;font-size:0.95rem;">Digital Gift Card</span>
+                  </div>
+                  <div class="gift-voucher-art__foot mono">
+                    <span>A$50 · A$100 · A$150</span>
+                    <span>MELBOURNE</span>
+                  </div>
+                </div>
+              </div>
             </div>
             <div class="pantry-card__body">
-              <span class="mono" style="font-size:0.7rem;color:#e89c1c;">INSTANT DIGITAL VOUCHER</span>
+              <span class="mono" style="font-size:0.7rem;color:#e4c580;">INSTANT DIGITAL VOUCHER</span>
               <h3>Digital Gift Cards</h3>
               <p>Gift a real Melbourne ćevapi feast—A$50, A$100 or A$150 vouchers delivered instantly by email.</p>
               <div class="pantry-card__foot">
@@ -387,80 +433,15 @@ const asset = (rel: string) => `${normalizedBase}/${rel.replace(/^\/+/, '')}`;
       </div>
     </section>
 
-    <!-- CATERING ESTIMATOR -->
-    <section id="catering" class="section-block">
+    <!-- COMPACT CATERING & FRANCHISE BANNERS (OPEN MODAL POPUPS) -->
+    <section class="section-block section-glass">
       <div class="container">
-        <div class="section-head">
-          <span class="kicker">Events · Studio Lunches · Celebrations (15–250+ Guests)</span>
-          <h2>Melbourne Balkan Feast Catering</h2>
-          <p>
-            Estimate your live event package per guest—complete with group volume discounts and
-            Australian GST breakdown—then send the brief straight to Goran’s kitchen team.
-          </p>
-        </div>
-
-        <div class="banner-photo">
-          <img
-            src={asset('images/feast-spread-real.jpg')}
-            alt="Real Origigi table spread with charcoal cevapi in somun, terracotta clay-pot Chimbi, kajmak and roasted ajvar"
-            loading="lazy"
-          />
-        </div>
-
-        <CateringCalculator client:visible />
+        <CateringFranchiseHub client:visible baseUrl={baseUrl} />
       </div>
     </section>
 
-    <!-- FRANCHISE OPPORTUNITIES ("FRANCHISE ME BABY") -->
-    <section id="franchise" class="section-block">
-      <div class="container">
-        <div class="hearth-card" style="padding:2rem 2.2rem;border-color:rgba(232,156,28,0.38);">
-          <div style="display:grid;gap:2rem;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));align-items:center;">
-            <div>
-              <span class="kicker">Franchise Me Baby · Australia-Wide Expansion</span>
-              <h2 style="margin-top:0.55rem;">Bring The Ćevapi Project to Your City</h2>
-              <p style="color:#c2b6a6;margin-top:0.75rem;max-width:52ch;">
-                <strong>WE ARE ĆEVAPI.</strong> With 4.7 ★ across 454 Melbourne reviews, cult daily
-                queues at Queen Victoria Market and our proprietary <em>Kajmak by Origigi</em> &amp;
-                smokehouse supply chain, we are selectively onboarding hospitality partners across
-                Australia.
-              </p>
-              <div style="display:flex;flex-wrap:wrap;gap:0.65rem;margin-top:1.1rem;">
-                <span class="mono" style="font-size:0.75rem;color:#ffb638;border:1px solid rgba(232,156,28,0.35);padding:0.3rem 0.65rem;border-radius:999px;">Proprietary Somun &amp; Kajmak Supply</span>
-                <span class="mono" style="font-size:0.75rem;color:#ffb638;border:1px solid rgba(232,156,28,0.35);padding:0.3rem 0.65rem;border-radius:999px;">Proven High-Margin Street Format</span>
-              </div>
-            </div>
-
-            <form
-              action={`mailto:${BUSINESS.email}`}
-              method="GET"
-              style="display:grid;gap:0.75rem;background:rgba(14,12,10,0.65);padding:1.35rem;border-radius:14px;border:1px solid rgba(245,239,230,0.1);"
-            >
-              <input type="hidden" name="subject" value="Franchise Me Baby — Partner Enquiry (The Ćevapi Project)" />
-              <label style="display:grid;gap:0.3rem;font-size:0.82rem;color:#c2b6a6;">
-                <span>Your Name &amp; Target City (e.g. Sydney, Brisbane, Perth)</span>
-                <input
-                  type="text"
-                  name="body"
-                  required
-                  placeholder="Alex Petrovic — Sydney CBD · Hospitality Operator"
-                  style="padding:0.68rem 0.8rem;border-radius:9px;border:1px solid rgba(245,239,230,0.18);background:#171310;color:#f5efe6;"
-                />
-              </label>
-              <button type="submit" class="btn btn--primary">
-                Apply — Franchise Me Baby &rarr;
-              </button>
-              <small style="font-size:0.74rem;color:#9c8f7f;">
-                Direct partner desk: {BUSINESS.email} · Strict confidentiality guaranteed.
-              </small>
-            </form>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- REVIEWS -->
-    <section id="reviews" class="section-block">
+    <!-- REVIEWS (DEEP ESPRESSO #181412) -->
+    <section id="reviews" class="section-block section-espresso">
       <div class="container">
         <div class="section-head">
           <span class="kicker">4.7 ★ Across 454 Reviews</span>
@@ -476,7 +457,11 @@ const asset = (rel: string) => `${normalizedBase}/${rel.replace(/^\/+/, '')}`;
             <article class="review-card">
               <div>
                 <div class="review-card__stars" aria-label={`${rev.rating} out of 5 stars`}>
-                  {'★★★★★'.slice(0, rev.rating)}
+                  {Array.from({ length: rev.rating }).map(() => (
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M12 2.4l2.92 6.03 6.64.92-4.83 4.65 1.18 6.6L12 17.43 6.09 20.6l1.18-6.6-4.83-4.65 6.64-.92L12 2.4z" />
+                    </svg>
+                  ))}
                 </div>
                 <blockquote style="margin-top:0.75rem;">“{rev.quote}”</blockquote>
               </div>
@@ -490,15 +475,16 @@ const asset = (rel: string) => `${normalizedBase}/${rel.replace(/^\/+/, '')}`;
       </div>
     </section>
 
-    <!-- VISIT & BOOKING -->
-    <section id="visit" class="section-block">
+    <!-- VISIT & BOOKING (MATTE CHARCOAL) -->
+    <section id="visit" class="section-block section-menu">
       <div class="container">
         <div class="section-head">
           <span class="kicker">{BUSINESS.plusCode} · Queen Victoria Market Precinct</span>
           <h2>Visit Dhanga Djeembana Walk</h2>
           <p>
-            Dine-in, takeaway pickup, outdoor tables beside the Fićo, or late-afternoon delivery.
-            Note that the grill rests every Monday &amp; Wednesday alongside market schedule.
+            Walk-ins only for 1–6 guests (no reservation needed), Express Click &amp; Collect
+            pickup, outdoor tables beside the yellow Fićo, or Uber Eats delivery. The grill rests
+            every Monday &amp; Wednesday alongside the market schedule.
           </p>
         </div>
 
@@ -582,8 +568,8 @@ const asset = (rel: string) => `${normalizedBase}/${rel.replace(/^\/+/, '')}`;
       </div>
     </section>
 
-    <!-- LIVE INSTAGRAM FEED ABOVE FOOTER -->
-    <section id="instagram" class="section-block">
+    <!-- LIVE INSTAGRAM FEED ABOVE FOOTER (DEEP ESPRESSO) -->
+    <section id="instagram" class="section-block section-espresso">
       <div class="container">
         <div class="section-head">
           <span class="kicker">@thecevapiproject · 14K Followers · Live From Queen Victoria Market</span>
@@ -594,43 +580,53 @@ const asset = (rel: string) => `${normalizedBase}/${rel.replace(/^\/+/, '')}`;
           </p>
         </div>
 
-        <div class="ig-feed-grid">
-          <a href="https://www.instagram.com/reel/DXcyNRaEqaU/" target="_blank" rel="noopener noreferrer" class="ig-tile">
-            <video autoplay muted loop playsinline preload="metadata" poster={asset('images/hero-cevapi-real.jpg')}>
-              <source src={asset('media/hero-cevapi-loop.mp4')} type="video/mp4" />
-            </video>
-            <span class="ig-tile__badge mono">Reel</span>
-            <span class="ig-tile__cap">Hot Origigi &amp; Somun</span>
-          </a>
+        {BUSINESS.beholdFeedId ? (
+          <div class="behold-host">
+            <behold-widget feed-id={BUSINESS.beholdFeedId}></behold-widget>
+            <script is:inline type="module" src="https://w.behold.so/widget.js"></script>
+          </div>
+        ) : (
+          <div class="ig-feed-grid" data-behold-ready="true">
+            <a href="https://www.instagram.com/reel/DSrlV5aEgqv/" target="_blank" rel="noopener noreferrer" class="ig-tile">
+              <video autoplay muted loop playsinline preload="metadata">
+                <source src={asset('media/reel-kajmak-loop.mp4')} type="video/mp4" />
+              </video>
+              <span class="ig-tile__badge mono">Reel</span>
+              <span class="ig-tile__cap">Kajmak by Origigi</span>
+            </a>
 
-          <a href="https://www.instagram.com/reel/DSrlV5aEgqv/" target="_blank" rel="noopener noreferrer" class="ig-tile">
-            <video autoplay muted loop playsinline preload="metadata" poster={asset('images/kajmak-gold-real.jpg')}>
-              <source src={asset('media/reel-kajmak-loop.mp4')} type="video/mp4" />
-            </video>
-            <span class="ig-tile__badge mono">Reel</span>
-            <span class="ig-tile__cap">Kajmak by Origigi</span>
-          </a>
+            <a href="https://www.instagram.com/reel/DTlbhNOkn2e/" target="_blank" rel="noopener noreferrer" class="ig-tile">
+              <video autoplay muted loop playsinline preload="metadata">
+                <source src={asset('media/reel-knedle-loop.mp4')} type="video/mp4" />
+              </video>
+              <span class="ig-tile__badge mono">Reel</span>
+              <span class="ig-tile__cap">Origigi Sweet Drops</span>
+            </a>
 
-          <a href={BUSINESS.instagramUrl} target="_blank" rel="noopener noreferrer" class="ig-tile">
-            <img src={asset('images/kajmak-gold-real.jpg')} alt="Kajmak by Origigi 225g and 900g tubs held in front of The Cevapi Project sign" loading="lazy" />
-            <span class="ig-tile__cap">Gold Pure Craft</span>
-          </a>
+            <a href="https://www.instagram.com/reel/DUF2DODEteN/" target="_blank" rel="noopener noreferrer" class="ig-tile">
+              <video autoplay muted loop playsinline preload="metadata">
+                <source src={asset('media/reel-merch-loop.mp4')} type="video/mp4" />
+              </video>
+              <span class="ig-tile__badge mono">Reel</span>
+              <span class="ig-tile__cap">Made Fresh Daily</span>
+            </a>
 
-          <a href={BUSINESS.instagramUrl} target="_blank" rel="noopener noreferrer" class="ig-tile">
-            <img src={asset('images/burek-real.jpg')} alt="Golden spiral burek baked fresh beside Origigi Street Food menu" loading="lazy" />
-            <span class="ig-tile__cap">Burek Buraz [No Fakes]</span>
-          </a>
+            <a href={BUSINESS.instagramUrl} target="_blank" rel="noopener noreferrer" class="ig-tile">
+              <img src={asset('images/kajmak-gold-real.jpg')} alt="Kajmak by Origigi 225g and 900g tubs held in front of The Cevapi Project neon sign" loading="lazy" />
+              <span class="ig-tile__cap">Gold Pure Craft</span>
+            </a>
 
-          <a href={BUSINESS.instagramUrl} target="_blank" rel="noopener noreferrer" class="ig-tile">
-            <img src={asset('images/suho-meso-real.jpg')} alt="Marbled smoked beef suho meso carved on Origigi butcher paper" loading="lazy" />
-            <span class="ig-tile__cap">Smoked Suho Meso</span>
-          </a>
+            <a href={BUSINESS.instagramUrl} target="_blank" rel="noopener noreferrer" class="ig-tile">
+              <img src={asset('images/goran-smokehouse-real.jpg')} alt="Goran Kapetanovic in the Visoko smokehouse beside hanging cured suho meso" loading="lazy" />
+              <span class="ig-tile__cap">Visoko Smokehouse</span>
+            </a>
 
-          <a href={BUSINESS.instagramUrl} target="_blank" rel="noopener noreferrer" class="ig-tile">
-            <img src={asset('images/laneway-crowd-real.jpg')} alt="Bustling outdoor crowd dining at The Cevapi Project at Queen Victoria Market" loading="lazy" />
-            <span class="ig-tile__cap">Queen Vic Laneway</span>
-          </a>
-        </div>
+            <a href={BUSINESS.instagramUrl} target="_blank" rel="noopener noreferrer" class="ig-tile">
+              <img src={asset('images/laneway-crowd-real.jpg')} alt="Bustling outdoor crowd dining at The Cevapi Project at Queen Victoria Market" loading="lazy" />
+              <span class="ig-tile__cap">Queen Vic Laneway</span>
+            </a>
+          </div>
+        )}
       </div>
     </section>
   </main>
@@ -685,4 +681,105 @@ const asset = (rel: string) => `${normalizedBase}/${rel.replace(/^\/+/, '')}`;
     <a href="#menu">Grill Menu</a>
     <a href={BUSINESS.mapsUrl} target="_blank" rel="noopener noreferrer">Directions &nearr;</a>
   </nav>
+
+  <!-- LIVE ANIMATED CHARCOAL SMOKE & FLOATING EMBERS CANVAS -->
+  <script is:inline>
+    (() => {
+      const canvas = document.getElementById('smokeCanvas');
+      if (!(canvas instanceof HTMLCanvasElement)) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+      let particles = [];
+      let embers = [];
+
+      function resize() {
+        canvas.width = canvas.offsetWidth;
+        canvas.height = canvas.offsetHeight;
+      }
+      window.addEventListener('resize', resize, { passive: true });
+      resize();
+
+      class SmokeParticle {
+        constructor() {
+          this.reset(true);
+        }
+        reset(initial = false) {
+          this.x = Math.random() * canvas.width;
+          this.y = initial ? Math.random() * canvas.height : canvas.height + Math.random() * 100;
+          this.size = 80 + Math.random() * 140;
+          this.speedY = 0.38 + Math.random() * 0.65;
+          this.speedX = (Math.random() - 0.5) * 0.45;
+          this.alpha = initial ? Math.random() * 0.06 : 0;
+          this.maxAlpha = 0.055 + Math.random() * 0.075;
+          this.fadeIn = !initial;
+        }
+        update() {
+          this.y -= this.speedY;
+          this.x += this.speedX;
+          this.size += 0.22;
+          if (this.fadeIn) {
+            this.alpha += 0.001;
+            if (this.alpha >= this.maxAlpha) this.fadeIn = false;
+          } else {
+            this.alpha -= 0.00045;
+          }
+          if (this.alpha <= 0 || this.y < -this.size) this.reset(false);
+        }
+        draw() {
+          const grad = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, this.size);
+          grad.addColorStop(0, `rgba(215, 198, 178, ${this.alpha})`);
+          grad.addColorStop(1, 'rgba(215, 198, 178, 0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      class Ember {
+        constructor() {
+          this.reset(true);
+        }
+        reset(initial = false) {
+          this.x = canvas.width * (0.35 + Math.random() * 0.65);
+          this.y = initial ? Math.random() * canvas.height : canvas.height + 10;
+          this.size = 1 + Math.random() * 2.2;
+          this.speedY = 0.75 + Math.random() * 1.45;
+          this.speedX = (Math.random() - 0.5) * 1.1;
+          this.alpha = 0.65 + Math.random() * 0.35;
+        }
+        update() {
+          this.y -= this.speedY;
+          this.x += this.speedX + Math.sin(this.y * 0.03) * 0.4;
+          this.alpha -= 0.0038;
+          if (this.alpha <= 0 || this.y < 0) this.reset(false);
+        }
+        draw() {
+          ctx.fillStyle = `rgba(255, 148, 48, ${this.alpha})`;
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      for (let i = 0; i < 28; i++) particles.push(new SmokeParticle());
+      for (let i = 0; i < 24; i++) embers.push(new Ember());
+
+      function animate() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        for (let i = 0; i < particles.length; i++) {
+          particles[i].update();
+          particles[i].draw();
+        }
+        for (let i = 0; i < embers.length; i++) {
+          embers[i].update();
+          embers[i].draw();
+        }
+        requestAnimationFrame(animate);
+      }
+      animate();
+    })();
+  </script>
 </BaseLayout>
