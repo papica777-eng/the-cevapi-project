@@ -17,7 +17,13 @@ const asset = (rel: string) => `${normalizedBase}/${rel.replace(/^\/+/, '')}`;
   <header class="site-header">
     <div class="container header-inner">
       <a href="#top" class="brand-mark">
-        <span class="brand-mark__badge" aria-hidden="true">Ć</span>
+        <img
+          src={asset('images/crest-1964.webp')}
+          alt="The Ćevapi Project Since 1964 logo"
+          width="44"
+          height="52"
+          style="border-radius:10px;object-fit:cover;border:1px solid rgba(232,156,28,0.45);box-shadow:0 4px 16px rgba(0,0,0,0.45);flex-shrink:0;"
+        />
         <span class="brand-mark__text">
           <strong>The Ćevapi Project</strong>
           <span>Queen Victoria Market · Melbourne</span>
@@ -49,6 +55,13 @@ const asset = (rel: string) => `${normalizedBase}/${rel.replace(/^\/+/, '')}`;
   <main id="top">
     <!-- HERO SECTION -->
     <section class="hero">
+      <img
+        src={asset('images/heritage-terrace.webp')}
+        alt=""
+        class="hero__bg"
+        aria-hidden="true"
+        fetchpriority="high"
+      />
       <div class="container hero-grid">
         <div class="hero-copy">
           <div class="kicker">★ {BUSINESS.rating} ({BUSINESS.reviewCount} Reviews) · {BUSINESS.precinct}</div>
@@ -267,70 +280,6 @@ const asset = (rel: string) => `${normalizedBase}/${rel.replace(/^\/+/, '')}`;
               </footer>
             </article>
           ))}
-        </div>
-      </div>
-    </section>
-
-    <!-- INSTAGRAM COMMUNITY & LANWAY DISPATCHES -->
-    <section id="instagram" class="section-block">
-      <div class="container">
-        <div class="section-head">
-          <span class="kicker">@thecevapiproject · 14K Followers · Instagram</span>
-          <h2>Direct From the Grill Feed</h2>
-          <p>
-            Fresh dispatches from Dhanga Djeembana Walk—daily openings, market grill sessions, and
-            crew callouts straight from our Instagram.
-          </p>
-        </div>
-
-        <div class="craft-gallery">
-          <article class="craft-photo-card">
-            <img
-              src={asset('images/ig-open-post.jpg')}
-              alt="The Cevapi Project Instagram post: We Are Open at 15 Dhanga Djeembana Walk Melbourne"
-              loading="lazy"
-            />
-            <div class="craft-photo-card__body">
-              <h3>We Are Open · 15 Dhanga Djeembana Walk</h3>
-              <p>
-                Freshly grilled skinless Balkan beef ćevapi, house somun, kajmak and ajvar ready at
-                Queen Victoria Market.
-              </p>
-              <a
-                href="https://www.instagram.com/p/DAZxw-szLKK/"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="btn btn--ghost btn--sm"
-                style="margin-top:0.75rem;display:inline-flex;"
-              >
-                View Post on Instagram &nearr;
-              </a>
-            </div>
-          </article>
-
-          <article class="craft-photo-card">
-            <img
-              src={asset('images/ig-careers-post.jpg')}
-              alt="The Cevapi Project Instagram post: Looking for work at The Origigi"
-              loading="lazy"
-            />
-            <div class="craft-photo-card__body">
-              <h3>Join the Grill Crew · #origigi</h3>
-              <p>
-                Looking for work in Melbourne CBD? Step up to the charcoal grill and somun counter
-                with Goran’s team.
-              </p>
-              <a
-                href="https://www.instagram.com/p/DX54aetkrrg/"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="btn btn--ghost btn--sm"
-                style="margin-top:0.75rem;display:inline-flex;"
-              >
-                View Post on Instagram &nearr;
-              </a>
-            </div>
-          </article>
         </div>
       </div>
     </section>

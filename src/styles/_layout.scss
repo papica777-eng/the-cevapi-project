@@ -105,9 +105,38 @@
   @include up(lg) {
     padding: 5.2rem 0 6rem;
   }
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      105deg,
+      rgba($color-charcoal, 0.92) 0%,
+      rgba($color-charcoal, 0.78) 52%,
+      rgba($color-charcoal, 0.9) 100%
+    );
+    z-index: 0;
+    pointer-events: none;
+  }
+}
+
+.hero__bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 35%;
+  opacity: 0.32;
+  filter: saturate(0.85) contrast(1.06);
+  z-index: 0;
+  pointer-events: none;
 }
 
 .hero-grid {
+  position: relative;
+  z-index: 1;
   display: grid;
   gap: 2.5rem;
   align-items: center;
