@@ -433,17 +433,17 @@
 
     const backWall = new CANNON.Body({ mass: 0, material: wallPhysMat });
     backWall.addShape(new CANNON.Plane());
-    backWall.position.set(0, 0, -2.6);
+    backWall.position.set(0, 0, -3.2);
     world.addBody(backWall);
 
     const frontWall = new CANNON.Body({ mass: 0, material: wallPhysMat });
     frontWall.addShape(new CANNON.Plane());
     frontWall.quaternion.setFromEuler(0, Math.PI, 0);
-    frontWall.position.set(0, 0, 2.4);
+    frontWall.position.set(0, 0, 2.6);
     world.addBody(frontWall);
 
-    // 1. ORIGIGI 3D Tetra Pak Geometries & Glossy Materials
-    const tetraGeo = new THREE.TetrahedronGeometry(1.08, 0);
+    // 1. ORIGIGI 3D Tetra Pak Geometries & Glossy Materials (compact ~0.78x scale)
+    const tetraGeo = new THREE.TetrahedronGeometry(0.84, 0);
     const uvAttr = tetraGeo.attributes.uv;
     if (uvAttr) {
       for (let i = 0; i < uvAttr.count; i += 3) {
@@ -493,8 +493,8 @@
     };
     burgundyLogoImg.src = asset('images/origigi-wordmark-burgundy.svg');
 
-    // 2. Retro 1970s Audio Cassettes (3 authentic colourways)
-    const cassetteGeo = new THREE.BoxGeometry(1.74, 1.08, 0.26);
+    // 2. Retro 1970s Audio Cassettes (3 authentic colourways, compact ~0.78x scale)
+    const cassetteGeo = new THREE.BoxGeometry(1.36, 0.84, 0.21);
     disposables.push(cassetteGeo);
 
     const cassetteMatSets: THREE.Material[][] = CASSETTE_THEMES.map((theme, idx) => {
@@ -598,6 +598,7 @@
       dartCup.position.set(1.32, 0.19, 0);
       grp.add(dartCup);
 
+      grp.scale.setScalar(0.76);
       return grp;
     }
 
@@ -740,10 +741,10 @@
     );
 
     const entries: PhysicsEntry[] = [];
-    const spreadX = Math.max(2.4, initial.hw - 1.15);
-    const spreadY = Math.max(2.6, initial.hh - 1.15);
+    const spreadX = Math.max(2.4, initial.hw - 1.0);
+    const spreadY = Math.max(2.6, initial.hh - 1.0);
     let slotIdx = 0;
-    const totalSlots = 20;
+    const totalSlots = 17;
 
     function addEntry(
       mesh: THREE.Object3D,
@@ -765,27 +766,27 @@
       const row = Math.floor(slotIdx / cols);
       slotIdx++;
 
-      let sx = -spreadX + ((col + 0.5) / cols) * (spreadX * 2) + (Math.random() - 0.5) * 0.7;
-      const sy = spreadY - ((row + 0.5) / rows) * (spreadY * 2) + (Math.random() - 0.5) * 0.6;
-      if (Math.abs(sx) < clockOuterSize * 0.75 && sy > clockTargetY - clockOuterSize * 0.75) {
-        sx = sx >= 0 ? clockOuterSize * 0.98 : -clockOuterSize * 0.98;
+      let sx = -spreadX + ((col + 0.5) / cols) * (spreadX * 2) + (Math.random() - 0.5) * 0.6;
+      const sy = spreadY - ((row + 0.5) / rows) * (spreadY * 2) + (Math.random() - 0.5) * 0.5;
+      if (Math.abs(sx) < clockOuterSize * 0.78 && sy > clockTargetY - clockOuterSize * 0.78) {
+        sx = sx >= 0 ? clockOuterSize * 1.02 : -clockOuterSize * 1.02;
       }
 
       const body = new CANNON.Body({
         mass,
         material: plasticPhysMat,
-        linearDamping: 0.008,
-        angularDamping: 0.015,
+        linearDamping: 0.012,
+        angularDamping: 0.02,
       });
       body.addShape(shape);
-      body.position.set(sx, sy, (Math.random() * 2 - 1) * 1.1);
+      body.position.set(sx, sy, (Math.random() * 2 - 1) * 1.5);
 
       const angle = Math.random() * Math.PI * 2;
-      const drift = 0.95 + Math.random() * 1.05;
+      const drift = 0.45 + Math.random() * 0.5;
       body.velocity.set(
         Math.cos(angle) * drift,
         Math.sin(angle) * drift,
-        (Math.random() - 0.5) * 0.35
+        (Math.random() - 0.5) * 0.2
       );
       body.quaternion.setFromEuler(
         Math.random() * Math.PI,
@@ -793,30 +794,30 @@
         Math.random() * Math.PI
       );
       body.angularVelocity.set(
-        (Math.random() - 0.5) * 0.96,
-        (Math.random() - 0.5) * 0.96,
-        (Math.random() - 0.5) * 0.76
+        (Math.random() - 0.5) * 0.44,
+        (Math.random() - 0.5) * 0.44,
+        (Math.random() - 0.5) * 0.36
       );
       world.addBody(body);
       entries.push({ mesh, body, radius });
     }
 
-    // 6 Glossy 3D ORIGIGI Tetra Pak pyramids
-    for (let i = 0; i < 6; i++) {
+    // 5 Glossy 3D ORIGIGI Tetra Pak pyramids
+    for (let i = 0; i < 5; i++) {
       const m = new THREE.Mesh(tetraGeo, tetraMats[i % tetraMats.length]);
-      addEntry(m, new CANNON.Sphere(0.76), 1.15, 0.85);
+      addEntry(m, new CANNON.Sphere(0.59), 1.0, 0.66);
     }
 
-    // 6 Sculpted 3D Retro Toy Dart Pistols (translucent orange & glossy Yugo red with blue darts)
-    for (let i = 0; i < 6; i++) {
+    // 5 Sculpted 3D Retro Toy Dart Pistols (translucent orange & glossy Yugo red with blue darts)
+    for (let i = 0; i < 5; i++) {
       const pistol = createToyPistolGroup(i % 2 === 0);
-      addEntry(pistol, new CANNON.Box(new CANNON.Vec3(0.95, 0.56, 0.18)), 1.25, 0.92);
+      addEntry(pistol, new CANNON.Box(new CANNON.Vec3(0.72, 0.43, 0.14)), 1.1, 0.7);
     }
 
-    // 8 Retro 1970s Audio Cassettes (orange, charcoal/gold, burgundy/cream)
-    for (let i = 0; i < 8; i++) {
+    // 7 Retro 1970s Audio Cassettes (orange, charcoal/gold, burgundy/cream)
+    for (let i = 0; i < 7; i++) {
       const m = new THREE.Mesh(cassetteGeo, cassetteMatSets[i % cassetteMatSets.length]);
-      addEntry(m, new CANNON.Box(new CANNON.Vec3(0.87, 0.54, 0.15)), 1.05, 0.86);
+      addEntry(m, new CANNON.Box(new CANNON.Vec3(0.68, 0.42, 0.12)), 0.95, 0.68);
     }
 
     // Full Mouse & Touch Grab / Drag / Fling + Hover Push Interactivity
@@ -988,18 +989,18 @@
 
       const { hw, hh } = viewBounds();
       for (const en of entries) {
-        // True weightless Antigravity cruise — gentle 360° float across full 100svh viewport
+        // True weightless Antigravity cruise — slow dreamy drift across full 100svh viewport
         if (en.body !== grabbedBody) {
           const speed = en.body.velocity.length();
-          if (speed < 0.75) {
+          if (speed < 0.38) {
             const ang = Math.random() * Math.PI * 2;
             en.body.velocity.set(
-              Math.cos(ang) * 1.35,
-              Math.sin(ang) * 1.35,
-              (Math.random() - 0.5) * 0.25
+              Math.cos(ang) * 0.65,
+              Math.sin(ang) * 0.65,
+              (Math.random() - 0.5) * 0.14
             );
-          } else if (speed > 5.2) {
-            en.body.velocity.scale(5.2 / speed, en.body.velocity);
+          } else if (speed > 2.8) {
+            en.body.velocity.scale(2.8 / speed, en.body.velocity);
           }
 
           if (Math.abs(en.body.position.x) > hw + 1.5 || Math.abs(en.body.position.y) > hh + 1.5) {
