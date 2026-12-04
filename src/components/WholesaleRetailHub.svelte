@@ -12,6 +12,7 @@
   let activeTab = $state<'retail' | 'wholesale'>('retail');
   let activeCategory = $state<'All' | 'Pantry & Grill' | 'Merch'>('All');
   let bagOpen = $state(false);
+  let detailProduct = $state<RetailProduct | null>(null);
   let franchiseExpanded = $state(false);
 
   let bagQty = $state<Record<string, number>>({});
@@ -293,70 +294,87 @@
           {cat}
         </button>
       {/each}
-      <span class="mono wr-bulk-tip">4+ PACKS = 5% OFF · 8+ PACKS = 10% OFF</span>
     </div>
 
-    <!-- Bold Plastic-Shine Packaging Grid (Zero Food Photos) -->
+    <!-- Ultra-Minimal Open-Space Product Grid -->
     <div class="retail-grid">
       {#each filteredProducts as product}
         <article class="retail-card">
-          {#if product.isLogoTee}
-            <!-- Signature Black Heavyweight Tee with Yellow Jugoplastika-style Print -->
-            <div class="retail-card__art retail-card__art--tee plastic-shine">
-              <span
-                class="retail-card__status is-stock"
-              >
-                {product.status}
-              </span>
-
-              <div class="tee-silhouette" aria-label="Black heavyweight tee with yellow thecevapiproject logo print">
-                <div class="tee-print">
-                  <YugoWordmark maskId="merch-yugo-tee" color="#f7c948" label="thecevapiproject tee print" />
+          <button
+            type="button"
+            class="retail-card__art-trigger"
+            onclick={() => (detailProduct = product)}
+            aria-label={`View details for ${product.name}`}
+          >
+            {#if product.isLogoTee}
+              <div class="retail-card__art retail-card__art--tee">
+                <div class="tee-silhouette" aria-label="Black heavyweight tee with yellow thecevapiproject logo print">
+                  <div class="tee-print">
+                    <YugoWordmark maskId="merch-yugo-tee" color="#f7c948" label="thecevapiproject tee print" />
+                  </div>
                 </div>
-                <span class="mono tee-sub">HEAVYWEIGHT 280GSM · BLACK / #F7C948</span>
               </div>
-            </div>
-          {:else}
-            <div class={`retail-card__art retail-card__art--${product.theme} plastic-shine`}>
-              <span
-                class="retail-card__status"
-                class:is-trade={product.status === 'Wholesale Available'}
-              >
-                {product.status}
-              </span>
-
-              <div class="pkg-cover">
-                <span class="mono pkg-cover__code">{product.badgeCode}</span>
-                <strong class="pkg-cover__brand">ORIGIGI</strong>
+            {:else}
+              <div class={`retail-card__art retail-card__art--${product.theme}`}>
+                <div class="pkg-cover">
+                  <span class="mono pkg-cover__code">{product.badgeCode}</span>
+                  <strong class="pkg-cover__brand">ORIGIGI</strong>
+                </div>
               </div>
-            </div>
-          {/if}
+            {/if}
+          </button>
 
           <div class="retail-card__body">
-            <div>
-              <span class="mono retail-card__pack">{product.packSize}</span>
-              <h3>{product.name}</h3>
-              <p class="retail-card__sub">{product.subtitle}</p>
-              <p class="retail-card__desc">{product.description}</p>
-              <p class="retail-card__ing">
-                <strong>Spec:</strong> {product.ingredients}
-              </p>
-            </div>
+            <h3 class="retail-card__name">
+              <button type="button" onclick={() => (detailProduct = product)}>
+                {product.name}
+              </button>
+            </h3>
 
             <div class="retail-card__foot">
               <strong class="mono retail-card__price">{formatAud(product.priceCents)}</strong>
               <button
                 type="button"
-                class="btn btn--ink btn--sm"
+                class="retail-card__add"
                 onclick={() => addProductToBag(product)}
               >
-                + Add to Bag
+                + Add
               </button>
             </div>
           </div>
         </article>
       {/each}
     </div>
+
+    {#if detailProduct}
+      <div class="detail-backdrop" role="dialog" aria-modal="true" aria-label={detailProduct.name}>
+        <div class="detail-modal">
+          <div class="detail-modal__head">
+            <span class="mono">{detailProduct.packSize} · {detailProduct.status}</span>
+            <button type="button" class="detail-modal__close" onclick={() => (detailProduct = null)} aria-label="Close product details">
+              ×
+            </button>
+          </div>
+          <h3>{detailProduct.name}</h3>
+          <p class="detail-modal__sub mono">{detailProduct.subtitle}</p>
+          <p class="detail-modal__desc">{detailProduct.description}</p>
+          <p class="detail-modal__ing"><strong>Spec:</strong> {detailProduct.ingredients}</p>
+          <div class="detail-modal__foot">
+            <strong class="mono">{formatAud(detailProduct.priceCents)}</strong>
+            <button
+              type="button"
+              class="btn btn--ink btn--sm"
+              onclick={() => {
+                if (detailProduct) addProductToBag(detailProduct);
+                detailProduct = null;
+              }}
+            >
+              + Add to Bag
+            </button>
+          </div>
+        </div>
+      </div>
+    {/if}
   {:else}
     <!-- WHOLESALE & STOCKIST PORTAL -->
     <div class="wholesale-grid">
@@ -712,32 +730,48 @@
 
   .retail-grid {
     display: grid;
-    gap: 1.35rem;
+    gap: clamp(1.75rem, 3vw, 2.5rem);
     grid-template-columns: 1fr;
 
     @media (min-width: 680px) {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
-    @media (min-width: 1080px) {
+    @media (min-width: 1000px) {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 
   .retail-card {
-    background: #fbf9f4;
-    border: 2px solid #0d0d0d;
-    box-shadow: 5px 5px 0 #0d0d0d;
+    background: #ffffff;
+    border: 1px solid rgba(13, 13, 13, 0.12);
+    box-shadow: none;
     display: flex;
     flex-direction: column;
     overflow: hidden;
     min-width: 0;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+
+    &:hover {
+      border-color: rgba(13, 13, 13, 0.35);
+      transform: translateY(-2px);
+    }
+
+    &__art-trigger {
+      appearance: none;
+      border: 0;
+      padding: 0;
+      background: transparent;
+      width: 100%;
+      cursor: pointer;
+      display: block;
+    }
 
     &__art {
       position: relative;
-      aspect-ratio: 16 / 10;
-      border-bottom: 2px solid #0d0d0d;
-      padding: 1.15rem;
+      aspect-ratio: 4 / 3;
+      border-bottom: 1px solid rgba(13, 13, 13, 0.08);
+      padding: 1.5rem;
       display: grid;
       place-items: center;
       overflow: hidden;
@@ -796,64 +830,141 @@
     }
 
     &__body {
-      padding: 1.15rem;
+      padding: 1.3rem 1.35rem 1.4rem;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 1rem;
+      gap: 1.1rem;
       flex: 1;
       color: #0d0d0d;
 
       h3 {
-        font-family: 'Syne', sans-serif;
-        font-size: 1.32rem;
-        text-transform: uppercase;
-        margin: 0.22rem 0 0.2rem;
-        color: #0d0d0d;
+        font-family: 'Space Grotesk', sans-serif;
+        font-size: 1.05rem;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        margin: 0;
+        color: #141414;
+
+        button {
+          appearance: none;
+          border: 0;
+          padding: 0;
+          background: transparent;
+          color: inherit;
+          font: inherit;
+          text-align: left;
+          cursor: pointer;
+
+          &:hover {
+            text-decoration: underline;
+          }
+        }
       }
     }
 
-    &__pack {
-      font-size: 0.68rem;
-      font-weight: 700;
-      color: #5e0f1d;
-      text-transform: uppercase;
-    }
-
-    &__sub {
-      margin: 0 0 0.5rem;
-      font-family: 'IBM Plex Mono', monospace;
-      font-size: 0.74rem;
-      color: #525049;
-    }
-
-    &__desc {
-      margin: 0 0 0.45rem;
-      font-size: 0.88rem;
-      color: #222220;
-      line-height: 1.48;
-    }
-
-    &__ing {
-      margin: 0;
-      font-size: 0.76rem;
-      color: #525049;
-      line-height: 1.42;
-    }
-
     &__foot {
-      padding-top: 0.85rem;
-      border-top: 1.5px solid rgba(13, 13, 13, 0.16);
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 0.75rem;
+      padding-top: 0.65rem;
+      border-top: 1px solid rgba(13, 13, 13, 0.08);
     }
 
     &__price {
-      font-size: 1.15rem;
-      font-weight: 700;
-      color: #0d0d0d;
+      font-size: 0.94rem;
+      font-weight: 600;
+      color: #46433e;
+    }
+
+    &__add {
+      appearance: none;
+      background: #141414;
+      color: #faf6ee;
+      border: 1px solid #141414;
+      padding: 0.45rem 0.9rem;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background-color 0.16s ease, color 0.16s ease;
+
+      &:hover {
+        background: #faf6ee;
+        color: #141414;
+      }
+    }
+  }
+
+  .detail-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 95;
+    background: rgba(13, 13, 13, 0.48);
+    backdrop-filter: blur(4px);
+    display: grid;
+    place-items: center;
+    padding: 1.5rem;
+  }
+
+  .detail-modal {
+    width: min(100%, 480px);
+    background: #faf6ee;
+    color: #141414;
+    border: 1px solid rgba(13, 13, 13, 0.18);
+    padding: 2rem;
+    display: grid;
+    gap: 0.85rem;
+
+    &__head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      color: #525049;
+      text-transform: uppercase;
+    }
+
+    &__close {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      font-size: 1.5rem;
+      line-height: 1;
+      cursor: pointer;
+      color: #141414;
+    }
+
+    h3 {
+      margin: 0;
+      font-family: 'Syne', sans-serif;
+      font-size: 1.45rem;
+    }
+
+    &__sub {
+      margin: 0;
+      font-size: 0.78rem;
+      color: #5e0f1d;
+    }
+
+    &__desc,
+    &__ing {
+      margin: 0;
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: #363430;
+    }
+
+    &__foot {
+      margin-top: 0.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid rgba(13, 13, 13, 0.12);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
   }
 

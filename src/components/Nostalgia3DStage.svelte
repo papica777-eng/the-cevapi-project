@@ -426,9 +426,9 @@
     warmRim.position.set(-9, 5, 6);
     scene.add(warmRim);
 
-    // Real-time contact shadow catcher floor
+    // Real-time soft gallery shadow catcher floor
     const floorGeo = new THREE.PlaneGeometry(40, 20);
-    const floorMat = new THREE.ShadowMaterial({ opacity: 0.18 });
+    const floorMat = new THREE.ShadowMaterial({ opacity: 0.1 });
     const floorMesh = new THREE.Mesh(floorGeo, floorMat);
     floorMesh.rotation.x = -Math.PI / 2;
     floorMesh.position.y = -initial.hh + 0.15;
@@ -769,8 +769,8 @@
       return grp;
     }
 
-    // 4. HERO 1.8x 3D Rounded-Square Orange Iskra Wall Clock (Pinned Upper-Center + LIVE Melbourne Time)
-    const clockScale = initial.w < 640 ? 1.35 : 1.82;
+    // 4. HERO 3D Rounded-Square Orange Iskra Wall Clock (Pinned Upper-Center + LIVE Melbourne Time)
+    const clockScale = initial.w < 640 ? 1.12 : 1.46;
     const clockOuterSize = 1.62 * clockScale;
     const clockBodyShape = createRoundedSquareShape(clockOuterSize, 0.28 * clockScale);
     const clockGeo = new THREE.ExtrudeGeometry(clockBodyShape, {
@@ -788,13 +788,13 @@
 
     const clockOrangeMat = new THREE.MeshPhysicalMaterial({
       color: 0xff5500,
-      emissive: 0x3b1000,
-      emissiveIntensity: 0.28,
-      roughness: 0.08,
-      metalness: 0.04,
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.03,
-      reflectivity: 1.0,
+      emissive: 0x260900,
+      emissiveIntensity: 0.08,
+      roughness: 0.12,
+      metalness: 0.02,
+      clearcoat: 0.9,
+      clearcoatRoughness: 0.06,
+      reflectivity: 0.85,
     });
     const clockFaceMat = new THREE.MeshPhysicalMaterial({
       map: iskraTex,
@@ -869,12 +869,12 @@
     capMesh.position.z = 0.435;
     clockGroup.add(capMesh);
 
-    // Warm orange acrylic glow point light around the hero Iskra clock
-    const clockGlow = new THREE.PointLight(0xff5500, 2.2, 9, 1.5);
+    // Subtle warm gallery highlight around the Iskra clock
+    const clockGlow = new THREE.PointLight(0xff7733, 0.65, 7, 1.8);
     clockGlow.position.set(0, 0, 1.8);
     clockGroup.add(clockGlow);
 
-    let clockTargetY = initial.hh * 0.56;
+    let clockTargetY = initial.hh * 0.42;
     const clockStartY = initial.hh + clockOuterSize * 0.95;
     const descentStartMs = performance.now();
     const DESCENT_DURATION_MS = 2600;
@@ -908,10 +908,18 @@
     );
 
     const entries: PhysicsEntry[] = [];
-    const spreadX = Math.max(2.4, initial.hw - 1.0);
-    const spreadY = Math.max(2.6, initial.hh - 1.0);
+    const spreadX = Math.max(2.6, initial.hw - 1.15);
+    const spreadY = Math.max(2.6, initial.hh - 1.15);
+
+    // Curated calm open-space coordinates (5 key pieces well outside center & clock)
+    const PERIMETER_SLOTS: Array<[number, number]> = [
+      [-0.82, 0.44],
+      [0.82, 0.44],
+      [-0.84, -0.34],
+      [0.84, -0.32],
+      [0.02, -0.76],
+    ];
     let slotIdx = 0;
-    const totalSlots = 17;
 
     function addEntry(
       mesh: THREE.Object3D,
@@ -927,33 +935,27 @@
       });
       scene.add(mesh);
 
-      const cols = initial.w < 640 ? 4 : 5;
-      const rows = Math.ceil(totalSlots / cols);
-      const col = slotIdx % cols;
-      const row = Math.floor(slotIdx / cols);
+      const [nx, ny] = PERIMETER_SLOTS[slotIdx % PERIMETER_SLOTS.length];
       slotIdx++;
 
-      let sx = -spreadX + ((col + 0.5) / cols) * (spreadX * 2) + (Math.random() - 0.5) * 0.6;
-      const sy = spreadY - ((row + 0.5) / rows) * (spreadY * 2) + (Math.random() - 0.5) * 0.5;
-      if (Math.abs(sx) < clockOuterSize * 0.78 && sy > clockTargetY - clockOuterSize * 0.78) {
-        sx = sx >= 0 ? clockOuterSize * 1.02 : -clockOuterSize * 1.02;
-      }
+      const sx = nx * spreadX;
+      const sy = ny * spreadY;
 
       const body = new CANNON.Body({
         mass,
         material: plasticPhysMat,
-        linearDamping: 0.012,
-        angularDamping: 0.02,
+        linearDamping: 0.02,
+        angularDamping: 0.03,
       });
       body.addShape(shape);
-      body.position.set(sx, sy, (Math.random() * 2 - 1) * 1.5);
+      body.position.set(sx, sy, (Math.random() * 2 - 1) * 1.4);
 
       const angle = Math.random() * Math.PI * 2;
-      const drift = 0.45 + Math.random() * 0.5;
+      const drift = 0.24 + Math.random() * 0.24;
       body.velocity.set(
         Math.cos(angle) * drift,
         Math.sin(angle) * drift,
-        (Math.random() - 0.5) * 0.2
+        (Math.random() - 0.5) * 0.12
       );
       body.quaternion.setFromEuler(
         Math.random() * Math.PI,
@@ -961,37 +963,28 @@
         Math.random() * Math.PI
       );
       body.angularVelocity.set(
-        (Math.random() - 0.5) * 0.44,
-        (Math.random() - 0.5) * 0.44,
-        (Math.random() - 0.5) * 0.36
+        (Math.random() - 0.5) * 0.28,
+        (Math.random() - 0.5) * 0.28,
+        (Math.random() - 0.5) * 0.22
       );
       world.addBody(body);
       entries.push({ mesh, body, radius });
     }
 
-    // 5 Glossy 3D ORIGIGI Tetra Pak pyramids
-    for (let i = 0; i < 5; i++) {
+    // Curated calm open-space set: 5 key retro pieces + hero Iskra clock
+    for (let i = 0; i < 2; i++) {
       const m = new THREE.Mesh(tetraGeo, tetraMats[i % tetraMats.length]);
       addEntry(m, new CANNON.Sphere(0.59), 1.0, 0.66);
     }
 
-    // 5 Detailed Multi-Part 3D Retro Toy Dart Pistols
-    for (let i = 0; i < 5; i++) {
-      const pistol = createToyPistolGroup(i % 2 === 0);
-      addEntry(pistol, new CANNON.Box(new CANNON.Vec3(0.78, 0.44, 0.15)), 1.1, 0.74);
-    }
+    const pistol = createToyPistolGroup(true);
+    addEntry(pistol, new CANNON.Box(new CANNON.Vec3(0.78, 0.44, 0.15)), 1.1, 0.74);
 
-    // 3 Glossy 3D "THE ĆEVAPI PROJECT SINCE 1964" Shield Emblems
-    for (let i = 0; i < 3; i++) {
-      const emblem = createCrestEmblemGroup();
-      addEntry(emblem, new CANNON.Box(new CANNON.Vec3(0.68, 0.82, 0.14)), 1.15, 0.78);
-    }
+    const emblem = createCrestEmblemGroup();
+    addEntry(emblem, new CANNON.Box(new CANNON.Vec3(0.68, 0.82, 0.14)), 1.15, 0.78);
 
-    // 4 Retro 1970s Audio Cassettes (reduced count for airy composition)
-    for (let i = 0; i < 4; i++) {
-      const m = new THREE.Mesh(cassetteGeo, cassetteMatSets[i % cassetteMatSets.length]);
-      addEntry(m, new CANNON.Box(new CANNON.Vec3(0.68, 0.42, 0.12)), 0.95, 0.68);
-    }
+    const cassetteMesh = new THREE.Mesh(cassetteGeo, cassetteMatSets[0]);
+    addEntry(cassetteMesh, new CANNON.Box(new CANNON.Vec3(0.68, 0.42, 0.12)), 0.95, 0.68);
 
     // Full Mouse & Touch Grab / Drag / Fling + Hover Push Interactivity
     const raycaster = new THREE.Raycaster();
@@ -1121,7 +1114,7 @@
       leftWall.position.x = -hw + 0.2;
       rightWall.position.x = hw - 0.2;
 
-      clockTargetY = hh * 0.56;
+      clockTargetY = hh * 0.42;
       if (performance.now() - descentStartMs >= DESCENT_DURATION_MS) {
         clockGroup.position.y = clockTargetY;
         clockBumperBody.position.y = clockTargetY;
@@ -1162,18 +1155,18 @@
 
       const { hw, hh } = viewBounds();
       for (const en of entries) {
-        // True weightless Antigravity cruise — slow dreamy drift across full 100svh viewport
+        // Calm gallery-pace Antigravity cruise
         if (en.body !== grabbedBody) {
           const speed = en.body.velocity.length();
-          if (speed < 0.38) {
+          if (speed < 0.2) {
             const ang = Math.random() * Math.PI * 2;
             en.body.velocity.set(
-              Math.cos(ang) * 0.65,
-              Math.sin(ang) * 0.65,
-              (Math.random() - 0.5) * 0.14
+              Math.cos(ang) * 0.36,
+              Math.sin(ang) * 0.36,
+              (Math.random() - 0.5) * 0.08
             );
-          } else if (speed > 2.8) {
-            en.body.velocity.scale(2.8 / speed, en.body.velocity);
+          } else if (speed > 1.8) {
+            en.body.velocity.scale(1.8 / speed, en.body.velocity);
           }
 
           if (Math.abs(en.body.position.x) > hw + 1.5 || Math.abs(en.body.position.y) > hh + 1.5) {
@@ -1258,9 +1251,7 @@
 
   <div class="majors-3d__statement">
     <p>
-      <mark>
-        1970s Yugoslavia nostalgia. Bold colours, plastic shine, hardwood charcoal &amp; zero delivery apps.
-      </mark>
+      1970s Yugoslavia nostalgia. Bold colours, plastic shine, hardwood charcoal &amp; zero delivery apps.
     </p>
   </div>
 </section>
@@ -1302,26 +1293,22 @@
       position: relative;
       z-index: 5;
       pointer-events: none;
-      max-width: min(92vw, 780px);
-      padding-inline: 1rem;
+      max-width: min(86vw, 560px);
+      padding: 0.85rem 1.35rem;
       text-align: center;
-      margin-top: clamp(7rem, 18vh, 13.5rem);
+      margin-top: clamp(7rem, 18vh, 12.5rem);
+      background: rgba(250, 246, 238, 0.72);
+      backdrop-filter: blur(6px);
+      border: 1px solid rgba(13, 13, 13, 0.08);
 
       p {
         margin: 0;
-      }
-
-      mark {
-        background: #233dff;
-        color: #ffffff;
-        font-family: 'Syne', sans-serif;
-        font-weight: 800;
-        font-size: clamp(1.3rem, 3.4vw, 2.7rem);
-        line-height: 1.32;
-        letter-spacing: -0.025em;
-        padding: 0.22rem 0.65rem;
-        box-decoration-break: clone;
-        -webkit-box-decoration-break: clone;
+        font-family: 'Space Grotesk', sans-serif;
+        font-weight: 500;
+        font-size: clamp(1.02rem, 1.85vw, 1.42rem);
+        line-height: 1.48;
+        letter-spacing: -0.015em;
+        color: #1a1917;
       }
     }
 

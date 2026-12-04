@@ -1,16 +1,9 @@
 <script lang="ts">
-  import { siteMode, initSiteMode, setSiteMode } from '../lib/siteMode.svelte';
   import YugoWordmark from './YugoWordmark.svelte';
 
   let menuOpen = $state(false);
   let bagCount = $state(0);
   let morphIdx = $state(0);
-
-  const isStudio = $derived(siteMode.current === 'option2');
-
-  $effect(() => {
-    initSiteMode();
-  });
 
   const MENU_ITEMS = [
     { num: '01 /', label: 'NOSTALGIA', href: '#nostalgia' },
@@ -40,13 +33,9 @@
   });
 
   $effect(() => {
-    if (!isStudio) {
-      morphIdx = 0;
-      return;
-    }
     const id = window.setInterval(() => {
       morphIdx = (morphIdx + 1) % MORPH_FRAMES.length;
-    }, 520);
+    }, 1800);
     return () => window.clearInterval(id);
   });
 
@@ -74,7 +63,7 @@
 
 <header class="k-header">
   <div class="container k-header__inner">
-    <a href={isStudio ? '#nostalgia' : '#top'} class="k-logo" aria-label="thecevapiproject — Home">
+    <a href="#nostalgia" class="k-logo" aria-label="thecevapiproject — Home">
       <div class="k-logo__morph k-logo__morph--{MORPH_FRAMES[morphIdx].kind}">
         {#if morphIdx === 0}
           <div class="k-logo__mark">
@@ -115,33 +104,6 @@
     </a>
 
     <div class="k-header__actions">
-      <div class="k-mode-switch" role="group" aria-label="Design Variant Switcher">
-        <button
-          type="button"
-          class="k-mode-btn"
-          class:is-active={siteMode.current === 'option1'}
-          data-mode-btn="option1"
-          aria-pressed={siteMode.current === 'option1'}
-          onclick={() => setSiteMode('option1')}
-          title="Variant 01: Classic Burgundy & Gold"
-        >
-          <span class="k-mode-btn__short">01</span>
-          <span class="k-mode-btn__full">OPT 01</span>
-        </button>
-        <button
-          type="button"
-          class="k-mode-btn"
-          class:is-active={siteMode.current === 'option2'}
-          data-mode-btn="option2"
-          aria-pressed={siteMode.current === 'option2'}
-          onclick={() => setSiteMode('option2')}
-          title="Variant 02: Studio 3D Physics"
-        >
-          <span class="k-mode-btn__short">02</span>
-          <span class="k-mode-btn__full">OPT 02</span>
-        </button>
-      </div>
-
       <button
         type="button"
         class="k-bag-btn"
@@ -292,8 +254,28 @@
   }
 
   :global(html[data-site-mode='option2']) .k-mode-btn.is-active {
-    background: #0d0d0d;
-    color: #f4a917;
+    background: #141414;
+    color: #faf6ee;
+  }
+
+  :global(html[data-site-mode='option2']) .k-logo,
+  :global(html[data-site-mode='option2']) .k-mode-switch,
+  :global(html[data-site-mode='option2']) .k-bag-btn {
+    border: 1px solid rgba(13, 13, 13, 0.16);
+    box-shadow: none;
+    background: rgba(250, 246, 238, 0.84);
+    backdrop-filter: blur(10px);
+  }
+
+  :global(html[data-site-mode='option2']) .k-mode-btn:first-child {
+    border-right: 1px solid rgba(13, 13, 13, 0.16);
+  }
+
+  :global(html[data-site-mode='option2']) .k-menu-btn {
+    border: 1px solid rgba(13, 13, 13, 0.2);
+    box-shadow: none;
+    background: #141414;
+    color: #faf6ee;
   }
 
   .k-logo {

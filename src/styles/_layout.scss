@@ -2,16 +2,16 @@
 @use 'mixins' as *;
 
 .container {
-  width: min(100% - 2rem, $container-max);
+  width: min(100% - 2.5rem, 1100px);
   margin-inline: auto;
 
   @include up(md) {
-    width: min(100% - 3.5rem, $container-max);
+    width: min(100% - 4rem, 1100px);
   }
 }
 
 .section-band {
-  padding: clamp(3.25rem, 6vw, 5.5rem) 0;
+  padding: clamp(120px, 11vw, 160px) 0;
   position: relative;
   overflow-x: clip;
 
@@ -890,39 +890,37 @@
 // PIZZERIA MAGMA SHOP & ORIGIGI 2026 COLOUR BLOCKS
 // =========================================================
 .magma-shop-band {
-  .magma-shop-head {
-    h2 {
-      color: $color-cream-pure;
-      text-shadow: 4px 4px 0 rgba($color-ink, 0.45);
-    }
-
-    .magma-shop-sub {
-      color: $color-cream-pure;
-      font-size: clamp(0.84rem, 1.25vw, 0.96rem);
-      background: $color-magma;
-      border: 2px solid $color-ink;
-      box-shadow: 5px 5px 0 $color-ink;
-      padding: 0.85rem 1.05rem;
-      max-width: 48ch;
-    }
-  }
-
-  .origigi-banner {
-    margin-top: clamp(2.25rem, 4.5vw, 3.5rem);
-  }
-}
-
-html[data-site-mode='option1'] .magma-shop-band {
-  background: $color-cream;
+  background: #faf6ee;
   color: $color-ink;
+  border-top: 1px solid rgba($color-ink, 0.1);
+  border-bottom: 1px solid rgba($color-ink, 0.1);
 
   &::before,
   &::after {
     display: none;
   }
 
-  .magma-shop-head h2 {
-    color: $color-ink;
-    text-shadow: none;
+  .magma-shop-head {
+    margin-bottom: clamp(2.5rem, 5vw, 4rem);
+
+    h2 {
+      color: $color-ink;
+      text-shadow: none;
+      font-size: clamp(1.85rem, 3.6vw, 3rem);
+    }
+
+    .magma-shop-sub {
+      color: #4a4742;
+      font-size: clamp(0.84rem, 1.15vw, 0.94rem);
+      background: transparent;
+      border: 0;
+      box-shadow: none;
+      padding: 0;
+      max-width: 44ch;
+    }
+  }
+
+  .origigi-banner {
+    margin-top: clamp(96px, 10vw, 140px);
   }
 }
