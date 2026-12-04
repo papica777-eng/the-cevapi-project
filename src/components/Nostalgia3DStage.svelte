@@ -158,29 +158,80 @@
 
   function createToyPistolShape(): THREE.Shape {
     const s = new THREE.Shape();
-    // Classic retro plastic dart pistol side profile (centered around origin)
-    s.moveTo(-0.92, 0.34);
-    s.lineTo(0.88, 0.34); // top slide
-    s.lineTo(0.92, 0.28);
-    s.lineTo(0.92, 0.04); // muzzle front
-    s.lineTo(0.18, 0.04); // underside of barrel
-    s.lineTo(0.14, -0.26); // front of trigger guard
-    s.lineTo(-0.24, -0.26); // bottom of trigger guard
-    s.lineTo(-0.34, -0.78); // front of angled grip
-    s.lineTo(-0.76, -0.78); // base of grip
-    s.lineTo(-0.88, -0.02); // backstrap
-    s.lineTo(-0.96, 0.12); // hammer notch
+    // Sleek 1970s retro toy pistol silhouette with curved backstrap & contoured grip
+    s.moveTo(-0.88, 0.36);
+    s.lineTo(0.84, 0.36);
+    s.quadraticCurveTo(0.94, 0.36, 0.94, 0.24);
+    s.lineTo(0.94, 0.06);
+    s.lineTo(0.24, 0.04);
+    s.lineTo(0.16, -0.22);
+    s.quadraticCurveTo(0.12, -0.28, -0.02, -0.28);
+    s.lineTo(-0.22, -0.28);
+    s.lineTo(-0.34, -0.78);
+    s.quadraticCurveTo(-0.38, -0.86, -0.52, -0.86);
+    s.lineTo(-0.74, -0.82);
+    s.quadraticCurveTo(-0.84, -0.78, -0.82, -0.66);
+    s.lineTo(-0.74, -0.14);
+    s.quadraticCurveTo(-0.86, -0.02, -0.94, 0.14);
+    s.quadraticCurveTo(-0.98, 0.28, -0.88, 0.36);
     s.closePath();
 
-    // Trigger guard cutout hole
+    // Open trigger guard window
     const hole = new THREE.Path();
-    hole.moveTo(-0.18, -0.18);
-    hole.lineTo(0.06, -0.18);
-    hole.lineTo(0.08, 0.0);
-    hole.lineTo(-0.18, 0.0);
+    hole.moveTo(-0.18, -0.2);
+    hole.lineTo(0.06, -0.2);
+    hole.quadraticCurveTo(0.11, -0.2, 0.11, -0.06);
+    hole.lineTo(0.1, 0.01);
+    hole.lineTo(-0.18, 0.01);
     hole.closePath();
     s.holes.push(hole);
     return s;
+  }
+
+  function createCrestShieldShape(scale = 1): THREE.Shape {
+    const s = new THREE.Shape();
+    const w = 0.72 * scale;
+    const h = 0.88 * scale;
+    s.moveTo(0, h);
+    s.quadraticCurveTo(w * 0.58, h * 0.96, w, h * 0.72);
+    s.quadraticCurveTo(w * 0.94, h * 0.18, w * 0.96, -h * 0.18);
+    s.quadraticCurveTo(w * 0.88, -h * 0.66, 0, -h);
+    s.quadraticCurveTo(-w * 0.88, -h * 0.66, -w * 0.96, -h * 0.18);
+    s.quadraticCurveTo(-w * 0.94, h * 0.18, -w, h * 0.72);
+    s.quadraticCurveTo(-w * 0.58, h * 0.96, 0, h);
+    return s;
+  }
+
+  function drawCrestEmblemCanvas(canvas: HTMLCanvasElement, crestImg: HTMLImageElement | null) {
+    const size = canvas.width;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    // Warm cream vintage enamel shield background
+    const grad = ctx.createRadialGradient(size * 0.42, size * 0.36, 30, size * 0.5, size * 0.5, size * 0.68);
+    grad.addColorStop(0, '#fffaf0');
+    grad.addColorStop(1, '#ecdcc2');
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, size, size);
+
+    if (crestImg && crestImg.complete && crestImg.naturalWidth > 0) {
+      const pad = size * 0.04;
+      const drawW = size - pad * 2;
+      const drawH = drawW * (crestImg.naturalHeight / crestImg.naturalWidth);
+      const drawY = (size - drawH) / 2;
+      ctx.drawImage(crestImg, pad, drawY, drawW, drawH);
+    } else {
+      ctx.fillStyle = '#5e0f1d';
+      ctx.font = '900 66px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('THE', size / 2, size * 0.28);
+      ctx.fillText('ĆEVAPI', size / 2, size * 0.44);
+      ctx.font = '800 44px sans-serif';
+      ctx.fillText('PROJECT', size / 2, size * 0.58);
+      ctx.font = '700 34px serif';
+      ctx.fillText('SINCE 1964', size / 2, size * 0.74);
+    }
   }
 
   function createIskraDialTexture(): THREE.CanvasTexture {
@@ -526,79 +577,195 @@
       return [sideMat, sideMat, sideMat, sideMat, faceMat, faceMat];
     });
 
-    // 3. Sculpted 3D Retro Yugoslavian Glossy Plastic Toy Dart Pistols
+    // 3. Detailed Multi-Part 3D Retro Yugoslavian Glossy Plastic Toy Dart Pistols
     const pistolShape = createToyPistolShape();
     const pistolGeo = new THREE.ExtrudeGeometry(pistolShape, {
-      depth: 0.24,
+      depth: 0.22,
       bevelEnabled: true,
-      bevelThickness: 0.05,
+      bevelThickness: 0.055,
       bevelSize: 0.045,
-      bevelSegments: 3,
+      bevelSegments: 4,
     });
     pistolGeo.center();
 
-    const muzzleTipGeo = new THREE.CylinderGeometry(0.11, 0.11, 0.16, 16);
+    const slideRibGeo = new THREE.BoxGeometry(1.52, 0.08, 0.14);
+    const gripPlateGeo = new THREE.BoxGeometry(0.32, 0.56, 0.36);
+    const triggerGeo = new THREE.BoxGeometry(0.06, 0.17, 0.08);
+    const barrelOuterGeo = new THREE.CylinderGeometry(0.105, 0.115, 0.32, 18);
+    barrelOuterGeo.rotateZ(Math.PI / 2);
+    const muzzleTipGeo = new THREE.CylinderGeometry(0.12, 0.11, 0.14, 18);
     muzzleTipGeo.rotateZ(Math.PI / 2);
-    const dartShaftGeo = new THREE.CylinderGeometry(0.045, 0.045, 0.34, 12);
+    const dartShaftGeo = new THREE.CylinderGeometry(0.042, 0.042, 0.34, 14);
     dartShaftGeo.rotateZ(Math.PI / 2);
-    const dartCupGeo = new THREE.ConeGeometry(0.13, 0.16, 16);
+    const dartCupGeo = new THREE.ConeGeometry(0.135, 0.17, 18);
     dartCupGeo.rotateZ(-Math.PI / 2);
 
     const pistolOrangeMat = new THREE.MeshPhysicalMaterial({
       color: 0xff5500,
-      transmission: 0.52,
+      transmission: 0.54,
       ior: 1.45,
       thickness: 0.85,
-      roughness: 0.1,
+      roughness: 0.09,
       clearcoat: 1.0,
       clearcoatRoughness: 0.04,
     });
     const pistolRedMat = new THREE.MeshPhysicalMaterial({
       color: 0xe62418,
-      roughness: 0.11,
-      metalness: 0.02,
+      roughness: 0.1,
+      metalness: 0.03,
       clearcoat: 1.0,
       clearcoatRoughness: 0.04,
     });
+    const gripCreamMat = new THREE.MeshPhysicalMaterial({
+      color: 0xfaf6ee,
+      roughness: 0.22,
+      clearcoat: 0.7,
+    });
+    const triggerDarkMat = new THREE.MeshStandardMaterial({
+      color: 0x1a1a1a,
+      roughness: 0.35,
+      metalness: 0.25,
+    });
     const dartBlueMat = new THREE.MeshPhysicalMaterial({
       color: 0x1c6bff,
-      roughness: 0.16,
-      clearcoat: 0.9,
+      roughness: 0.15,
+      clearcoat: 0.95,
     });
     const muzzleYellowMat = new THREE.MeshPhysicalMaterial({
       color: 0xf7c948,
-      roughness: 0.14,
+      roughness: 0.12,
       clearcoat: 1.0,
     });
+
+    // 3B. 3D Glossy "THE ĆEVAPI PROJECT SINCE 1964" Shield Emblem
+    const crestShape = createCrestShieldShape(1.0);
+    const crestGeo = new THREE.ExtrudeGeometry(crestShape, {
+      depth: 0.18,
+      bevelEnabled: true,
+      bevelThickness: 0.045,
+      bevelSize: 0.04,
+      bevelSegments: 3,
+    });
+    crestGeo.center();
+    const crestFaceGeo = new THREE.ShapeGeometry(createCrestShieldShape(0.95));
+    // Normalize ShapeGeometry UVs cleanly to [0..1] for crest-1964.webp
+    const cPos = crestFaceGeo.attributes.position;
+    const cUv = crestFaceGeo.attributes.uv;
+    if (cPos && cUv) {
+      for (let i = 0; i < cPos.count; i++) {
+        const u = (cPos.getX(i) + 0.72) / 1.44;
+        const v = (cPos.getY(i) + 0.88) / 1.76;
+        cUv.setXY(i, u, v);
+      }
+      cUv.needsUpdate = true;
+    }
+
+    const crestCanvas = document.createElement('canvas');
+    crestCanvas.width = 512;
+    crestCanvas.height = 512;
+    drawCrestEmblemCanvas(crestCanvas, null);
+    const crestTex = new THREE.CanvasTexture(crestCanvas);
+    crestTex.colorSpace = THREE.SRGBColorSpace;
+    crestTex.anisotropy = 8;
+
+    const crestEdgeMat = new THREE.MeshPhysicalMaterial({
+      color: 0x5e0f1d,
+      roughness: 0.14,
+      metalness: 0.1,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.05,
+    });
+    const crestFaceMat = new THREE.MeshPhysicalMaterial({
+      map: crestTex,
+      roughness: 0.14,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.05,
+    });
+
+    const crestImg = new Image();
+    crestImg.onload = () => {
+      if (disposed) return;
+      drawCrestEmblemCanvas(crestCanvas, crestImg);
+      crestTex.needsUpdate = true;
+    };
+    crestImg.src = asset('images/crest-1964.webp');
+
     disposables.push(
       pistolGeo,
+      slideRibGeo,
+      gripPlateGeo,
+      triggerGeo,
+      barrelOuterGeo,
       muzzleTipGeo,
       dartShaftGeo,
       dartCupGeo,
       pistolOrangeMat,
       pistolRedMat,
+      gripCreamMat,
+      triggerDarkMat,
       dartBlueMat,
-      muzzleYellowMat
+      muzzleYellowMat,
+      crestGeo,
+      crestFaceGeo,
+      crestTex,
+      crestEdgeMat,
+      crestFaceMat
     );
 
     function createToyPistolGroup(translucentOrange: boolean): THREE.Group {
       const grp = new THREE.Group();
-      const bodyMesh = new THREE.Mesh(pistolGeo, translucentOrange ? pistolOrangeMat : pistolRedMat);
-      grp.add(bodyMesh);
+      const mainMat = translucentOrange ? pistolOrangeMat : pistolRedMat;
+      grp.add(new THREE.Mesh(pistolGeo, mainMat));
+
+      // Raised top sight rib
+      const rib = new THREE.Mesh(slideRibGeo, translucentOrange ? muzzleYellowMat : mainMat);
+      rib.position.set(0.02, 0.43, 0);
+      grp.add(rib);
+
+      // Textured side grip plates
+      const grip = new THREE.Mesh(gripPlateGeo, translucentOrange ? gripCreamMat : triggerDarkMat);
+      grip.position.set(-0.54, -0.45, 0);
+      grip.rotation.z = -0.22;
+      grp.add(grip);
+
+      // Curved trigger inside guard
+      const trig = new THREE.Mesh(triggerGeo, triggerDarkMat);
+      trig.position.set(-0.04, -0.08, 0);
+      trig.rotation.z = 0.28;
+      grp.add(trig);
+
+      // Stepped barrel + yellow muzzle collar + cobalt-blue suction-cup dart
+      const barrel = new THREE.Mesh(barrelOuterGeo, mainMat);
+      barrel.position.set(0.96, 0.21, 0);
+      grp.add(barrel);
 
       const muzzle = new THREE.Mesh(muzzleTipGeo, muzzleYellowMat);
-      muzzle.position.set(0.96, 0.19, 0);
+      muzzle.position.set(1.12, 0.21, 0);
       grp.add(muzzle);
 
       const dartShaft = new THREE.Mesh(dartShaftGeo, dartBlueMat);
-      dartShaft.position.set(1.14, 0.19, 0);
+      dartShaft.position.set(1.3, 0.21, 0);
       grp.add(dartShaft);
 
       const dartCup = new THREE.Mesh(dartCupGeo, dartBlueMat);
-      dartCup.position.set(1.32, 0.19, 0);
+      dartCup.position.set(1.48, 0.21, 0);
       grp.add(dartCup);
 
       grp.scale.setScalar(0.76);
+      return grp;
+    }
+
+    function createCrestEmblemGroup(): THREE.Group {
+      const grp = new THREE.Group();
+      grp.add(new THREE.Mesh(crestGeo, crestEdgeMat));
+      const front = new THREE.Mesh(crestFaceGeo, crestFaceMat);
+      front.position.z = 0.142;
+      grp.add(front);
+      const back = new THREE.Mesh(crestFaceGeo, crestFaceMat);
+      back.position.z = -0.142;
+      back.rotation.y = Math.PI;
+      grp.add(back);
+      grp.scale.setScalar(0.96);
       return grp;
     }
 
@@ -808,14 +975,20 @@
       addEntry(m, new CANNON.Sphere(0.59), 1.0, 0.66);
     }
 
-    // 5 Sculpted 3D Retro Toy Dart Pistols (translucent orange & glossy Yugo red with blue darts)
+    // 5 Detailed Multi-Part 3D Retro Toy Dart Pistols
     for (let i = 0; i < 5; i++) {
       const pistol = createToyPistolGroup(i % 2 === 0);
-      addEntry(pistol, new CANNON.Box(new CANNON.Vec3(0.72, 0.43, 0.14)), 1.1, 0.7);
+      addEntry(pistol, new CANNON.Box(new CANNON.Vec3(0.78, 0.44, 0.15)), 1.1, 0.74);
     }
 
-    // 7 Retro 1970s Audio Cassettes (orange, charcoal/gold, burgundy/cream)
-    for (let i = 0; i < 7; i++) {
+    // 3 Glossy 3D "THE ĆEVAPI PROJECT SINCE 1964" Shield Emblems
+    for (let i = 0; i < 3; i++) {
+      const emblem = createCrestEmblemGroup();
+      addEntry(emblem, new CANNON.Box(new CANNON.Vec3(0.68, 0.82, 0.14)), 1.15, 0.78);
+    }
+
+    // 4 Retro 1970s Audio Cassettes (reduced count for airy composition)
+    for (let i = 0; i < 4; i++) {
       const m = new THREE.Mesh(cassetteGeo, cassetteMatSets[i % cassetteMatSets.length]);
       addEntry(m, new CANNON.Box(new CANNON.Vec3(0.68, 0.42, 0.12)), 0.95, 0.68);
     }
