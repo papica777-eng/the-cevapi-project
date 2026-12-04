@@ -157,71 +157,95 @@
     return tex;
   }
 
-  function createIskraClockTexture(): THREE.CanvasTexture {
+  function createIskraDialTexture(): THREE.CanvasTexture {
     const canvas = document.createElement('canvas');
-    canvas.width = 512;
-    canvas.height = 512;
+    canvas.width = 1024;
+    canvas.height = 1024;
     const ctx = canvas.getContext('2d');
     if (ctx) {
-      ctx.fillStyle = '#ff4b00';
-      ctx.fillRect(0, 0, 512, 512);
+      // Bright glossy 1970s Iskra acrylic orange dial (#FF5500)
+      const grad = ctx.createRadialGradient(390, 340, 60, 512, 512, 680);
+      grad.addColorStop(0, '#ff731c');
+      grad.addColorStop(0.55, '#ff5500');
+      grad.addColorStop(1, '#d93800');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 1024, 1024);
 
-      // Subtle glossy inset frame
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
-      ctx.lineWidth = 14;
-      ctx.strokeRect(18, 18, 476, 476);
+      // Subtle acrylic inner bevel highlight
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.36)';
+      ctx.lineWidth = 22;
+      ctx.strokeRect(26, 26, 972, 972);
 
-      // Bold 1970s Iskra blocky numerals around square dial
-      ctx.fillStyle = '#111111';
-      ctx.font = '900 54px sans-serif';
+      // Crisp black 1970s geometric numerals (Iskra style)
+      ctx.fillStyle = '#0d0d0d';
+      ctx.font = '900 108px sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       const nums: Array<[string, number, number]> = [
-        ['12', 256, 76],
-        ['1', 362, 92],
-        ['2', 428, 162],
-        ['3', 436, 256],
-        ['4', 424, 356],
-        ['5', 356, 424],
-        ['6', 256, 434],
-        ['7', 156, 424],
-        ['8', 88, 356],
-        ['9', 76, 256],
-        ['10', 96, 158],
-        ['11', 158, 92],
+        ['12', 512, 144],
+        ['1', 724, 176],
+        ['2', 856, 316],
+        ['3', 874, 512],
+        ['4', 850, 712],
+        ['5', 716, 848],
+        ['6', 512, 872],
+        ['7', 312, 848],
+        ['8', 174, 712],
+        ['9', 150, 512],
+        ['10', 188, 312],
+        ['11', 316, 176],
       ];
       for (const [n, x, y] of nums) {
         ctx.fillText(n, x, y);
       }
 
-      // Iskra mark
+      // Authentic Iskra retro emblem & Melbourne Live sub-stamp
+      ctx.save();
+      ctx.translate(692, 650);
+      ctx.strokeStyle = '#0d0d0d';
+      ctx.lineWidth = 7;
+      ctx.beginPath();
+      ctx.arc(0, -34, 24, 0, Math.PI * 2);
+      ctx.stroke();
+      for (let a = 0; a < 6; a++) {
+        const ang = (a * Math.PI) / 3;
+        ctx.beginPath();
+        ctx.moveTo(0, -34);
+        ctx.lineTo(Math.cos(ang) * 34, -34 + Math.sin(ang) * 34);
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#0d0d0d';
+      ctx.font = '800 44px sans-serif';
+      ctx.fillText('iskra', 0, 18);
+      ctx.restore();
+
+      ctx.fillStyle = 'rgba(13, 13, 13, 0.72)';
       ctx.font = '700 26px monospace';
-      ctx.fillText('iskra', 344, 336);
-
-      // Clock hands
-      ctx.strokeStyle = '#111111';
-      ctx.lineCap = 'square';
-      ctx.lineWidth = 18;
-      ctx.beginPath();
-      ctx.moveTo(256, 256);
-      ctx.lineTo(154, 186);
-      ctx.stroke();
-
-      ctx.lineWidth = 14;
-      ctx.beginPath();
-      ctx.moveTo(256, 256);
-      ctx.lineTo(368, 212);
-      ctx.stroke();
-
-      ctx.fillStyle = '#111111';
-      ctx.beginPath();
-      ctx.arc(256, 256, 18, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.fillText('MELBOURNE · LIVE', 512, 746);
     }
     const tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = 4;
+    tex.anisotropy = 8;
     return tex;
+  }
+
+  function getMelbourneTimeParts(): { hours: number; minutes: number; seconds: number; ms: number } {
+    const now = new Date();
+    const parts = new Intl.DateTimeFormat('en-AU', {
+      timeZone: 'Australia/Melbourne',
+      hour12: false,
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+    }).formatToParts(now);
+
+    const read = (type: string) => Number(parts.find((p) => p.type === type)?.value ?? 0);
+    return {
+      hours: read('hour') % 12,
+      minutes: read('minute'),
+      seconds: read('second'),
+      ms: now.getMilliseconds(),
+    };
   }
 
   function createRoundedSquareShape(size: number, radius: number): THREE.Shape {
@@ -335,9 +359,9 @@
     scene.add(floorMesh);
     disposables.push(floorGeo, floorMat);
 
-    // CANNON-ES Rigid-Body World
+    // CANNON-ES Rigid-Body World — Slow Dreamy Perpetual Bounce Physics
     const world = new CANNON.World({
-      gravity: new CANNON.Vec3(0, -15.5, 0),
+      gravity: new CANNON.Vec3(0, -4.4, 0),
     });
     world.broadphase = new CANNON.SAPBroadphase(world);
     world.allowSleep = false;
@@ -346,14 +370,14 @@
     const wallPhysMat = new CANNON.Material('wall');
     world.addContactMaterial(
       new CANNON.ContactMaterial(plasticPhysMat, plasticPhysMat, {
-        friction: 0.28,
-        restitution: 0.44,
+        friction: 0.08,
+        restitution: 0.92,
       })
     );
     world.addContactMaterial(
       new CANNON.ContactMaterial(plasticPhysMat, wallPhysMat, {
-        friction: 0.32,
-        restitution: 0.48,
+        friction: 0.06,
+        restitution: 0.96,
       })
     );
 
@@ -362,6 +386,12 @@
     floorBody.quaternion.setFromEuler(-Math.PI / 2, 0, 0);
     floorBody.position.set(0, -initial.hh + 0.15, 0);
     world.addBody(floorBody);
+
+    const ceilingBody = new CANNON.Body({ mass: 0, material: wallPhysMat });
+    ceilingBody.addShape(new CANNON.Plane());
+    ceilingBody.quaternion.setFromEuler(Math.PI / 2, 0, 0);
+    ceilingBody.position.set(0, initial.hh + 0.8, 0);
+    world.addBody(ceilingBody);
 
     const leftWall = new CANNON.Body({ mass: 0, material: wallPhysMat });
     leftWall.addShape(new CANNON.Plane());
@@ -486,31 +516,139 @@
     const cubeGeo = new THREE.BoxGeometry(1.16, 1.16, 1.16);
     disposables.push(sphereGeo, yellowMat, cylGeo, redMat, cubeGeo);
 
-    // 4. 3D Rounded-Square Orange Iskra Clock
-    const clockBodyShape = createRoundedSquareShape(1.56, 0.28);
+    // 4. HERO 1.8x 3D Rounded-Square Orange Iskra Wall Clock (Pinned Upper-Center + LIVE Melbourne Time)
+    const clockScale = initial.w < 640 ? 1.35 : 1.82;
+    const clockOuterSize = 1.62 * clockScale;
+    const clockBodyShape = createRoundedSquareShape(clockOuterSize, 0.28 * clockScale);
     const clockGeo = new THREE.ExtrudeGeometry(clockBodyShape, {
-      depth: 0.34,
+      depth: 0.44,
       bevelEnabled: true,
-      bevelThickness: 0.08,
-      bevelSize: 0.08,
-      bevelSegments: 3,
+      bevelThickness: 0.11,
+      bevelSize: 0.11,
+      bevelSegments: 4,
     });
     clockGeo.center();
-    const clockFaceGeo = new THREE.PlaneGeometry(1.44, 1.44);
-    const iskraTex = createIskraClockTexture();
+
+    const clockFaceSize = clockOuterSize * 0.91;
+    const clockFaceGeo = new THREE.PlaneGeometry(clockFaceSize, clockFaceSize);
+    const iskraTex = createIskraDialTexture();
+
     const clockOrangeMat = new THREE.MeshPhysicalMaterial({
-      color: 0xff4a00,
+      color: 0xff5500,
+      emissive: 0x3b1000,
+      emissiveIntensity: 0.28,
+      roughness: 0.08,
+      metalness: 0.04,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.03,
+      reflectivity: 1.0,
+    });
+    const clockFaceMat = new THREE.MeshPhysicalMaterial({
+      map: iskraTex,
       roughness: 0.1,
       clearcoat: 1.0,
       clearcoatRoughness: 0.04,
     });
-    const clockFaceMat = new THREE.MeshPhysicalMaterial({
-      map: iskraTex,
-      roughness: 0.12,
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.04,
+    const handBlackMat = new THREE.MeshStandardMaterial({
+      color: 0x0a0a0a,
+      roughness: 0.25,
+      metalness: 0.2,
     });
-    disposables.push(clockGeo, clockFaceGeo, iskraTex, clockOrangeMat, clockFaceMat);
+    const secondHandMat = new THREE.MeshStandardMaterial({
+      color: 0xfaf6ee,
+      roughness: 0.2,
+    });
+    const bracketMat = new THREE.MeshStandardMaterial({
+      color: 0x111111,
+      roughness: 0.35,
+      metalness: 0.55,
+    });
+
+    const clockGroup = new THREE.Group();
+    const clockBodyMesh = new THREE.Mesh(clockGeo, clockOrangeMat);
+    clockBodyMesh.castShadow = true;
+    clockBodyMesh.receiveShadow = true;
+    clockGroup.add(clockBodyMesh);
+
+    const faceFront = new THREE.Mesh(clockFaceGeo, clockFaceMat);
+    faceFront.position.z = 0.34;
+    clockGroup.add(faceFront);
+
+    // Subtle hanging twin black station-clock bars up to top ceiling
+    const barGeo = new THREE.BoxGeometry(0.11, 3.2, 0.11);
+    const leftBar = new THREE.Mesh(barGeo, bracketMat);
+    leftBar.position.set(-clockOuterSize * 0.22, clockOuterSize * 0.5 + 1.5, -0.05);
+    const rightBar = new THREE.Mesh(barGeo, bracketMat);
+    rightBar.position.set(clockOuterSize * 0.22, clockOuterSize * 0.5 + 1.5, -0.05);
+    clockGroup.add(leftBar, rightBar);
+
+    // Live 3D animated Melbourne clock hands (pivoted cleanly at center)
+    const hourPivot = new THREE.Group();
+    hourPivot.position.z = 0.375;
+    const hourLen = clockFaceSize * 0.29;
+    const hourGeo = new THREE.BoxGeometry(clockScale * 0.095, hourLen, 0.035);
+    const hourMesh = new THREE.Mesh(hourGeo, handBlackMat);
+    hourMesh.position.y = hourLen * 0.42;
+    hourPivot.add(hourMesh);
+    clockGroup.add(hourPivot);
+
+    const minPivot = new THREE.Group();
+    minPivot.position.z = 0.405;
+    const minLen = clockFaceSize * 0.39;
+    const minGeo = new THREE.BoxGeometry(clockScale * 0.068, minLen, 0.03);
+    const minMesh = new THREE.Mesh(minGeo, handBlackMat);
+    minMesh.position.y = minLen * 0.44;
+    minPivot.add(minMesh);
+    clockGroup.add(minPivot);
+
+    const secPivot = new THREE.Group();
+    secPivot.position.z = 0.43;
+    const secLen = clockFaceSize * 0.43;
+    const secGeo = new THREE.BoxGeometry(clockScale * 0.025, secLen, 0.02);
+    const secMesh = new THREE.Mesh(secGeo, secondHandMat);
+    secMesh.position.y = secLen * 0.36;
+    secPivot.add(secMesh);
+    clockGroup.add(secPivot);
+
+    const capGeo = new THREE.CylinderGeometry(clockScale * 0.09, clockScale * 0.09, 0.06, 20);
+    capGeo.rotateX(Math.PI / 2);
+    const capMesh = new THREE.Mesh(capGeo, handBlackMat);
+    capMesh.position.z = 0.435;
+    clockGroup.add(capMesh);
+
+    // Warm orange acrylic glow point light around the hero Iskra clock
+    const clockGlow = new THREE.PointLight(0xff5500, 2.2, 9, 1.5);
+    clockGlow.position.set(0, 0, 1.8);
+    clockGroup.add(clockGlow);
+
+    const clockPosY = initial.hh * 0.56;
+    clockGroup.position.set(0, clockPosY, -0.35);
+    clockGroup.rotation.set(0.05, -0.06, 0.0);
+    scene.add(clockGroup);
+
+    // Static rigid-body bumper so falling Tetra Paks, cassettes & Bauhaus shapes slam and bounce off the hero Iskra clock
+    const clockBumperBody = new CANNON.Body({ mass: 0, material: wallPhysMat });
+    clockBumperBody.addShape(
+      new CANNON.Box(new CANNON.Vec3(clockOuterSize * 0.52, clockOuterSize * 0.52, 0.42))
+    );
+    clockBumperBody.position.set(0, clockPosY, -0.35);
+    world.addBody(clockBumperBody);
+
+    disposables.push(
+      clockGeo,
+      clockFaceGeo,
+      barGeo,
+      hourGeo,
+      minGeo,
+      secGeo,
+      capGeo,
+      iskraTex,
+      clockOrangeMat,
+      clockFaceMat,
+      handBlackMat,
+      secondHandMat,
+      bracketMat
+    );
 
     const entries: PhysicsEntry[] = [];
     const spreadX = Math.max(2.2, initial.hw - 1.5);
@@ -529,14 +667,19 @@
       const body = new CANNON.Body({
         mass,
         material: plasticPhysMat,
-        linearDamping: 0.16,
-        angularDamping: 0.22,
+        linearDamping: 0.025,
+        angularDamping: 0.055,
       });
       body.addShape(shape);
       body.position.set(
         (Math.random() * 2 - 1) * spreadX,
-        initial.hh + 1.4 + spawnIdx * 0.72,
-        (Math.random() * 2 - 1) * 1.1
+        (Math.random() * 1.5 - 0.6) * (initial.hh - 1.1),
+        (Math.random() * 2 - 1) * 1.2
+      );
+      body.velocity.set(
+        (Math.random() - 0.5) * 2.2,
+        (Math.random() - 0.35) * 3.4,
+        (Math.random() - 0.5) * 0.6
       );
       body.quaternion.setFromEuler(
         Math.random() * Math.PI,
@@ -544,9 +687,9 @@
         Math.random() * Math.PI
       );
       body.angularVelocity.set(
-        (Math.random() - 0.5) * 3.2,
-        (Math.random() - 0.5) * 3.2,
-        (Math.random() - 0.5) * 2.5
+        (Math.random() - 0.5) * 1.4,
+        (Math.random() - 0.5) * 1.4,
+        (Math.random() - 0.5) * 1.1
       );
       world.addBody(body);
       entries.push({ mesh, body, radius });
@@ -593,17 +736,6 @@
       const m = new THREE.Mesh(cylGeo, redMat);
       addEntry(m, new CANNON.Cylinder(0.56, 0.56, 1.44, 12), 1.4, 0.85, spawnIdx++);
     }
-
-    // 1 Hero 3D Rounded-Square Orange Iskra Clock
-    const clockMesh = new THREE.Mesh(clockGeo, clockOrangeMat);
-    const faceFront = new THREE.Mesh(clockFaceGeo, clockFaceMat);
-    faceFront.position.z = 0.255;
-    clockMesh.add(faceFront);
-    const faceBack = new THREE.Mesh(clockFaceGeo, clockFaceMat);
-    faceBack.position.z = -0.255;
-    faceBack.rotation.y = Math.PI;
-    clockMesh.add(faceBack);
-    addEntry(clockMesh, new CANNON.Box(new CANNON.Vec3(0.84, 0.84, 0.26)), 1.8, 0.95, spawnIdx++);
 
     // Full Mouse & Touch Grab / Drag / Fling + Hover Push Interactivity
     const raycaster = new THREE.Raycaster();
@@ -729,8 +861,13 @@
 
       floorMesh.position.y = -hh + 0.15;
       floorBody.position.y = -hh + 0.15;
+      ceilingBody.position.y = hh + 0.8;
       leftWall.position.x = -hw + 0.2;
       rightWall.position.x = hw - 0.2;
+
+      const nextClockY = hh * 0.56;
+      clockGroup.position.y = nextClockY;
+      clockBumperBody.position.y = nextClockY;
     };
     window.addEventListener('resize', onResize);
     const resizeObs =
@@ -747,12 +884,39 @@
 
       world.step(1 / 60, dt, 3);
 
+      // Update live real-time Melbourne (AEDT/AEST) clock hands every frame
+      const melb = getMelbourneTimeParts();
+      const smoothSec = melb.seconds + melb.ms / 1000;
+      const smoothMin = melb.minutes + smoothSec / 60;
+      const smoothHour = melb.hours + smoothMin / 60;
+      secPivot.rotation.z = -(smoothSec / 60) * Math.PI * 2;
+      minPivot.rotation.z = -(smoothMin / 60) * Math.PI * 2;
+      hourPivot.rotation.z = -(smoothHour / 12) * Math.PI * 2;
+      clockGroup.rotation.y = -0.06 + Math.sin(now * 0.0007) * 0.05;
+
       const { hw, hh } = viewBounds();
       for (const en of entries) {
-        // Safety keep-in-bounds if flung aggressively
+        // Perpetual slow dreamy bounce — never settle dead on the floor
+        if (en.body !== grabbedBody) {
+          const nearFloor = en.body.position.y <= -hh + en.radius + 0.42;
+          if (nearFloor && en.body.velocity.y < 3.6) {
+            en.body.velocity.y = 4.6 + Math.random() * 2.5;
+            en.body.velocity.x += (Math.random() - 0.5) * 1.8;
+            en.body.angularVelocity.set(
+              (Math.random() - 0.5) * 1.5,
+              (Math.random() - 0.5) * 1.5,
+              (Math.random() - 0.5) * 1.2
+            );
+          }
+          // Gentle max speed cap so bounce stays slow and dreamy
+          const speed = en.body.velocity.length();
+          if (speed > 10.5) {
+            en.body.velocity.scale(10.5 / speed, en.body.velocity);
+          }
+        }
         if (en.body.position.y < -hh - 3) {
-          en.body.position.set((Math.random() * 2 - 1) * (hw - 1.5), hh + 2, 0);
-          en.body.velocity.set(0, -2, 0);
+          en.body.position.set((Math.random() * 2 - 1) * (hw - 1.5), hh - 1.2, 0);
+          en.body.velocity.set(0, -1.5, 0);
         }
         en.mesh.position.set(en.body.position.x, en.body.position.y, en.body.position.z);
         en.mesh.quaternion.set(
@@ -801,11 +965,29 @@
       aria-label="Interactive 3D physics studio with falling ORIGIGI Tetra Paks, translucent orange cassettes, Bauhaus shapes and Iskra clock"
     ></canvas>
   {:else}
-    <div class="majors-3d__fallback" aria-hidden="true">
-      <div class="m3d-tri m3d-tri--1">ORIGIGI</div>
-      <div class="m3d-tri m3d-tri--2">0.25L</div>
-      <div class="m3d-tri m3d-tri--3">1964</div>
-    </div>
+    <!-- Responsive Fallback Video (16:9 Burgundy/Marigold Waves & Iskra Clock on Desktop, 9:16 on Mobile) -->
+    <video
+      autoplay
+      muted
+      loop
+      playsinline
+      class="majors-3d__fallback-video majors-3d__fallback-video--desktop"
+      aria-hidden="true"
+    >
+      <source src={asset('media/nostalgia-iskra-desktop.webm')} type="video/webm" />
+      <source src={asset('media/nostalgia-iskra-desktop.mp4')} type="video/mp4" />
+    </video>
+    <video
+      autoplay
+      muted
+      loop
+      playsinline
+      class="majors-3d__fallback-video majors-3d__fallback-video--mobile"
+      aria-hidden="true"
+    >
+      <source src={asset('media/nostalgia-iskra-mobile.webm')} type="video/webm" />
+      <source src={asset('media/nostalgia-iskra-mobile.mp4')} type="video/mp4" />
+    </video>
   {/if}
 
   <div class="majors-3d__statement">
@@ -857,6 +1039,7 @@
       max-width: min(92vw, 780px);
       padding-inline: 1rem;
       text-align: center;
+      margin-top: clamp(7rem, 18vh, 13.5rem);
 
       p {
         margin: 0;
@@ -867,7 +1050,7 @@
         color: #ffffff;
         font-family: 'Syne', sans-serif;
         font-weight: 800;
-        font-size: clamp(1.35rem, 3.6vw, 2.85rem);
+        font-size: clamp(1.3rem, 3.4vw, 2.7rem);
         line-height: 1.32;
         letter-spacing: -0.025em;
         padding: 0.22rem 0.65rem;
@@ -876,27 +1059,26 @@
       }
     }
 
-    &__fallback {
+    &__fallback-video {
       position: absolute;
       inset: 0;
-      pointer-events: none;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 1;
+
+      &--mobile {
+        display: none;
+      }
+
+      @media (max-width: 767px) {
+        &--desktop {
+          display: none;
+        }
+        &--mobile {
+          display: block;
+        }
+      }
     }
-  }
-
-  .m3d-tri {
-    position: absolute;
-    width: 112px;
-    height: 98px;
-    clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
-    display: grid;
-    place-items: end center;
-    padding-bottom: 14px;
-    font-family: 'Syne', sans-serif;
-    font-weight: 800;
-    font-size: 0.78rem;
-
-    &--1 { top: 14%; left: 12%; background: #5e0f1d; color: #f7c948; }
-    &--2 { top: 24%; right: 14%; background: #ff5500; color: #ffffff; }
-    &--3 { bottom: 18%; left: 22%; background: #233dff; color: #ffffff; }
   }
 </style>

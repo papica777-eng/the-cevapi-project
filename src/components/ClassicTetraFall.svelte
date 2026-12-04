@@ -1,4 +1,4 @@
-﻿<script lang="ts">
+<script lang="ts">
   import * as THREE from 'three';
   import { siteMode } from '../lib/siteMode.svelte';
 
