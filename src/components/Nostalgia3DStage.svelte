@@ -9,7 +9,7 @@
   const asset = (rel: string) => `${normalizedBase}/${rel.replace(/^\/+/, '')}`;
 
   interface PhysicsEntry {
-    mesh: THREE.Mesh;
+    mesh: THREE.Object3D;
     body: CANNON.Body;
     radius: number;
   }
@@ -89,22 +89,66 @@
     return { canvas, tex, theme };
   }
 
-  function createLetterCubeTexture(letter: string): THREE.CanvasTexture {
+  interface CassetteTheme {
+    shell: string;
+    label: string;
+    stripe: string;
+    title: string;
+    titleColor: string;
+  }
+
+  const CASSETTE_THEMES: CassetteTheme[] = [
+    { shell: '#ff5500', label: '#faf6ee', stripe: '#5e0f1d', title: 'A · YUGO TAPE C-60', titleColor: '#f7c948' },
+    { shell: '#1c1c1c', label: '#f7c948', stripe: '#0d0d0d', title: 'B · SARAJEVO 74 C-90', titleColor: '#faf6ee' },
+    { shell: '#5e0f1d', label: '#faf6ee', stripe: '#ee4b2b', title: 'A · ORIGIGI MIX C-60', titleColor: '#faf6ee' },
+  ];
+
+  function createCassetteTexture(theme: CassetteTheme): THREE.CanvasTexture {
     const canvas = document.createElement('canvas');
     canvas.width = 512;
-    canvas.height = 512;
+    canvas.height = 320;
     const ctx = canvas.getContext('2d');
     if (ctx) {
-      ctx.fillStyle = '#141414';
-      ctx.fillRect(0, 0, 512, 512);
-      ctx.strokeStyle = '#2d2d2d';
-      ctx.lineWidth = 14;
-      ctx.strokeRect(16, 16, 480, 480);
-      ctx.fillStyle = '#faf6ee';
-      ctx.font = '800 296px sans-serif';
-      ctx.textAlign = 'center';
+      ctx.fillStyle = theme.shell;
+      ctx.fillRect(0, 0, 512, 320);
+
+      // Subtle screw details in corners
+      ctx.fillStyle = 'rgba(0,0,0,0.35)';
+      for (const [sx, sy] of [[22, 22], [490, 22], [22, 298], [490, 298]]) {
+        ctx.beginPath();
+        ctx.arc(sx, sy, 7, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Retro label strip
+      ctx.fillStyle = theme.label;
+      ctx.fillRect(36, 30, 440, 188);
+      ctx.fillStyle = theme.stripe;
+      ctx.fillRect(36, 30, 440, 46);
+
+      ctx.fillStyle = theme.titleColor;
+      ctx.font = '700 24px monospace';
+      ctx.textAlign = 'left';
       ctx.textBaseline = 'middle';
-      ctx.fillText(letter, 256, 272);
+      ctx.fillText(theme.title, 54, 54);
+
+      // Tape window + twin sprockets
+      ctx.fillStyle = '#181818';
+      ctx.fillRect(108, 102, 296, 84);
+      ctx.fillStyle = '#faf6ee';
+      ctx.beginPath();
+      ctx.arc(178, 144, 25, 0, Math.PI * 2);
+      ctx.arc(334, 144, 25, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = theme.shell;
+      ctx.beginPath();
+      ctx.arc(178, 144, 11, 0, Math.PI * 2);
+      ctx.arc(334, 144, 11, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Bottom trapezoid recess
+      ctx.fillStyle = '#141414';
+      ctx.fillRect(96, 244, 320, 56);
     }
     const tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace;
@@ -112,49 +156,31 @@
     return tex;
   }
 
-  function createCassetteTexture(): THREE.CanvasTexture {
-    const canvas = document.createElement('canvas');
-    canvas.width = 512;
-    canvas.height = 320;
-    const ctx = canvas.getContext('2d');
-    if (ctx) {
-      ctx.fillStyle = '#ff5500';
-      ctx.fillRect(0, 0, 512, 320);
+  function createToyPistolShape(): THREE.Shape {
+    const s = new THREE.Shape();
+    // Classic retro plastic dart pistol side profile (centered around origin)
+    s.moveTo(-0.92, 0.34);
+    s.lineTo(0.88, 0.34); // top slide
+    s.lineTo(0.92, 0.28);
+    s.lineTo(0.92, 0.04); // muzzle front
+    s.lineTo(0.18, 0.04); // underside of barrel
+    s.lineTo(0.14, -0.26); // front of trigger guard
+    s.lineTo(-0.24, -0.26); // bottom of trigger guard
+    s.lineTo(-0.34, -0.78); // front of angled grip
+    s.lineTo(-0.76, -0.78); // base of grip
+    s.lineTo(-0.88, -0.02); // backstrap
+    s.lineTo(-0.96, 0.12); // hammer notch
+    s.closePath();
 
-      // Retro label strip
-      ctx.fillStyle = '#faf6ee';
-      ctx.fillRect(36, 30, 440, 185);
-      ctx.fillStyle = '#5e0f1d';
-      ctx.fillRect(36, 30, 440, 44);
-
-      ctx.fillStyle = '#f7c948';
-      ctx.font = '700 24px monospace';
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'middle';
-      ctx.fillText('A · YUGO TAPE C-60', 54, 53);
-
-      // Tape window + twin sprockets
-      ctx.fillStyle = '#181818';
-      ctx.fillRect(108, 102, 296, 84);
-      ctx.fillStyle = '#faf6ee';
-      ctx.beginPath();
-      ctx.arc(178, 144, 24, 0, Math.PI * 2);
-      ctx.arc(334, 144, 24, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = '#ff5500';
-      ctx.beginPath();
-      ctx.arc(178, 144, 10, 0, Math.PI * 2);
-      ctx.arc(334, 144, 10, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Bottom trapezoid recess
-      ctx.fillStyle = '#222222';
-      ctx.fillRect(96, 244, 320, 56);
-    }
-    const tex = new THREE.CanvasTexture(canvas);
-    tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = 4;
-    return tex;
+    // Trigger guard cutout hole
+    const hole = new THREE.Path();
+    hole.moveTo(-0.18, -0.18);
+    hole.lineTo(0.06, -0.18);
+    hole.lineTo(0.08, 0.0);
+    hole.lineTo(-0.18, 0.0);
+    hole.closePath();
+    s.holes.push(hole);
+    return s;
   }
 
   function createIskraDialTexture(): THREE.CanvasTexture {
@@ -467,54 +493,113 @@
     };
     burgundyLogoImg.src = asset('images/origigi-wordmark-burgundy.svg');
 
-    // 2. Translucent Glossy Orange Plastic Blocks & Retro Cassettes
-    const cassetteGeo = new THREE.BoxGeometry(1.66, 1.04, 0.28);
-    const cassetteTex = createCassetteTexture();
-    const translucentOrangeMat = new THREE.MeshPhysicalMaterial({
-      color: 0xff5500,
-      transmission: 0.6,
-      ior: 1.45,
-      thickness: 0.9,
-      roughness: 0.12,
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.05,
+    // 2. Retro 1970s Audio Cassettes (3 authentic colourways)
+    const cassetteGeo = new THREE.BoxGeometry(1.74, 1.08, 0.26);
+    disposables.push(cassetteGeo);
+
+    const cassetteMatSets: THREE.Material[][] = CASSETTE_THEMES.map((theme, idx) => {
+      const tex = createCassetteTexture(theme);
+      const sideMat =
+        idx === 0
+          ? new THREE.MeshPhysicalMaterial({
+              color: 0xff5500,
+              transmission: 0.58,
+              ior: 1.45,
+              thickness: 0.7,
+              roughness: 0.12,
+              clearcoat: 1.0,
+              clearcoatRoughness: 0.05,
+            })
+          : new THREE.MeshPhysicalMaterial({
+              color: new THREE.Color(theme.shell),
+              roughness: 0.16,
+              clearcoat: 1.0,
+              clearcoatRoughness: 0.08,
+            });
+      const faceMat = new THREE.MeshPhysicalMaterial({
+        map: tex,
+        roughness: 0.14,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.08,
+      });
+      disposables.push(tex, sideMat, faceMat);
+      return [sideMat, sideMat, sideMat, sideMat, faceMat, faceMat];
     });
-    const cassetteFaceMat = new THREE.MeshPhysicalMaterial({
-      map: cassetteTex,
+
+    // 3. Sculpted 3D Retro Yugoslavian Glossy Plastic Toy Dart Pistols
+    const pistolShape = createToyPistolShape();
+    const pistolGeo = new THREE.ExtrudeGeometry(pistolShape, {
+      depth: 0.24,
+      bevelEnabled: true,
+      bevelThickness: 0.05,
+      bevelSize: 0.045,
+      bevelSegments: 3,
+    });
+    pistolGeo.center();
+
+    const muzzleTipGeo = new THREE.CylinderGeometry(0.11, 0.11, 0.16, 16);
+    muzzleTipGeo.rotateZ(Math.PI / 2);
+    const dartShaftGeo = new THREE.CylinderGeometry(0.045, 0.045, 0.34, 12);
+    dartShaftGeo.rotateZ(Math.PI / 2);
+    const dartCupGeo = new THREE.ConeGeometry(0.13, 0.16, 16);
+    dartCupGeo.rotateZ(-Math.PI / 2);
+
+    const pistolOrangeMat = new THREE.MeshPhysicalMaterial({
+      color: 0xff5500,
+      transmission: 0.52,
+      ior: 1.45,
+      thickness: 0.85,
+      roughness: 0.1,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.04,
+    });
+    const pistolRedMat = new THREE.MeshPhysicalMaterial({
+      color: 0xe62418,
+      roughness: 0.11,
+      metalness: 0.02,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.04,
+    });
+    const dartBlueMat = new THREE.MeshPhysicalMaterial({
+      color: 0x1c6bff,
+      roughness: 0.16,
+      clearcoat: 0.9,
+    });
+    const muzzleYellowMat = new THREE.MeshPhysicalMaterial({
+      color: 0xf7c948,
       roughness: 0.14,
       clearcoat: 1.0,
-      clearcoatRoughness: 0.08,
     });
-    const cassetteMats = [
-      translucentOrangeMat,
-      translucentOrangeMat,
-      translucentOrangeMat,
-      translucentOrangeMat,
-      cassetteFaceMat,
-      cassetteFaceMat,
-    ];
-    const translucentBlockGeo = new THREE.BoxGeometry(1.15, 1.15, 1.15);
-    disposables.push(cassetteGeo, cassetteTex, translucentOrangeMat, cassetteFaceMat, translucentBlockGeo);
+    disposables.push(
+      pistolGeo,
+      muzzleTipGeo,
+      dartShaftGeo,
+      dartCupGeo,
+      pistolOrangeMat,
+      pistolRedMat,
+      dartBlueMat,
+      muzzleYellowMat
+    );
 
-    // 3. Bauhaus Glossy Spheres, Red Cylinders & Matte Black ĆEVAPI Cubes
-    const sphereGeo = new THREE.SphereGeometry(0.72, 24, 24);
-    const yellowMat = new THREE.MeshPhysicalMaterial({
-      color: 0xf7c948,
-      roughness: 0.12,
-      metalness: 0.02,
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.05,
-    });
-    const cylGeo = new THREE.CylinderGeometry(0.56, 0.56, 1.44, 24);
-    const redMat = new THREE.MeshPhysicalMaterial({
-      color: 0xe84a27,
-      roughness: 0.12,
-      metalness: 0.02,
-      clearcoat: 1.0,
-      clearcoatRoughness: 0.06,
-    });
-    const cubeGeo = new THREE.BoxGeometry(1.16, 1.16, 1.16);
-    disposables.push(sphereGeo, yellowMat, cylGeo, redMat, cubeGeo);
+    function createToyPistolGroup(translucentOrange: boolean): THREE.Group {
+      const grp = new THREE.Group();
+      const bodyMesh = new THREE.Mesh(pistolGeo, translucentOrange ? pistolOrangeMat : pistolRedMat);
+      grp.add(bodyMesh);
+
+      const muzzle = new THREE.Mesh(muzzleTipGeo, muzzleYellowMat);
+      muzzle.position.set(0.96, 0.19, 0);
+      grp.add(muzzle);
+
+      const dartShaft = new THREE.Mesh(dartShaftGeo, dartBlueMat);
+      dartShaft.position.set(1.14, 0.19, 0);
+      grp.add(dartShaft);
+
+      const dartCup = new THREE.Mesh(dartCupGeo, dartBlueMat);
+      dartCup.position.set(1.32, 0.19, 0);
+      grp.add(dartCup);
+
+      return grp;
+    }
 
     // 4. HERO 1.8x 3D Rounded-Square Orange Iskra Wall Clock (Pinned Upper-Center + LIVE Melbourne Time)
     const clockScale = initial.w < 640 ? 1.35 : 1.82;
@@ -654,14 +739,17 @@
     const spreadX = Math.max(2.2, initial.hw - 1.5);
 
     function addEntry(
-      mesh: THREE.Mesh,
+      mesh: THREE.Object3D,
       shape: CANNON.Shape,
       mass: number,
-      radius: number,
-      spawnIdx: number
+      radius: number
     ) {
-      mesh.castShadow = true;
-      mesh.receiveShadow = true;
+      mesh.traverse((obj) => {
+        if ((obj as THREE.Mesh).isMesh) {
+          obj.castShadow = true;
+          obj.receiveShadow = true;
+        }
+      });
       scene.add(mesh);
 
       const body = new CANNON.Body({
@@ -695,46 +783,22 @@
       entries.push({ mesh, body, radius });
     }
 
-    let spawnIdx = 0;
-
-    // 5 ORIGIGI 3D Tetra Pak pyramids
-    for (let i = 0; i < 5; i++) {
+    // 6 Glossy 3D ORIGIGI Tetra Pak pyramids
+    for (let i = 0; i < 6; i++) {
       const m = new THREE.Mesh(tetraGeo, tetraMats[i % tetraMats.length]);
-      addEntry(m, new CANNON.Sphere(0.76), 1.2, 0.85, spawnIdx++);
+      addEntry(m, new CANNON.Sphere(0.76), 1.15, 0.85);
     }
 
-    // 6 Matte-black Ć E V A P I letter cubes
-    for (const letter of ['Ć', 'E', 'V', 'A', 'P', 'I']) {
-      const tex = createLetterCubeTexture(letter);
-      const mat = new THREE.MeshPhysicalMaterial({
-        map: tex,
-        roughness: 0.42,
-        metalness: 0.06,
-        clearcoat: 0.35,
-      });
-      disposables.push(tex, mat);
-      const m = new THREE.Mesh(cubeGeo, mat);
-      addEntry(m, new CANNON.Box(new CANNON.Vec3(0.58, 0.58, 0.58)), 1.5, 0.82, spawnIdx++);
+    // 6 Sculpted 3D Retro Toy Dart Pistols (translucent orange & glossy Yugo red with blue darts)
+    for (let i = 0; i < 6; i++) {
+      const pistol = createToyPistolGroup(i % 2 === 0);
+      addEntry(pistol, new CANNON.Box(new CANNON.Vec3(0.95, 0.56, 0.18)), 1.25, 0.92);
     }
 
-    // 3 Retro Cassettes + 2 Translucent Orange Plastic Blocks
-    for (let i = 0; i < 3; i++) {
-      const m = new THREE.Mesh(cassetteGeo, cassetteMats);
-      addEntry(m, new CANNON.Box(new CANNON.Vec3(0.83, 0.52, 0.16)), 1.1, 0.85, spawnIdx++);
-    }
-    for (let i = 0; i < 2; i++) {
-      const m = new THREE.Mesh(translucentBlockGeo, translucentOrangeMat);
-      addEntry(m, new CANNON.Box(new CANNON.Vec3(0.575, 0.575, 0.575)), 1.3, 0.8, spawnIdx++);
-    }
-
-    // 3 Bauhaus Yellow Spheres & 2 Deep Red Cylinders
-    for (let i = 0; i < 3; i++) {
-      const m = new THREE.Mesh(sphereGeo, yellowMat);
-      addEntry(m, new CANNON.Sphere(0.72), 1.1, 0.72, spawnIdx++);
-    }
-    for (let i = 0; i < 2; i++) {
-      const m = new THREE.Mesh(cylGeo, redMat);
-      addEntry(m, new CANNON.Cylinder(0.56, 0.56, 1.44, 12), 1.4, 0.85, spawnIdx++);
+    // 8 Retro 1970s Audio Cassettes (orange, charcoal/gold, burgundy/cream)
+    for (let i = 0; i < 8; i++) {
+      const m = new THREE.Mesh(cassetteGeo, cassetteMatSets[i % cassetteMatSets.length]);
+      addEntry(m, new CANNON.Box(new CANNON.Vec3(0.87, 0.54, 0.15)), 1.05, 0.86);
     }
 
     // Full Mouse & Touch Grab / Drag / Fling + Hover Push Interactivity
