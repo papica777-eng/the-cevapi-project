@@ -776,8 +776,9 @@
       border: 1.5px solid #0d0d0d;
 
       &.is-stock {
-        background: #2f6f4e;
-        color: #fbf9f4;
+        background: #5e0f1d;
+        color: #f4a917;
+        border-color: #f4a917;
       }
 
       &.is-trade {

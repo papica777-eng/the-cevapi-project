@@ -262,11 +262,11 @@
 
       bodies.push({
         mesh,
-        vy: -(0.022 + Math.random() * 0.02),
-        vx: (Math.random() - 0.5) * 0.008,
-        rx: (Math.random() - 0.5) * 0.018 + 0.006,
-        ry: (Math.random() - 0.5) * 0.022 + 0.008,
-        rz: (Math.random() - 0.5) * 0.012,
+        vy: -(0.011 + Math.random() * 0.01),
+        vx: (Math.random() - 0.5) * 0.006,
+        rx: (Math.random() - 0.5) * 0.012 + 0.004,
+        ry: (Math.random() - 0.5) * 0.014 + 0.005,
+        rz: (Math.random() - 0.5) * 0.008,
         scale,
       });
       objectCount = bodies.length;
@@ -320,7 +320,7 @@
 
         for (const b of bodies) {
           if (!zeroG) {
-            b.vy = Math.max(-0.048, b.vy - 0.0005);
+            b.vy = Math.max(-0.024, b.vy - 0.00025);
           } else {
             b.vy *= 0.992;
           }
@@ -343,7 +343,7 @@
           if (!zeroG && b.mesh.position.y < -hh - 1.2) {
             b.mesh.position.y = hh + 1.2;
             b.mesh.position.x = (Math.random() * 2 - 1) * (hw - 1.1);
-            b.vy = -(0.02 + Math.random() * 0.018);
+            b.vy = -(0.01 + Math.random() * 0.009);
           } else if (zeroG) {
             if (b.mesh.position.y > hh - 1.0) {
               b.mesh.position.y = hh - 1.0;

@@ -123,6 +123,7 @@
       position: absolute;
       inset: 0;
       z-index: 1;
+      background: #120306;
     }
 
     &__video {
@@ -131,17 +132,20 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      opacity: 0.44;
-      mix-blend-mode: screen;
+      opacity: 0.82;
+      mix-blend-mode: normal;
     }
 
     &__tint {
       position: absolute;
       inset: 0;
       z-index: 2;
-      background:
-        radial-gradient(circle at 50% 42%, rgba(238, 75, 43, 0.2), transparent 62%),
-        linear-gradient(180deg, rgba(94, 15, 29, 0.46) 0%, rgba(13, 13, 13, 0.56) 100%);
+      background: linear-gradient(
+        180deg,
+        rgba(18, 3, 6, 0.28) 0%,
+        rgba(13, 13, 13, 0.1) 52%,
+        rgba(18, 3, 6, 0.38) 100%
+      );
     }
 
     &__stage {
@@ -151,8 +155,8 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 1.35rem;
-      padding: 1.25rem 0 1.85rem;
+      gap: 1rem;
+      padding: 1rem 0 1.4rem;
     }
 
     &__top-meta {
@@ -187,15 +191,15 @@
     }
 
     &__placard {
-      width: min(100%, 880px);
-      background: linear-gradient(148deg, #741527 0%, #5e0f1d 55%, #ee4b2b 135%);
+      width: min(100%, 800px);
+      background: #5e0f1d;
       border: 3px solid #0d0d0d;
       box-shadow:
-        inset 0 2px 0 rgba(255, 255, 255, 0.42),
+        inset 0 2px 0 rgba(255, 255, 255, 0.34),
         10px 10px 0 #0d0d0d;
-      padding: clamp(1.35rem, 4vw, 3rem);
+      padding: clamp(1.15rem, 2.8vw, 2.1rem);
       display: grid;
-      gap: clamp(1rem, 2.5vw, 1.65rem);
+      gap: clamp(0.85rem, 2vw, 1.3rem);
       text-align: center;
     }
 
@@ -227,7 +231,7 @@
       z-index: 2;
       font-family: 'Syne', sans-serif;
       font-weight: 800;
-      font-size: clamp(1.75rem, 4.8vw, 3.85rem);
+      font-size: clamp(1.65rem, 4.1vw, 3.35rem);
       line-height: 0.94;
       letter-spacing: -0.03em;
       color: #f6f1e7;

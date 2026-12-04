@@ -325,7 +325,23 @@ const sidesAndDrinksItems = CRAFT_BOARD.filter((item) => item.category !== 'Char
             </p>
 
             <div class="origigi-banner__bar">
-              <div style="display:flex;align-items:center;gap:0.85rem;flex-wrap:wrap;">
+              <div class="origigi-banner__marks">
+                <a
+                  href="https://www.instagram.com/origigistreet/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="origigi-banner__qr-link"
+                  aria-label="Scan or visit @ORIGIGISTREET on Instagram"
+                >
+                  <img
+                    src={asset('images/origigi-qr.svg')}
+                    alt="QR Code @ORIGIGISTREET"
+                    width="134"
+                    height="151"
+                    class="origigi-banner__qr-img"
+                    loading="lazy"
+                  />
+                </a>
                 <img
                   src={asset('images/origigi-wdfrd.svg')}
                   alt="WDFRD"
