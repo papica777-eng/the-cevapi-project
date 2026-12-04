@@ -28,6 +28,57 @@ const MARQUEE_ITEMS = [
 
 const grillBoardItems = CRAFT_BOARD.filter((item) => item.category === 'Charcoal Grill');
 const sidesAndDrinksItems = CRAFT_BOARD.filter((item) => item.category !== 'Charcoal Grill');
+
+const STUDIO_POSTERS = [
+  {
+    code: '01 · 1967',
+    tag: 'LJUBLJANA · K67',
+    title: 'Red Fiberglass Kiosk',
+    caption: "Saša Mächtig's iconic modular street hatch.",
+    image: 'images/nostalgia-k67-kiosk.webp',
+    alt: 'Vintage red and blue K67 modular Yugoslavian street kiosk',
+  },
+  {
+    code: '02 · 1953',
+    tag: 'ADRIATIC · COCKTA',
+    title: 'Cockta 11-Herb Soda',
+    caption: 'Ice-cold dog-rose caramel fizz beside every somun plate.',
+    image: 'images/nostalgia-cockta-poster.webp',
+    alt: 'Retro Cockta Adriatic summer poster and bottle artwork',
+  },
+  {
+    code: '03 · 1978',
+    tag: 'ORIGIGI · 0.25L',
+    title: 'Pyramid Tetra Pak Jogurt',
+    caption: 'Triangular cardboard geometry torn open ice cold.',
+    image: 'images/nostalgia-tetrapak-yogurt.webp',
+    alt: 'Vintage Yugoslavian triangular Tetra Pak yogurt cartons',
+  },
+  {
+    code: '04 · 1974',
+    tag: 'SPLIT · PLASTIC SHINE',
+    title: 'Jugoplastika Terrace Chairs',
+    caption: 'Glossy stackable resin in red, ochre and navy.',
+    image: 'images/nostalgia-jugoplastika-chairs.webp',
+    alt: 'Stacked retro Yugoslavian Jugoplastika molded plastic chairs',
+  },
+  {
+    code: '05 · 1976',
+    tag: 'ISKRA ETA 80 · QVM',
+    title: 'Call For Coffee — Walk In',
+    caption: 'Zero delivery apps. Turn up at Queen Vic Market.',
+    image: 'images/nostalgia-rotary-phone.webp',
+    alt: 'Vintage Iskra ETA rotary dial telephone poster artwork',
+  },
+  {
+    code: '06 · 1982',
+    tag: 'STREET PLAY · TOY',
+    title: 'Shoot The Next Ćevapi',
+    caption: 'Red & blue dart pistol straight from the moodboard.',
+    image: 'images/nostalgia-toy-gun.webp',
+    alt: 'Retro red and blue plastic dart pistol toy graphic',
+  },
+] as const;
 ---
 
 <BaseLayout>
@@ -67,6 +118,31 @@ const sidesAndDrinksItems = CRAFT_BOARD.filter((item) => item.category !== 'Char
               <div class="yugo-slab__body">
                 <h3>{slab.title}</h3>
                 <p>{slab.copy}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        <div class="studio-poster-grid" aria-label="Curated 1970s Yugoslavian Pinterest visual board">
+          {STUDIO_POSTERS.map((poster) => (
+            <article class="studio-card">
+              <div class="studio-card__meta">
+                <span>{poster.code}</span>
+                <span class="studio-card__tag">{poster.tag}</span>
+              </div>
+              <div class="studio-card__frame">
+                <img
+                  src={asset(poster.image)}
+                  alt={poster.alt}
+                  width="640"
+                  height="640"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+              <div class="studio-card__body">
+                <h3>{poster.title}</h3>
+                <p>{poster.caption}</p>
               </div>
             </article>
           ))}

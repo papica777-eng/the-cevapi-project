@@ -1,9 +1,14 @@
 <script lang="ts">
   import { BUSINESS } from '../data/business';
+  import { siteMode, initSiteMode, setSiteMode } from '../lib/siteMode.svelte';
   import YugoWordmark from './YugoWordmark.svelte';
 
   let menuOpen = $state(false);
   let bagCount = $state(0);
+
+  $effect(() => {
+    initSiteMode();
+  });
 
   const MENU_ITEMS = [
     { num: '01', label: 'NOSTALGIA', href: '#nostalgia', note: 'Falling Origigi Tetra Pak · Plastic Shine · 1967–1986' },
@@ -62,6 +67,33 @@
     </a>
 
     <div class="k-header__actions">
+      <div class="k-mode-switch" role="group" aria-label="Design Option Switcher">
+        <button
+          type="button"
+          class="k-mode-btn"
+          class:is-active={siteMode.current === 'option1'}
+          data-mode-btn="option1"
+          aria-pressed={siteMode.current === 'option1'}
+          onclick={() => setSiteMode('option1')}
+          title="Option 01: Burgundy & Gold Vintage Yugo"
+        >
+          <span class="k-mode-btn__short">01</span>
+          <span class="k-mode-btn__full">OPT 01</span>
+        </button>
+        <button
+          type="button"
+          class="k-mode-btn"
+          class:is-active={siteMode.current === 'option2'}
+          data-mode-btn="option2"
+          aria-pressed={siteMode.current === 'option2'}
+          onclick={() => setSiteMode('option2')}
+          title="Option 02: OpenSeason × TheMajors Studio Kinetic"
+        >
+          <span class="k-mode-btn__short">02</span>
+          <span class="k-mode-btn__full">OPT 02 · STUDIO</span>
+        </button>
+      </div>
+
       <button
         type="button"
         class="k-bag-btn"
@@ -156,10 +188,76 @@
     &__actions {
       display: flex;
       align-items: center;
-      gap: 0.55rem;
+      gap: 0.45rem;
       pointer-events: auto;
       flex-shrink: 0;
+
+      @media (max-width: 440px) {
+        gap: 0.28rem;
+      }
     }
+  }
+
+  .k-mode-switch {
+    display: inline-flex;
+    align-items: stretch;
+    border: 2px solid #0d0d0d;
+    background: #fbf9f4;
+    box-shadow: 3px 3px 0 #0d0d0d;
+  }
+
+  .k-mode-btn {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: #0d0d0d;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    padding: 0.48rem 0.62rem;
+    cursor: pointer;
+    transition: background-color 0.14s ease, color 0.14s ease;
+    white-space: nowrap;
+
+    &:first-child {
+      border-right: 2px solid #0d0d0d;
+    }
+
+    &:hover:not(.is-active) {
+      background: #f4a917;
+    }
+
+    &.is-active {
+      background: #5e0f1d;
+      color: #f4a917;
+    }
+
+    &__short {
+      display: none;
+    }
+
+    @media (max-width: 720px) {
+      padding: 0.44rem 0.42rem;
+      font-size: 0.68rem;
+
+      &__full {
+        display: none;
+      }
+      &__short {
+        display: inline;
+      }
+    }
+  }
+
+  :global(html[data-site-mode='option2']) .k-mode-btn.is-active {
+    background: #0d0d0d;
+    color: #ffffff;
+  }
+
+  :global(html[data-site-mode='option2']) .k-bag-btn {
+    background: #ffffff;
+    color: #0d0d0d;
   }
 
   .k-logo {
@@ -172,7 +270,7 @@
     box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.7), 3px 3px 0 #0d0d0d;
     padding: 0.32rem 0.85rem;
     min-width: 0;
-    max-width: clamp(194px, 50vw, 286px);
+    max-width: clamp(180px, 42vw, 272px);
     transition: transform 0.15s ease, background-color 0.15s ease, color 0.15s ease;
 
     &:hover {
@@ -182,16 +280,16 @@
     }
 
     @media (max-width: 440px) {
-      max-width: 172px;
-      padding: 0.24rem 0.52rem;
+      max-width: 132px;
+      padding: 0.22rem 0.42rem;
     }
 
     &__mark {
-      width: clamp(178px, 44vw, 260px);
+      width: clamp(164px, 38vw, 248px);
       display: block;
 
       @media (max-width: 440px) {
-        width: 156px;
+        width: 118px;
       }
     }
   }
@@ -215,9 +313,10 @@
       transform: translate(-1px, -1px);
     }
 
-    @media (max-width: 420px) {
-      padding: 0.44rem 0.58rem;
-      font-size: 0.7rem;
+    @media (max-width: 440px) {
+      padding: 0.42rem 0.46rem;
+      font-size: 0.68rem;
+      gap: 0.28rem;
     }
   }
 

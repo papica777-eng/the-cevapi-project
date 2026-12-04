@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { siteMode } from '../lib/siteMode.svelte';
   import YugoWordmark from './YugoWordmark.svelte';
 
   let { baseUrl = '/' }: { baseUrl?: string } = $props();
@@ -6,30 +7,103 @@
   const normalizedBase = $derived(baseUrl.replace(/\/+$/, ''));
   const asset = (rel: string) => `${normalizedBase}/${rel.replace(/^\/+/, '')}`;
 
+  const STUDIO_SLIDES = [
+    {
+      num: '01',
+      tag: 'LJUBLJANA · 1967',
+      title: 'K67 MODULAR KIOSK',
+      caption: 'Saša Mächtig fiberglass icon — hot charcoal served out the hatch.',
+      image: 'images/nostalgia-k67-kiosk.webp',
+    },
+    {
+      num: '02',
+      tag: 'ADRIATIC · 1953',
+      title: 'COCKTA · 11 HERBS',
+      caption: 'Dog-rose, lemon peel and caramel fizz beside every somun plate.',
+      image: 'images/nostalgia-cockta-poster.webp',
+    },
+    {
+      num: '03',
+      tag: 'ZAGREB · 1978',
+      title: 'ORIGIGI TETRA PAK',
+      caption: 'Triangular 0.25L cardboard geometry torn open ice cold every dawn.',
+      image: 'images/nostalgia-tetrapak-yogurt.webp',
+    },
+    {
+      num: '04',
+      tag: 'SPLIT · 1974',
+      title: 'JUGOPLASTIKA SHELL',
+      caption: 'Molded terrace chairs in plastic shine — built to outlast decades.',
+      image: 'images/nostalgia-jugoplastika-chairs.webp',
+    },
+    {
+      num: '05',
+      tag: 'BELGRADE · 1976',
+      title: 'CALL FOR COFFEE',
+      caption: 'No delivery apps, no shortcuts — walk in or ring the QVM line.',
+      image: 'images/nostalgia-rotary-phone.webp',
+    },
+    {
+      num: '06',
+      tag: 'YUGO TOY · 1982',
+      title: 'SHOOT THE NEXT ĆEVAPI',
+      caption: 'Red & blue plastic dart pistol — pure street nostalgia.',
+      image: 'images/nostalgia-toy-gun.webp',
+    },
+  ] as const;
+
   let videoPaused = $state(false);
   let videoEl = $state<HTMLVideoElement | null>(null);
+  let activeSlide = $state(0);
 
-  function toggleVideo() {
+  const isStudio = $derived(siteMode.current === 'option2');
+  const currentSlide = $derived(STUDIO_SLIDES[activeSlide]);
+
+  $effect(() => {
+    if (!isStudio || videoPaused) return;
+    const id = window.setInterval(() => {
+      activeSlide = (activeSlide + 1) % STUDIO_SLIDES.length;
+    }, 2200);
+    return () => window.clearInterval(id);
+  });
+
+  function toggleMotion() {
+    videoPaused = !videoPaused;
     if (!videoEl) return;
-    if (videoEl.paused) {
-      videoEl.play().catch(() => {});
-      videoPaused = false;
-    } else {
+    if (videoPaused) {
       videoEl.pause();
-      videoPaused = true;
+    } else {
+      videoEl.play().catch(() => {});
     }
   }
 </script>
 
-<section class="k-hero" id="top">
+<section class="k-hero" class:k-hero--studio={isStudio} id="top">
   <div class="k-hero__ticker">
     <div class="container">
-      <span class="mono">RETAIL &amp; WHOLESALE DROPPING JANUARY · QUEEN VICTORIA MARKET · ORIGIGI COMING 2026</span>
+      <span class="mono">
+        {#if isStudio}
+          OPTION 02 · STUDIO KINETIC · OPENSEASON × THEMAJORS · QUEEN VICTORIA MARKET
+        {:else}
+          RETAIL &amp; WHOLESALE DROPPING JANUARY · QUEEN VICTORIA MARKET · ORIGIGI COMING 2026
+        {/if}
+      </span>
     </div>
   </div>
 
-  <!-- Kinetic 3D Flying Nostalgia Video Ambient Layer -->
+  <!-- Kinetic 3D Flying Nostalgia Video + Option 2 Poster Storyboard Layer -->
   <div class="k-hero__backdrop" aria-hidden="true">
+    {#if isStudio}
+      <div class="k-hero__storyboard">
+        {#each STUDIO_SLIDES as slide, i}
+          <div
+            class="k-hero__slide"
+            class:is-active={i === activeSlide}
+            style={`background-image: url('${asset(slide.image)}');`}
+          ></div>
+        {/each}
+      </div>
+    {/if}
     <video
       bind:this={videoEl}
       autoplay
@@ -47,36 +121,83 @@
 
   <div class="container k-hero__stage">
     <div class="k-hero__top-meta">
-      <span class="kicker">MELBOURNE · EST. 1964 · NO SHORTCUTS</span>
+      <span class="kicker">
+        {#if isStudio}
+          {currentSlide.num} / 06 · {currentSlide.tag}
+        {:else}
+          MELBOURNE · EST. 1964 · NO SHORTCUTS
+        {/if}
+      </span>
 
-      <button type="button" class="k-hero__ctrl-btn" onclick={toggleVideo}>
-        {videoPaused ? 'PLAY MOTION ▶' : 'PAUSE MOTION ❚❚'}
+      <button type="button" class="k-hero__ctrl-btn" onclick={toggleMotion}>
+        {#if isStudio}
+          {videoPaused ? 'PLAY STORYBOARD ▶' : 'PAUSE STORYBOARD ❚❚'}
+        {:else}
+          {videoPaused ? 'PLAY MOTION ▶' : 'PAUSE MOTION ❚❚'}
+        {/if}
       </button>
     </div>
 
-    <!-- Clean Central Plastic-Shine Burgundy Emblem Placard -->
-    <div class="k-hero__centerpiece">
-      <div class="k-hero__placard plastic-shine">
-        <div class="k-hero__placard-top mono">
-          <span>VINTAGE YUGOSLAVIA</span>
-          <span>SINCE 1964</span>
+    {#if isStudio}
+      <!-- Option 2: OpenSeason-Style Full-Bleed Billboard & Monumental Wordmark -->
+      <div class="k-studio-center">
+        <div class="k-studio-center__badge mono">
+          <span>NO FOOD PICS · PURE 1970s–80s NOSTALGIA</span>
+          <span>{currentSlide.title}</span>
         </div>
 
-        <div class="k-hero__yugo-wrap">
-          <YugoWordmark maskId="hero-yugo" color="#f4a917" label="thecevapiproject" />
+        <div class="k-studio-center__wordmark">
+          <YugoWordmark
+            maskId="hero-studio-yugo"
+            color="#ffffff"
+            label="thecevapiproject"
+            outerStroke={14.5}
+            innerStroke={4.2}
+          />
         </div>
 
-        <h1 class="k-hero__headline">
-          BOLD COLOURS.<br />
-          <span>PLASTIC SHINE.</span><br />
-          CHARCOAL CRAFT.
-        </h1>
+        <p class="k-studio-center__caption mono">{currentSlide.caption}</p>
 
-        <p class="k-hero__sub mono">
-          1970s–80s street nostalgia, falling ORIGIGI Tetra Pak &amp; January pantry drops.
-        </p>
+        <div class="k-studio-dots" role="tablist" aria-label="Nostalgia storyboard slides">
+          {#each STUDIO_SLIDES as slide, i}
+            <button
+              type="button"
+              role="tab"
+              aria-selected={i === activeSlide}
+              class="k-studio-dot"
+              class:is-active={i === activeSlide}
+              onclick={() => (activeSlide = i)}
+            >
+              {slide.num}
+            </button>
+          {/each}
+        </div>
       </div>
-    </div>
+    {:else}
+      <!-- Option 1: Clean Central Plastic-Shine Burgundy Emblem Placard -->
+      <div class="k-hero__centerpiece">
+        <div class="k-hero__placard plastic-shine">
+          <div class="k-hero__placard-top mono">
+            <span>VINTAGE YUGOSLAVIA</span>
+            <span>SINCE 1964</span>
+          </div>
+
+          <div class="k-hero__yugo-wrap">
+            <YugoWordmark maskId="hero-yugo" color="#f4a917" label="thecevapiproject" />
+          </div>
+
+          <h1 class="k-hero__headline">
+            BOLD COLOURS.<br />
+            <span>PLASTIC SHINE.</span><br />
+            CHARCOAL CRAFT.
+          </h1>
+
+          <p class="k-hero__sub mono">
+            1970s–80s street nostalgia, falling ORIGIGI Tetra Pak &amp; January pantry drops.
+          </p>
+        </div>
+      </div>
+    {/if}
 
     <div class="k-hero__bottom">
       <div class="k-hero__anchors">
@@ -273,6 +394,125 @@
       color: #f4a917;
       padding: 0.34rem 0.68rem;
       border: 1.5px solid rgba(251, 249, 244, 0.35);
+    }
+
+    &--studio {
+      background: #0d0d0d;
+
+      .k-hero__ticker {
+        background: #ffffff;
+        color: #0d0d0d;
+      }
+
+      .k-hero__backdrop {
+        background: #0d0d0d;
+      }
+
+      .k-hero__video {
+        opacity: 0.24;
+        mix-blend-mode: screen;
+      }
+
+      .k-hero__tint {
+        background: linear-gradient(
+          180deg,
+          rgba(13, 13, 13, 0.42) 0%,
+          rgba(13, 13, 13, 0.22) 48%,
+          rgba(13, 13, 13, 0.78) 100%
+        );
+      }
+
+      .k-hero__coord {
+        background: #ffffff;
+        color: #0d0d0d;
+        border-color: #0d0d0d;
+      }
+    }
+
+    &__storyboard {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+    }
+
+    &__slide {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      opacity: 0;
+      transform: scale(1.04);
+      transition: opacity 0.42s ease, transform 2.2s ease;
+
+      &.is-active {
+        opacity: 0.88;
+        transform: scale(1);
+      }
+    }
+  }
+
+  .k-studio-center {
+    display: grid;
+    gap: 1.1rem;
+    justify-items: center;
+    text-align: center;
+    margin-block: auto;
+    padding: 1rem 0;
+
+    &__badge {
+      display: inline-flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.75rem 1.4rem;
+      background: #0d0d0d;
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      padding: 0.42rem 0.85rem;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    &__wordmark {
+      width: min(100%, 960px);
+      filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.75));
+    }
+
+    &__caption {
+      background: rgba(13, 13, 13, 0.86);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      padding: 0.48rem 0.9rem;
+      font-size: clamp(0.76rem, 1.3vw, 0.9rem);
+      max-width: 60ch;
+      margin: 0;
+    }
+  }
+
+  .k-studio-dots {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.45rem;
+  }
+
+  .k-studio-dot {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.34rem 0.56rem;
+    border: 2px solid #ffffff;
+    background: rgba(13, 13, 13, 0.78);
+    color: #ffffff;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+
+    &.is-active,
+    &:hover {
+      background: #ffffff;
+      color: #0d0d0d;
+      transform: translateY(-2px);
     }
   }
 </style>

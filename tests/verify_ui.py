@@ -142,11 +142,46 @@ async def verify() -> None:
             assert not overflow_mobile, "Horizontal overflow detected on mobile (375x812)"
             await page.screenshot(path=str(ART_DIR / "verify_mobile_hero.png"))
 
+            # Toggle Option 2 · Studio on mobile and verify zero horizontal overflow
+            await page.click("button[data-mode-btn='option2']")
+            await page.wait_for_timeout(450)
+            mode_attr = await page.evaluate("document.documentElement.dataset.siteMode")
+            assert mode_attr == "option2", f"Expected option2 site mode, got: {mode_attr}"
+            overflow_opt2_mobile = await page.evaluate(
+                "() => document.documentElement.scrollWidth > window.innerWidth"
+            )
+            assert not overflow_opt2_mobile, "Horizontal overflow detected in Option 2 mobile (375x812)"
+            await page.screenshot(path=str(ART_DIR / "verify_opt2_mobile_hero.png"))
+
+            # Switch back to desktop (1440x900) in Option 2 & verify Hero + TheMajors 3D + Yugo Pinterest Grid
+            await page.set_viewport_size({"width": 1440, "height": 900})
+            await page.evaluate("window.scrollTo(0, 0)")
+            await page.wait_for_timeout(500)
+            overflow_opt2_desktop = await page.evaluate(
+                "() => document.documentElement.scrollWidth > window.innerWidth"
+            )
+            assert not overflow_opt2_desktop, "Horizontal overflow detected in Option 2 desktop (1440x900)"
+            await page.screenshot(path=str(ART_DIR / "verify_opt2_hero.png"))
+
+            await page.locator(".n3d-stage").scroll_into_view_if_needed()
+            await page.wait_for_timeout(700)
+            await page.screenshot(path=str(ART_DIR / "verify_opt2_nostalgia.png"))
+
+            await page.locator(".studio-poster-grid").scroll_into_view_if_needed()
+            await page.wait_for_timeout(550)
+            studio_cards = await page.locator(".studio-poster-grid .studio-card").count()
+            assert studio_cards == 6, f"Expected 6 studio poster cards in Option 2, got: {studio_cards}"
+            broken_opt2 = await page.evaluate(
+                "() => Array.from(document.querySelectorAll('.studio-poster-grid img')).filter(i => !i.complete || i.naturalWidth === 0).map(i => i.src)"
+            )
+            assert not broken_opt2, f"Broken studio images in Option 2: {broken_opt2}"
+            await page.screenshot(path=str(ART_DIR / "verify_opt2_grid.png"))
+
             await browser.close()
 
         assert not errors, f"Page JS errors: {errors}"
         assert not failed_reqs, f"Failed requests: {failed_reqs}"
-        print("[UI-E2E OK] Zero JS/network errors, zero overflow, one-word logo & Origigi banner verified, Wasm active, 6 screenshots saved.")
+        print("[UI-E2E OK] Zero JS/network errors, zero overflow in Option 1 & Option 2, Wasm & 3D verified, screenshots saved.")
     finally:
         httpd.shutdown()
 

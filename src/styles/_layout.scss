@@ -885,3 +885,141 @@
   font-size: 0.74rem;
   color: rgba($color-cream, 0.65);
 }
+
+// =========================================================
+// OPTION 02 · STUDIO MODE (OPENSEASON × THEMAJORS EDITORIAL)
+// =========================================================
+.studio-poster-grid {
+  display: none;
+  gap: 1.25rem;
+  grid-template-columns: 1fr;
+  pointer-events: auto;
+
+  @include up(md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @include up(lg) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.studio-card {
+  background: #ffffff;
+  color: #0d0d0d;
+  border: 2px solid #0d0d0d;
+  box-shadow: 5px 5px 0 #0d0d0d;
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+  min-width: 0;
+
+  &:hover {
+    transform: translate(-3px, -3px);
+    box-shadow: 8px 8px 0 #0d0d0d;
+  }
+
+  &__meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.7rem 0.9rem;
+    border-bottom: 2px solid #0d0d0d;
+    font-family: $font-mono;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  &__tag {
+    background: #0d0d0d;
+    color: #ffffff;
+    padding: 0.16rem 0.48rem;
+  }
+
+  &__frame {
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
+    background: #f2f2ef;
+    border-bottom: 2px solid #0d0d0d;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.35s ease;
+    }
+  }
+
+  &:hover &__frame img {
+    transform: scale(1.04);
+  }
+
+  &__body {
+    padding: 0.95rem 1rem 1.1rem;
+    display: grid;
+    gap: 0.35rem;
+
+    h3 {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.18rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+
+    p {
+      font-size: 0.86rem;
+      line-height: 1.45;
+      color: #363636;
+      margin: 0;
+    }
+  }
+}
+
+html[data-site-mode='option2'] {
+  .nostalgia-section {
+    background: #ffffff;
+  }
+
+  .nostalgia-wall .section-header {
+    text-shadow: none;
+
+    p {
+      background: #0d0d0d;
+      color: #ffffff;
+      padding: 0.72rem 0.9rem;
+      box-shadow: 5px 5px 0 #f4a917;
+    }
+  }
+
+  .yugo-poster-grid {
+    display: none;
+  }
+
+  .studio-poster-grid {
+    display: grid;
+  }
+
+  .section-band--cream,
+  .section-band--paper {
+    background: #ffffff;
+    color: #0d0d0d;
+  }
+
+  .section-band--burgundy {
+    background: #0d0d0d;
+
+    &::before {
+      opacity: 0.12;
+    }
+
+    &::after {
+      background: linear-gradient(180deg, rgba(13, 13, 13, 0.72) 0%, rgba(13, 13, 13, 0.92) 100%);
+    }
+  }
+}

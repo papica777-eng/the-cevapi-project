@@ -1,10 +1,12 @@
 <script lang="ts">
   import * as THREE from 'three';
+  import { siteMode } from '../lib/siteMode.svelte';
 
   let { baseUrl = '/' }: { baseUrl?: string } = $props();
 
   const normalizedBase = $derived(baseUrl.replace(/\/+$/, ''));
   const asset = (rel: string) => `${normalizedBase}/${rel.replace(/^\/+/, '')}`;
+  const isStudio = $derived(siteMode.current === 'option2');
 
   interface FallingTetra {
     mesh: THREE.Mesh;
@@ -124,7 +126,33 @@
     return { canvas, tex, theme };
   }
 
+  function createGlyphBlockTexture(glyph: string, accent = false): THREE.CanvasTexture {
+    const canvas = document.createElement('canvas');
+    canvas.width = 512;
+    canvas.height = 512;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      ctx.fillStyle = accent ? '#5e0f1d' : '#0f0f0f';
+      ctx.fillRect(0, 0, 512, 512);
+
+      ctx.strokeStyle = accent ? '#f4a917' : '#2a2a2a';
+      ctx.lineWidth = 14;
+      ctx.strokeRect(14, 14, 484, 484);
+
+      ctx.fillStyle = accent ? '#f4a917' : '#f7f7f5';
+      ctx.font = glyph.length > 2 ? '800 108px sans-serif' : '800 280px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(glyph, 256, 268);
+    }
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    return tex;
+  }
+
   $effect(() => {
+    const mode = siteMode.current;
     const canvas = canvasEl;
     const container = stageEl;
     if (!canvas || !container) return;
@@ -251,11 +279,54 @@
     burgundyLogoImg.src = asset('images/origigi-wordmark-burgundy.svg');
 
     const bodies: FallingTetra[] = [];
+    const studioGlyphGeos: THREE.BufferGeometry[] = [];
+    const studioGlyphMats: THREE.Material[] = [];
+
+    if (mode === 'option2') {
+      const boxGeo = new THREE.BoxGeometry(1.48, 1.48, 1.48);
+      const slabGeo = new THREE.BoxGeometry(1.06, 1.48, 0.22);
+      disposables.push(boxGeo, slabGeo);
+
+      const glyphs = ['Ć', 'E', 'V', 'A', 'P', 'I', '64', 'ORIGIGI'];
+      glyphs.forEach((glyph, idx) => {
+        const tex = createGlyphBlockTexture(glyph, idx % 4 === 3);
+        const mat = new THREE.MeshPhysicalMaterial({
+          map: tex,
+          roughness: 0.68,
+          metalness: 0.08,
+          clearcoat: 0.25,
+        });
+        disposables.push(tex, mat);
+        studioGlyphGeos.push(boxGeo);
+        studioGlyphMats.push(mat);
+      });
+
+      // Cockta 1953 Vintage Billboard 3D Slab
+      const loader = new THREE.TextureLoader();
+      const cocktaTex = loader.load(asset('images/nostalgia-cockta-poster.webp'));
+      cocktaTex.colorSpace = THREE.SRGBColorSpace;
+      const cocktaMat = new THREE.MeshPhysicalMaterial({
+        map: cocktaTex,
+        roughness: 0.2,
+        clearcoat: 0.9,
+      });
+      disposables.push(cocktaTex, cocktaMat);
+      studioGlyphGeos.push(slabGeo);
+      studioGlyphMats.push(cocktaMat);
+    }
 
     function spawnTetra(idx: number, fromTop = false) {
-      const mat = materials[idx % materials.length];
-      const mesh = new THREE.Mesh(baseGeo, mat);
-      const scale = 0.88 + Math.random() * 0.36;
+      let mesh: THREE.Mesh;
+      let scale = 0.88 + Math.random() * 0.36;
+
+      if (mode === 'option2' && studioGlyphMats.length > 0 && idx % 3 !== 0) {
+        const gIdx = idx % studioGlyphMats.length;
+        mesh = new THREE.Mesh(studioGlyphGeos[gIdx], studioGlyphMats[gIdx]);
+        scale = 0.78 + Math.random() * 0.42;
+      } else {
+        const mat = materials[idx % materials.length];
+        mesh = new THREE.Mesh(baseGeo, mat);
+      }
       mesh.scale.setScalar(scale);
 
       const { hw, hh } = viewBounds();
@@ -386,9 +457,9 @@
   });
 </script>
 
-<div class="n3d-stage" bind:this={stageEl}>
+<div class="n3d-stage" class:n3d-stage--studio={isStudio} bind:this={stageEl}>
   {#if webglAvailable}
-    <canvas bind:this={canvasEl} class="n3d-stage__canvas" aria-label="Falling glossy ORIGIGI 3D Tetra Pak pyramids"></canvas>
+    <canvas bind:this={canvasEl} class="n3d-stage__canvas" aria-label="Falling glossy ORIGIGI 3D Tetra Pak pyramids and typography"></canvas>
   {:else}
     <div class="n3d-fallback" aria-hidden="true">
       <div class="n3d-tri n3d-tri--1">ORIGIGI</div>
@@ -398,22 +469,36 @@
   {/if}
 
   <div class="n3d-manifesto">
-    <p class="n3d-manifesto__line">
-      <span>1970s–80s Balkan street nostalgia —</span>
-    </p>
-    <p class="n3d-manifesto__line">
-      <span>bold plastic shine, falling ORIGIGI Tetra Pak</span>
-    </p>
-    <p class="n3d-manifesto__line">
-      <span>&amp; charcoal craft in the heart of Melbourne.</span>
-    </p>
+    {#if isStudio}
+      <p class="n3d-manifesto__line">
+        <span>NO FOOD PICS — PURE 1970s–80s NOSTALGIA,</span>
+      </p>
+      <p class="n3d-manifesto__line">
+        <span>TUMBLING 3D GLYPHS, COCKTA &amp; ORIGIGI TETRA PAK</span>
+      </p>
+      <p class="n3d-manifesto__line">
+        <span>FROM LJUBLJANA &amp; SARAJEVO TO QUEEN VIC MARKET.</span>
+      </p>
+    {:else}
+      <p class="n3d-manifesto__line">
+        <span>1970s–80s Balkan street nostalgia —</span>
+      </p>
+      <p class="n3d-manifesto__line">
+        <span>bold plastic shine, falling ORIGIGI Tetra Pak</span>
+      </p>
+      <p class="n3d-manifesto__line">
+        <span>&amp; charcoal craft in the heart of Melbourne.</span>
+      </p>
+    {/if}
   </div>
 
   <div class="n3d-hud">
-    <span class="mono n3d-hud__count">ORIGIGI TETRA 3D: {webglAvailable ? objectCount : 'FALLBACK'}</span>
+    <span class="mono n3d-hud__count">
+      {isStudio ? `THEMAJORS × CEVAPI 3D: ${webglAvailable ? objectCount : 'FALLBACK'}` : `ORIGIGI TETRA 3D: ${webglAvailable ? objectCount : 'FALLBACK'}`}
+    </span>
     <div class="n3d-hud__btns">
       <button type="button" onclick={() => dropMoreFn?.()} disabled={!webglAvailable}>
-        + DROP TETRA
+        {isStudio ? '+ DROP OBJECT' : '+ DROP TETRA'}
       </button>
       <button type="button" class:is-active={zeroG} onclick={() => (zeroG = !zeroG)} disabled={!webglAvailable}>
         {zeroG ? 'GRAVITY ON' : 'ZERO-G'}
@@ -536,6 +621,18 @@
         }
       }
     }
+  }
+
+  .n3d-stage--studio .n3d-manifesto__line span {
+    background: #0d0d0d;
+    color: #ffffff;
+    border-color: #0d0d0d;
+    box-shadow: 5px 5px 0 #f4a917;
+  }
+
+  .n3d-stage--studio .n3d-hud__count {
+    background: #0d0d0d;
+    color: #ffffff;
   }
 
   .n3d-fallback {
