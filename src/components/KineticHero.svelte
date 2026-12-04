@@ -4,88 +4,70 @@
   const normalizedBase = $derived(baseUrl.replace(/\/+$/, ''));
   const asset = (rel: string) => `${normalizedBase}/${rel.replace(/^\/+/, '')}`;
 
-  const RETRO_SLIDES = [
-    'images/nostalgia-k67-kiosk.webp',
-    'images/pin-iskra-clock.webp',
-    'images/nostalgia-cockta-poster.webp',
-    'images/pin-tetrapak-1950.webp',
-    'images/nostalgia-jugoplastika-chairs.webp',
-    'images/fico-real-hood.webp',
-    'images/pin-sadni-jogurt.webp',
-    'images/nostalgia-toy-gun.webp',
-    'images/smoke-embers-bg.webp',
-    'images/nostalgia-tetrapak-yogurt.webp',
-    'images/pin-iskra-cream.webp',
-    'images/nostalgia-rotary-phone.webp',
-  ] as const;
+  let videoEl = $state<HTMLVideoElement | null>(null);
+  let soundOn = $state(false);
 
-  let activeSlide = $state(0);
-
-  $effect(() => {
-    const id = window.setInterval(() => {
-      activeSlide = (activeSlide + 1) % RETRO_SLIDES.length;
-    }, 900);
-    return () => window.clearInterval(id);
-  });
+  function toggleSound() {
+    soundOn = !soundOn;
+    if (videoEl) {
+      videoEl.muted = !soundOn;
+      if (soundOn) {
+        videoEl.play().catch(() => {});
+      }
+    }
+  }
 </script>
 
-<section class="o-hero" id="nostalgia" aria-label="1970s Yugoslavia Nostalgia Showcase">
-  <h1 class="sr-only">The Ćevapi Project — Vintage 1970s Yugoslavia Nostalgia</h1>
+<section class="n-hero" id="nostalgia" aria-label="01 Nostalgia — Falling 1970s Yugoslavia Objects">
+  <h1 class="sr-only">The Ćevapi Project — 1970s Yugoslavia Nostalgia</h1>
 
-  <div class="o-hero__slides" aria-hidden="true">
-    {#each RETRO_SLIDES as slide, i}
-      <div
-        class="o-hero__slide"
-        class:is-active={i === activeSlide}
-        style={`background-image: url('${asset(slide)}');`}
-      ></div>
-    {/each}
+  <video
+    bind:this={videoEl}
+    autoplay
+    muted={!soundOn}
+    loop
+    playsinline
+    preload="auto"
+    poster={asset('images/hero-nostalgia-poster.webp')}
+    class="n-hero__video"
+  >
+    <source src={asset('media/hero-nostalgia-falling.webm')} type="video/webm" />
+    <source src={asset('media/hero-nostalgia-falling.mp4')} type="video/mp4" />
+  </video>
 
-    <video
-      autoplay
-      muted
-      loop
-      playsinline
-      preload="auto"
-      poster={asset('images/smoke-embers-bg.webp')}
-      class="o-hero__video"
-    >
-      <source src={asset('media/hero-nostalgia-kinetic.mp4')} type="video/mp4" />
-    </video>
+  <div class="n-hero__veil" aria-hidden="true"></div>
+
+  <div class="n-hero__statement">
+    <p>
+      <mark>
+        1970s Yugoslavia nostalgia. Bold colours, plastic shine, hardwood charcoal &amp; zero delivery apps.
+      </mark>
+    </p>
   </div>
 
-  <div class="o-hero__badge">15 DHANGA DJEEMBANA WALK · MELBOURNE · WALK-IN ONLY</div>
+  <button
+    type="button"
+    class="n-hero__sound-btn"
+    aria-pressed={soundOn}
+    aria-label={soundOn ? 'Mute video sound' : 'Turn video sound on'}
+    onclick={toggleSound}
+  >
+    {soundOn ? 'SOUND ON' : 'SOUND OFF'}
+  </button>
 </section>
 
 <style lang="scss">
-  .o-hero {
+  .n-hero {
     position: relative;
     width: 100%;
+    height: 100vh;
     height: 100svh;
     min-height: 540px;
-    background: #0d0d0d;
+    background: #f5f2ea;
     overflow: hidden;
+    display: grid;
+    place-items: center;
     border-bottom: 3px solid #0d0d0d;
-
-    &__slides {
-      position: absolute;
-      inset: 0;
-    }
-
-    &__slide {
-      position: absolute;
-      inset: 0;
-      background-size: cover;
-      background-position: center;
-      opacity: 0;
-      transform: scale(1.03);
-      transition: opacity 0.16s linear, transform 0.9s ease;
-
-      &.is-active {
-        opacity: 1;
-        transform: scale(1);
-      }
-    }
 
     &__video {
       position: absolute;
@@ -93,32 +75,76 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      opacity: 0.14;
-      mix-blend-mode: screen;
+      z-index: 1;
+    }
+
+    &__veil {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      background: radial-gradient(
+        circle at 50% 50%,
+        rgba(13, 13, 13, 0.14) 0%,
+        rgba(13, 13, 13, 0.05) 55%,
+        rgba(13, 13, 13, 0.24) 100%
+      );
       pointer-events: none;
     }
 
-    &__badge {
+    &__statement {
+      position: relative;
+      z-index: 5;
+      pointer-events: none;
+      max-width: min(92vw, 780px);
+      padding-inline: 1rem;
+      text-align: center;
+
+      p {
+        margin: 0;
+      }
+
+      mark {
+        background: #233dff;
+        color: #ffffff;
+        font-family: 'Syne', sans-serif;
+        font-weight: 800;
+        font-size: clamp(1.35rem, 3.6vw, 2.85rem);
+        line-height: 1.32;
+        letter-spacing: -0.025em;
+        padding: 0.22rem 0.65rem;
+        box-decoration-break: clone;
+        -webkit-box-decoration-break: clone;
+      }
+    }
+
+    &__sound-btn {
       position: absolute;
-      left: 1.5rem;
-      bottom: 1.5rem;
-      z-index: 6;
-      background: #f4a917;
-      color: #0d0d0d;
+      right: 1.4rem;
+      bottom: 1.4rem;
+      z-index: 8;
+      background: rgba(13, 13, 13, 0.86);
+      color: #f4a917;
       border: 2px solid #0d0d0d;
-      box-shadow: 4px 4px 0 #0d0d0d;
-      padding: 0.45rem 0.95rem;
+      box-shadow: 3px 3px 0 #0d0d0d;
+      padding: 0.44rem 0.82rem;
       font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.72rem;
       font-weight: 700;
-      font-size: clamp(0.68rem, 1.4vw, 0.84rem);
-      letter-spacing: 0.1em;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
+      cursor: pointer;
+      transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+
+      &:hover,
+      &[aria-pressed='true'] {
+        background: #f4a917;
+        color: #0d0d0d;
+        transform: translate(-1px, -1px);
+      }
 
       @media (max-width: 480px) {
-        left: 1rem;
         right: 1rem;
         bottom: 1rem;
-        text-align: center;
       }
     }
   }

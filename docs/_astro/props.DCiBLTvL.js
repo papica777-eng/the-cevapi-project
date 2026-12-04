@@ -1,1 +1,0 @@
-import{aL as l}from"./template.CETAfaIx.js";l();const v="5";typeof window<"u"&&((globalThis.__svelte??={}).v??=new Set).add(v);function s(n,t,o,e){var i=e,r=!0,f=()=>(r&&(r=!1,i=e),i),a;a=n[t],a===void 0&&e!==void 0&&(a=f());var u;return u=()=>{var d=n[t];return d===void 0?f():(r=!0,d)},u}export{s as p};

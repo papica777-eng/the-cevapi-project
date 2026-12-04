@@ -6,9 +6,9 @@
   let morphIdx = $state(0);
 
   const MENU_ITEMS = [
-    { num: '01', label: 'NOSTALGIA', href: '#nostalgia' },
-    { num: '02', label: 'THE ĆEVAPI', href: '#the-cevapi' },
-    { num: '03', label: 'WHOLESALE / RETAIL', href: '#retail' },
+    { num: '01 /', label: 'NOSTALGIA', href: '#nostalgia' },
+    { num: '02 /', label: 'THE ĆEVAPI', href: '#the-cevapi' },
+    { num: '03 /', label: 'WHOLESALE / RETAIL', href: '#retail' },
   ] as const;
 
   const MORPH_FRAMES = [
@@ -28,6 +28,7 @@
       }
     };
     window.addEventListener('cevapi:bag-count', onBagCount);
+    window.dispatchEvent(new CustomEvent('cevapi:request-bag-count'));
     return () => window.removeEventListener('cevapi:bag-count', onBagCount);
   });
 

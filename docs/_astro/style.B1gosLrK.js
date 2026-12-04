@@ -1,1 +1,0 @@
-import{t as l}from"./attributes.S5V56R_i.js";import{S as r,k as a,l as _,m as o,q as p,v as n}from"./template.CETAfaIx.js";function c(s,t,u,i){var f=s[r];if(a||f!==t||_){var e=l(t);(!a||e!==o(s,"style"))&&(e==null?p(s,"style"):n(s,e)),s[r]=t}return i}export{c as s};

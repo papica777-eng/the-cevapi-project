@@ -14,10 +14,7 @@
   let bagOpen = $state(false);
   let franchiseExpanded = $state(false);
 
-  let bagQty = $state<Record<string, number>>({
-    'origigi-kajmak': 1,
-    'buraz-tee': 1,
-  });
+  let bagQty = $state<Record<string, number>>({});
 
   let custName = $state('');
   let custEmail = $state('');
@@ -59,8 +56,17 @@
     const onOpenBag = () => {
       bagOpen = true;
     };
+    const onRequestCount = () => {
+      window.dispatchEvent(
+        new CustomEvent('cevapi:bag-count', { detail: { count: totalBagItems } })
+      );
+    };
     window.addEventListener('cevapi:open-bag', onOpenBag);
-    return () => window.removeEventListener('cevapi:open-bag', onOpenBag);
+    window.addEventListener('cevapi:request-bag-count', onRequestCount);
+    return () => {
+      window.removeEventListener('cevapi:open-bag', onOpenBag);
+      window.removeEventListener('cevapi:request-bag-count', onRequestCount);
+    };
   });
 
   const filteredProducts = $derived(
@@ -322,7 +328,6 @@
               <div class="pkg-cover">
                 <span class="mono pkg-cover__code">{product.badgeCode}</span>
                 <strong class="pkg-cover__brand">ORIGIGI</strong>
-                <span class="mono pkg-cover__sub">{product.packSize}</span>
               </div>
             </div>
           {/if}
@@ -634,6 +639,7 @@
   .wr-shell {
     display: grid;
     gap: 1.5rem;
+    color: #0d0d0d;
   }
 
   .wr-tabs {
@@ -683,7 +689,8 @@
     font-weight: 700;
     text-transform: uppercase;
     padding: 0.36rem 0.78rem;
-    background: transparent;
+    background: #fbf9f4;
+    color: #0d0d0d;
     border: 1.5px solid #0d0d0d;
     cursor: pointer;
 
@@ -698,6 +705,7 @@
     font-size: 0.7rem;
     font-weight: 700;
     background: #f4a917;
+    color: #0d0d0d;
     border: 1.5px solid #0d0d0d;
     padding: 0.25rem 0.6rem;
   }
@@ -794,12 +802,14 @@
       justify-content: space-between;
       gap: 1rem;
       flex: 1;
+      color: #0d0d0d;
 
       h3 {
         font-family: 'Syne', sans-serif;
         font-size: 1.32rem;
         text-transform: uppercase;
         margin: 0.22rem 0 0.2rem;
+        color: #0d0d0d;
       }
     }
 
@@ -843,6 +853,7 @@
     &__price {
       font-size: 1.15rem;
       font-weight: 700;
+      color: #0d0d0d;
     }
   }
 
