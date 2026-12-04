@@ -3,7 +3,10 @@
   import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
   import * as CANNON from 'cannon-es';
 
-  let { baseUrl = '/' }: { baseUrl?: string } = $props();
+  let {
+    baseUrl = '/',
+    variant = 'flatlay',
+  }: { baseUrl?: string; variant?: 'float' | 'stilllife' | 'flatlay' } = $props();
 
   const normalizedBase = $derived(baseUrl.replace(/\/+$/, ''));
   const asset = (rel: string) => `${normalizedBase}/${rel.replace(/^\/+/, '')}`;
@@ -12,6 +15,45 @@
     mesh: THREE.Object3D;
     body: CANNON.Body;
     radius: number;
+  }
+
+  interface StillLifeDrop {
+    mesh: THREE.Object3D;
+    xFrac: number;
+    maxAbsX: number;
+    restYOffset: number;
+    restZ: number;
+    startRot: [number, number, number];
+    restRot: [number, number, number];
+    delayMs: number;
+    durationMs: number;
+  }
+
+  interface FlatLayPiece {
+    mesh: THREE.Object3D;
+    deskPos: [number, number, number];
+    mobPos: [number, number, number];
+    deskScale: number;
+    mobScale: number;
+    baseRot: [number, number, number];
+    phase: number;
+  }
+
+  function easeOutBounce(t: number): number {
+    const n1 = 7.5625;
+    const d1 = 2.75;
+    if (t < 1 / d1) {
+      return n1 * t * t;
+    } else if (t < 2 / d1) {
+      const u = t - 1.5 / d1;
+      return n1 * u * u + 0.78;
+    } else if (t < 2.5 / d1) {
+      const u = t - 2.25 / d1;
+      return n1 * u * u + 0.94;
+    } else {
+      const u = t - 2.625 / d1;
+      return n1 * u * u + 0.985;
+    }
   }
 
   interface TetraTheme {
@@ -341,6 +383,7 @@
   }
 
   $effect(() => {
+    const activeVariant = variant;
     const canvas = canvasEl;
     const container = stageEl;
     if (!canvas || !container) return;
@@ -409,7 +452,11 @@
     scene.add(ambient);
 
     const keyLight = new THREE.DirectionalLight(0xffffff, 2.0);
-    keyLight.position.set(6, 14, 9);
+    if (activeVariant === 'flatlay') {
+      keyLight.position.set(4.5, 6.5, 13.5);
+    } else {
+      keyLight.position.set(6, 14, 9);
+    }
     keyLight.castShadow = true;
     keyLight.shadow.mapSize.set(1024, 1024);
     keyLight.shadow.camera.near = 2;
@@ -426,12 +473,24 @@
     warmRim.position.set(-9, 5, 6);
     scene.add(warmRim);
 
-    // Real-time soft gallery shadow catcher floor
-    const floorGeo = new THREE.PlaneGeometry(40, 20);
-    const floorMat = new THREE.ShadowMaterial({ opacity: 0.1 });
+    const getStillFloorY = (w: number, hh: number) => -hh + (w < 640 ? 0.72 : 0.88);
+
+    // Real-time soft gallery shadow catcher (horizontal floor for float/stilllife, vertical studio table backdrop for flatlay)
+    const floorGeo = new THREE.PlaneGeometry(40, 24);
+    const floorMat = new THREE.ShadowMaterial({
+      opacity: activeVariant === 'flatlay' ? 0.13 : 0.1,
+    });
     const floorMesh = new THREE.Mesh(floorGeo, floorMat);
-    floorMesh.rotation.x = -Math.PI / 2;
-    floorMesh.position.y = -initial.hh + 0.15;
+    if (activeVariant === 'flatlay') {
+      floorMesh.rotation.x = 0;
+      floorMesh.position.set(0, 0, -0.58);
+    } else {
+      floorMesh.rotation.x = -Math.PI / 2;
+      floorMesh.position.y =
+        activeVariant === 'stilllife'
+          ? getStillFloorY(initial.w, initial.hh)
+          : -initial.hh + 0.15;
+    }
     floorMesh.receiveShadow = true;
     scene.add(floorMesh);
     disposables.push(floorGeo, floorMat);
@@ -493,8 +552,10 @@
     frontWall.position.set(0, 0, 2.6);
     world.addBody(frontWall);
 
-    // 1. ORIGIGI 3D Tetra Pak Geometries & Glossy Materials (compact ~0.78x scale)
+    // 1. ORIGIGI 3D Tetra Pak Geometries & Glossy Materials (upright flat-base pyramid)
     const tetraGeo = new THREE.TetrahedronGeometry(0.84, 0);
+    tetraGeo.rotateZ(Math.PI / 4);
+    tetraGeo.rotateX(-Math.atan(1 / Math.SQRT2));
     const uvAttr = tetraGeo.attributes.uv;
     if (uvAttr) {
       for (let i = 0; i < uvAttr.count; i += 3) {
@@ -769,8 +830,15 @@
       return grp;
     }
 
-    // 4. HERO 3D Rounded-Square Orange Iskra Wall Clock (Pinned Upper-Center + LIVE Melbourne Time)
-    const clockScale = initial.w < 640 ? 1.12 : 1.46;
+    // 4. HERO 3D Rounded-Square Orange Iskra Wall Clock (LIVE Melbourne Time)
+    const clockScale =
+      activeVariant === 'flatlay'
+        ? initial.w < 640
+          ? 1.18
+          : 1.62
+        : initial.w < 640
+          ? 1.12
+          : 1.46;
     const clockOuterSize = 1.62 * clockScale;
     const clockBodyShape = createRoundedSquareShape(clockOuterSize, 0.28 * clockScale);
     const clockGeo = new THREE.ExtrudeGeometry(clockBodyShape, {
@@ -819,7 +887,7 @@
 
     const clockGroup = new THREE.Group();
     const clockBodyMesh = new THREE.Mesh(clockGeo, clockOrangeMat);
-    clockBodyMesh.castShadow = true;
+    clockBodyMesh.castShadow = activeVariant !== 'stilllife';
     clockBodyMesh.receiveShadow = true;
     clockGroup.add(clockBodyMesh);
 
@@ -827,13 +895,15 @@
     faceFront.position.z = 0.34;
     clockGroup.add(faceFront);
 
-    // Sleek dark braided hanging ropes/cords anchored cleanly past top viewport edge during descent
+    // Sleek dark braided hanging ropes/cords anchored cleanly past top viewport edge during descent (hidden in flatlay gallery mode)
     const ropeGeo = new THREE.CylinderGeometry(0.042, 0.042, 10.5, 12);
     const leftRope = new THREE.Mesh(ropeGeo, bracketMat);
     leftRope.position.set(-clockOuterSize * 0.22, clockOuterSize * 0.5 + 5.2, -0.05);
     const rightRope = new THREE.Mesh(ropeGeo, bracketMat);
     rightRope.position.set(clockOuterSize * 0.22, clockOuterSize * 0.5 + 5.2, -0.05);
-    clockGroup.add(leftRope, rightRope);
+    if (activeVariant !== 'flatlay') {
+      clockGroup.add(leftRope, rightRope);
+    }
 
     // Live 3D animated Melbourne clock hands (pivoted cleanly at center)
     const hourPivot = new THREE.Group();
@@ -874,13 +944,20 @@
     clockGlow.position.set(0, 0, 1.8);
     clockGroup.add(clockGlow);
 
-    let clockTargetY = initial.hh * 0.42;
-    const clockStartY = initial.hh + clockOuterSize * 0.95;
+    let clockTargetY =
+      activeVariant === 'flatlay'
+        ? initial.w < 640
+          ? 0.65
+          : 0.42
+        : activeVariant === 'stilllife'
+          ? initial.hh * 0.48
+          : initial.hh * 0.42;
+    const clockStartY = activeVariant === 'flatlay' ? clockTargetY : initial.hh + clockOuterSize * 0.95;
     const descentStartMs = performance.now();
     const DESCENT_DURATION_MS = 2600;
 
-    clockGroup.position.set(0, clockStartY, -0.35);
-    clockGroup.rotation.set(0.05, -0.04, 0.0);
+    clockGroup.position.set(0, clockStartY, activeVariant === 'flatlay' ? 0.0 : -0.35);
+    clockGroup.rotation.set(activeVariant === 'flatlay' ? 0.0 : 0.05, activeVariant === 'flatlay' ? 0.0 : -0.04, 0.0);
     scene.add(clockGroup);
 
     // Static rigid-body bumper tracks the Iskra clock as it descends and settles at upper-center
@@ -908,83 +985,264 @@
     );
 
     const entries: PhysicsEntry[] = [];
+    const stillDrops: StillLifeDrop[] = [];
+    const flatPieces: FlatLayPiece[] = [];
     const spreadX = Math.max(2.6, initial.hw - 1.15);
     const spreadY = Math.max(2.6, initial.hh - 1.15);
 
-    // Curated calm open-space coordinates (5 key pieces well outside center & clock)
-    const PERIMETER_SLOTS: Array<[number, number]> = [
-      [-0.82, 0.44],
-      [0.82, 0.44],
-      [-0.84, -0.34],
-      [0.84, -0.32],
-      [0.02, -0.76],
-    ];
-    let slotIdx = 0;
+    if (activeVariant === 'flatlay') {
+      // VERSION 4: Museum Gallery Flat-Lay — Center Iskra Clock framed by 2 Tetra Paks (left),
+      // 1 Translucent Orange Toy Pistol (top-right), and 1 Retro Cassette (bottom-right)
+      const addFlat = (
+        mesh: THREE.Object3D,
+        deskPos: [number, number, number],
+        mobPos: [number, number, number],
+        deskScale: number,
+        mobScale: number,
+        baseRot: [number, number, number],
+        phase: number
+      ) => {
+        mesh.traverse((obj) => {
+          if ((obj as THREE.Mesh).isMesh) {
+            obj.castShadow = true;
+            obj.receiveShadow = true;
+          }
+        });
+        scene.add(mesh);
+        flatPieces.push({ mesh, deskPos, mobPos, deskScale, mobScale, baseRot, phase });
+      };
 
-    function addEntry(
-      mesh: THREE.Object3D,
-      shape: CANNON.Shape,
-      mass: number,
-      radius: number
-    ) {
-      mesh.traverse((obj) => {
-        if ((obj as THREE.Mesh).isMesh) {
-          obj.castShadow = true;
-          obj.receiveShadow = true;
-        }
-      });
-      scene.add(mesh);
-
-      const [nx, ny] = PERIMETER_SLOTS[slotIdx % PERIMETER_SLOTS.length];
-      slotIdx++;
-
-      const sx = nx * spreadX;
-      const sy = ny * spreadY;
-
-      const body = new CANNON.Body({
-        mass,
-        material: plasticPhysMat,
-        linearDamping: 0.02,
-        angularDamping: 0.03,
-      });
-      body.addShape(shape);
-      body.position.set(sx, sy, (Math.random() * 2 - 1) * 1.4);
-
-      const angle = Math.random() * Math.PI * 2;
-      const drift = 0.24 + Math.random() * 0.24;
-      body.velocity.set(
-        Math.cos(angle) * drift,
-        Math.sin(angle) * drift,
-        (Math.random() - 0.5) * 0.12
+      // Top-left: ORIGIGI Tetra Pak 1
+      const topLeftTetra = new THREE.Mesh(tetraGeo, tetraMats[0]);
+      addFlat(
+        topLeftTetra,
+        [-2.78, 1.56, 0.04],
+        [-1.32, 2.38, 0.04],
+        0.86,
+        0.62,
+        [0.24, 0.44, 0.46],
+        0.0
       );
-      body.quaternion.setFromEuler(
-        Math.random() * Math.PI,
-        Math.random() * Math.PI,
-        Math.random() * Math.PI
+
+      // Bottom-left: ORIGIGI Tetra Pak 2
+      const botLeftTetra = new THREE.Mesh(tetraGeo, tetraMats[1]);
+      addFlat(
+        botLeftTetra,
+        [-2.96, -0.78, 0.04],
+        [-1.38, -1.16, 0.04],
+        0.88,
+        0.64,
+        [-0.14, -0.34, -0.52],
+        1.7
       );
-      body.angularVelocity.set(
-        (Math.random() - 0.5) * 0.28,
-        (Math.random() - 0.5) * 0.28,
-        (Math.random() - 0.5) * 0.22
+
+      // Top-right: Translucent Orange Retro Toy Dart Pistol
+      const topRightPistol = createToyPistolGroup(true);
+      addFlat(
+        topRightPistol,
+        [2.92, 1.52, 0.08],
+        [1.38, 2.32, 0.08],
+        0.84,
+        0.56,
+        [0.05, Math.PI - 0.14, 0.34],
+        3.1
       );
-      world.addBody(body);
-      entries.push({ mesh, body, radius });
+
+      // Bottom-right: Retro 1970s Dark Charcoal Audio Cassette
+      const botRightCassette = new THREE.Mesh(cassetteGeo, cassetteMatSets[1]);
+      addFlat(
+        botRightCassette,
+        [2.82, -0.82, 0.06],
+        [1.34, -1.16, 0.06],
+        0.92,
+        0.64,
+        [0.04, -0.05, 0.34],
+        4.6
+      );
+    } else if (activeVariant === 'stilllife') {
+      // VERSION 3: Curated Still-Life Drop — 2 Tetra Paks + 2 Toy Pistols + 1 Larger Hero 1964 Emblem
+      // All drop together with the descending Iskra clock, bounce softly and settle cleanly on the floor
+      const addStill = (
+        mesh: THREE.Object3D,
+        xFrac: number,
+        maxAbsX: number,
+        restYOffset: number,
+        restZ: number,
+        startRot: [number, number, number],
+        restRot: [number, number, number],
+        delayMs: number,
+        durationMs: number
+      ) => {
+        mesh.traverse((obj) => {
+          if ((obj as THREE.Mesh).isMesh) {
+            obj.castShadow = true;
+            obj.receiveShadow = true;
+          }
+        });
+        scene.add(mesh);
+        stillDrops.push({
+          mesh,
+          xFrac,
+          maxAbsX,
+          restYOffset,
+          restZ,
+          startRot,
+          restRot,
+          delayMs,
+          durationMs,
+        });
+      };
+
+      const isMob = initial.w < 640;
+
+      // 1. Hero Larger "THE ĆEVAPI PROJECT SINCE 1964" Shield Emblem — dead center front in perfect upright stance
+      const heroEmblem = createCrestEmblemGroup();
+      heroEmblem.scale.setScalar(isMob ? 1.04 : 1.38);
+      addStill(
+        heroEmblem,
+        0,
+        0,
+        isMob ? 1.08 : 1.38,
+        0.48,
+        [-0.32, -0.5, 0.2],
+        [-0.05, -0.03, 0.0],
+        180,
+        2150
+      );
+
+      // 2. Two Glossy ORIGIGI Tetra Pak Pyramids standing upright on their flat base flanking the emblem
+      const leftTetra = new THREE.Mesh(tetraGeo, tetraMats[0]);
+      leftTetra.scale.setScalar(isMob ? 0.78 : 1.06);
+      addStill(
+        leftTetra,
+        isMob ? -0.44 : -0.34,
+        2.7,
+        isMob ? 0.34 : 0.44,
+        0.18,
+        [0.9, 1.1, -0.7],
+        [0.0, 0.42, 0.0],
+        320,
+        1950
+      );
+
+      const rightTetra = new THREE.Mesh(tetraGeo, tetraMats[1]);
+      rightTetra.scale.setScalar(isMob ? 0.78 : 1.06);
+      addStill(
+        rightTetra,
+        isMob ? 0.44 : 0.34,
+        2.7,
+        isMob ? 0.34 : 0.44,
+        0.22,
+        [-0.85, -1.0, 0.7],
+        [0.0, -0.42, 0.0],
+        420,
+        2000
+      );
+
+      // 3. Two Detailed 3D Retro Toy Dart Pistols resting cleanly on left & right (full grip visible)
+      const leftPistol = createToyPistolGroup(true);
+      leftPistol.scale.setScalar(isMob ? 0.54 : 0.84);
+      addStill(
+        leftPistol,
+        isMob ? -0.78 : -0.66,
+        4.95,
+        isMob ? 0.56 : 0.78,
+        0.32,
+        [0.45, 0.85, -0.65],
+        [0.04, 0.32, -0.06],
+        520,
+        2100
+      );
+
+      const rightPistol = createToyPistolGroup(false);
+      rightPistol.scale.setScalar(isMob ? 0.54 : 0.84);
+      addStill(
+        rightPistol,
+        isMob ? 0.78 : 0.66,
+        4.95,
+        isMob ? 0.56 : 0.78,
+        0.32,
+        [-0.4, Math.PI - 0.85, 0.65],
+        [0.04, Math.PI - 0.32, 0.06],
+        620,
+        2150
+      );
+    } else {
+      // VERSION 2: Curated perimeter coordinates leaving generous calm open gallery space in the center
+      const PERIMETER_SLOTS: Array<[number, number]> = [
+        [-0.82, 0.44],
+        [0.82, 0.44],
+        [-0.84, -0.34],
+        [0.84, -0.32],
+        [0.02, -0.76],
+      ];
+      let slotIdx = 0;
+
+      function addEntry(
+        mesh: THREE.Object3D,
+        shape: CANNON.Shape,
+        mass: number,
+        radius: number
+      ) {
+        mesh.traverse((obj) => {
+          if ((obj as THREE.Mesh).isMesh) {
+            obj.castShadow = true;
+            obj.receiveShadow = true;
+          }
+        });
+        scene.add(mesh);
+
+        const [nx, ny] = PERIMETER_SLOTS[slotIdx % PERIMETER_SLOTS.length];
+        slotIdx++;
+
+        const sx = nx * spreadX;
+        const sy = ny * spreadY;
+
+        const body = new CANNON.Body({
+          mass,
+          material: plasticPhysMat,
+          linearDamping: 0.02,
+          angularDamping: 0.03,
+        });
+        body.addShape(shape);
+        body.position.set(sx, sy, (Math.random() * 2 - 1) * 1.4);
+
+        const angle = Math.random() * Math.PI * 2;
+        const drift = 0.24 + Math.random() * 0.24;
+        body.velocity.set(
+          Math.cos(angle) * drift,
+          Math.sin(angle) * drift,
+          (Math.random() - 0.5) * 0.12
+        );
+        body.quaternion.setFromEuler(
+          Math.random() * Math.PI,
+          Math.random() * Math.PI,
+          Math.random() * Math.PI
+        );
+        body.angularVelocity.set(
+          (Math.random() - 0.5) * 0.28,
+          (Math.random() - 0.5) * 0.28,
+          (Math.random() - 0.5) * 0.22
+        );
+        world.addBody(body);
+        entries.push({ mesh, body, radius });
+      }
+
+      // Curated calm open-space set: 5 key retro pieces + hero Iskra clock
+      for (let i = 0; i < 2; i++) {
+        const m = new THREE.Mesh(tetraGeo, tetraMats[i % tetraMats.length]);
+        addEntry(m, new CANNON.Sphere(0.59), 1.0, 0.66);
+      }
+
+      const pistol = createToyPistolGroup(true);
+      addEntry(pistol, new CANNON.Box(new CANNON.Vec3(0.78, 0.44, 0.15)), 1.1, 0.74);
+
+      const emblem = createCrestEmblemGroup();
+      addEntry(emblem, new CANNON.Box(new CANNON.Vec3(0.68, 0.82, 0.14)), 1.15, 0.78);
+
+      const cassetteMesh = new THREE.Mesh(cassetteGeo, cassetteMatSets[0]);
+      addEntry(cassetteMesh, new CANNON.Box(new CANNON.Vec3(0.68, 0.42, 0.12)), 0.95, 0.68);
     }
-
-    // Curated calm open-space set: 5 key retro pieces + hero Iskra clock
-    for (let i = 0; i < 2; i++) {
-      const m = new THREE.Mesh(tetraGeo, tetraMats[i % tetraMats.length]);
-      addEntry(m, new CANNON.Sphere(0.59), 1.0, 0.66);
-    }
-
-    const pistol = createToyPistolGroup(true);
-    addEntry(pistol, new CANNON.Box(new CANNON.Vec3(0.78, 0.44, 0.15)), 1.1, 0.74);
-
-    const emblem = createCrestEmblemGroup();
-    addEntry(emblem, new CANNON.Box(new CANNON.Vec3(0.68, 0.82, 0.14)), 1.15, 0.78);
-
-    const cassetteMesh = new THREE.Mesh(cassetteGeo, cassetteMatSets[0]);
-    addEntry(cassetteMesh, new CANNON.Box(new CANNON.Vec3(0.68, 0.42, 0.12)), 0.95, 0.68);
 
     // Full Mouse & Touch Grab / Drag / Fling + Hover Push Interactivity
     const raycaster = new THREE.Raycaster();
@@ -1108,14 +1366,28 @@
       camera.updateProjectionMatrix();
       renderer.setSize(w, h, false);
 
-      floorMesh.position.y = -hh + 0.15;
+      if (activeVariant === 'flatlay') {
+        floorMesh.rotation.x = 0;
+        floorMesh.position.set(0, 0, -0.58);
+      } else {
+        floorMesh.rotation.x = -Math.PI / 2;
+        floorMesh.position.y =
+          activeVariant === 'stilllife' ? getStillFloorY(w, hh) : -hh + 0.15;
+      }
       floorBody.position.y = -hh + 0.35;
       ceilingBody.position.y = hh - 0.35;
       leftWall.position.x = -hw + 0.2;
       rightWall.position.x = hw - 0.2;
 
-      clockTargetY = hh * 0.42;
-      if (performance.now() - descentStartMs >= DESCENT_DURATION_MS) {
+      clockTargetY =
+        activeVariant === 'flatlay'
+          ? w < 640
+            ? 0.65
+            : 0.42
+          : activeVariant === 'stilllife'
+            ? hh * 0.48
+            : hh * 0.42;
+      if (activeVariant === 'flatlay' || performance.now() - descentStartMs >= DESCENT_DURATION_MS) {
         clockGroup.position.y = clockTargetY;
         clockBumperBody.position.y = clockTargetY;
       }
@@ -1135,14 +1407,6 @@
 
       world.step(1 / 60, dt, 3);
 
-      // Smooth 2.6s ease-out rope descent of the Hero Iskra Clock + subtle damped pendulum settle sway
-      const rawT = Math.min(1, Math.max(0, (now - descentStartMs) / DESCENT_DURATION_MS));
-      const eased = 1 - Math.pow(1 - rawT, 3);
-      const curClockY = clockStartY + (clockTargetY - clockStartY) * eased;
-      clockGroup.position.y = curClockY;
-      clockBumperBody.position.y = curClockY;
-      clockGroup.rotation.z = Math.sin(rawT * Math.PI * 3.5) * 0.045 * (1 - rawT);
-
       // Update live real-time Melbourne (AEDT/AEST) clock hands every frame
       const melb = getMelbourneTimeParts();
       const smoothSec = melb.seconds + melb.ms / 1000;
@@ -1151,39 +1415,100 @@
       secPivot.rotation.z = -(smoothSec / 60) * Math.PI * 2;
       minPivot.rotation.z = -(smoothMin / 60) * Math.PI * 2;
       hourPivot.rotation.z = -(smoothHour / 12) * Math.PI * 2;
-      clockGroup.rotation.y = -0.04 + Math.sin(now * 0.0006) * 0.03;
 
-      const { hw, hh } = viewBounds();
-      for (const en of entries) {
-        // Calm gallery-pace Antigravity cruise
-        if (en.body !== grabbedBody) {
-          const speed = en.body.velocity.length();
-          if (speed < 0.2) {
-            const ang = Math.random() * Math.PI * 2;
-            en.body.velocity.set(
-              Math.cos(ang) * 0.36,
-              Math.sin(ang) * 0.36,
-              (Math.random() - 0.5) * 0.08
-            );
-          } else if (speed > 1.8) {
-            en.body.velocity.scale(1.8 / speed, en.body.velocity);
-          }
-
-          if (Math.abs(en.body.position.x) > hw + 1.5 || Math.abs(en.body.position.y) > hh + 1.5) {
-            en.body.position.set(
-              Math.max(-hw + 1, Math.min(hw - 1, en.body.position.x)),
-              Math.max(-hh + 1, Math.min(hh - 1, en.body.position.y)),
-              0
-            );
-          }
-        }
-        en.mesh.position.set(en.body.position.x, en.body.position.y, en.body.position.z);
-        en.mesh.quaternion.set(
-          en.body.quaternion.x,
-          en.body.quaternion.y,
-          en.body.quaternion.z,
-          en.body.quaternion.w
+      if (activeVariant === 'flatlay') {
+        // Serene flat-lay center mount with subtle pointer parallax
+        clockGroup.position.set(0, clockTargetY, 0);
+        clockGroup.rotation.set(
+          -pointerNdc.y * 0.035,
+          pointerNdc.x * 0.045,
+          0
         );
+      } else {
+        // Smooth 2.6s ease-out rope descent of the Hero Iskra Clock + subtle damped pendulum settle sway
+        const rawT = Math.min(1, Math.max(0, (now - descentStartMs) / DESCENT_DURATION_MS));
+        const eased = 1 - Math.pow(1 - rawT, 3);
+        const curClockY = clockStartY + (clockTargetY - clockStartY) * eased;
+        clockGroup.position.y = curClockY;
+        clockBumperBody.position.y = curClockY;
+        clockGroup.rotation.z = Math.sin(rawT * Math.PI * 3.5) * 0.045 * (1 - rawT);
+        clockGroup.rotation.y = -0.04 + Math.sin(now * 0.0006) * 0.03;
+      }
+
+      const { w, hw, hh } = viewBounds();
+      if (activeVariant === 'flatlay') {
+        const isMobNow = w < 640;
+        const sec = now * 0.001;
+        for (const piece of flatPieces) {
+          const pos = isMobNow ? piece.mobPos : piece.deskPos;
+          const sc = isMobNow ? piece.mobScale : piece.deskScale;
+          const driftY = Math.sin(sec * 0.85 + piece.phase) * 0.032;
+          piece.mesh.scale.setScalar(sc);
+          piece.mesh.position.set(
+            pos[0] + pointerNdc.x * 0.08,
+            pos[1] + driftY + pointerNdc.y * 0.06,
+            pos[2]
+          );
+          piece.mesh.rotation.set(
+            piece.baseRot[0] - pointerNdc.y * 0.05,
+            piece.baseRot[1] + pointerNdc.x * 0.06,
+            piece.baseRot[2] + Math.sin(sec * 0.6 + piece.phase) * 0.015
+          );
+        }
+      } else if (activeVariant === 'stilllife') {
+        const floorY = getStillFloorY(w, hh);
+        const elapsed = now - descentStartMs;
+        for (const item of stillDrops) {
+          const t = Math.min(1, Math.max(0, (elapsed - item.delayMs) / item.durationMs));
+          const bounced = easeOutBounce(t);
+          const rotEase = 1 - Math.pow(1 - t, 3);
+          const targetX =
+            item.xFrac === 0
+              ? 0
+              : Math.sign(item.xFrac) * Math.min(Math.abs(item.xFrac) * hw, item.maxAbsX);
+          const startY = hh + 2.6;
+          const restY = floorY + item.restYOffset;
+          const curY = startY + (restY - startY) * bounced;
+
+          item.mesh.position.set(targetX, curY, item.restZ);
+          item.mesh.rotation.set(
+            item.startRot[0] + (item.restRot[0] - item.startRot[0]) * rotEase,
+            item.startRot[1] + (item.restRot[1] - item.startRot[1]) * rotEase,
+            item.startRot[2] + (item.restRot[2] - item.startRot[2]) * rotEase
+          );
+        }
+      } else {
+        for (const en of entries) {
+          // Calm gallery-pace Antigravity cruise
+          if (en.body !== grabbedBody) {
+            const speed = en.body.velocity.length();
+            if (speed < 0.2) {
+              const ang = Math.random() * Math.PI * 2;
+              en.body.velocity.set(
+                Math.cos(ang) * 0.36,
+                Math.sin(ang) * 0.36,
+                (Math.random() - 0.5) * 0.08
+              );
+            } else if (speed > 1.8) {
+              en.body.velocity.scale(1.8 / speed, en.body.velocity);
+            }
+
+            if (Math.abs(en.body.position.x) > hw + 1.5 || Math.abs(en.body.position.y) > hh + 1.5) {
+              en.body.position.set(
+                Math.max(-hw + 1, Math.min(hw - 1, en.body.position.x)),
+                Math.max(-hh + 1, Math.min(hh - 1, en.body.position.y)),
+                0
+              );
+            }
+          }
+          en.mesh.position.set(en.body.position.x, en.body.position.y, en.body.position.z);
+          en.mesh.quaternion.set(
+            en.body.quaternion.x,
+            en.body.quaternion.y,
+            en.body.quaternion.z,
+            en.body.quaternion.w
+          );
+        }
       }
 
       renderer.render(scene, camera);
@@ -1211,6 +1536,7 @@
 <section
   class="majors-3d"
   class:is-grabbing={isGrabbing}
+  class:is-flatlay={variant === 'flatlay'}
   id="nostalgia"
   bind:this={stageEl}
   aria-label="01 Nostalgia — Interactive 1970s Yugoslavia 3D Physics Studio"
@@ -1249,11 +1575,22 @@
     </video>
   {/if}
 
-  <div class="majors-3d__statement">
+  <div
+    class="majors-3d__statement"
+    class:is-stilllife={variant === 'stilllife'}
+    class:is-flatlay={variant === 'flatlay'}
+  >
     <p>
       1970s Yugoslavia nostalgia. Bold colours, plastic shine, hardwood charcoal &amp; zero delivery apps.
     </p>
   </div>
+
+  {#if variant === 'flatlay'}
+    <a href="#the-cevapi" class="majors-3d__scroll" aria-label="Scroll to The Ćevapi section">
+      <span>SCROLL</span>
+      <span class="majors-3d__scroll-arrow" aria-hidden="true">↓</span>
+    </a>
+  {/if}
 </section>
 
 <style lang="scss">
@@ -1279,6 +1616,14 @@
       }
     }
 
+    &.is-flatlay {
+      border-bottom: 1px solid rgba(13, 13, 13, 0.08);
+
+      .majors-3d__canvas {
+        cursor: default;
+      }
+    }
+
     &__canvas {
       position: absolute;
       inset: 0;
@@ -1301,6 +1646,30 @@
       backdrop-filter: blur(6px);
       border: 1px solid rgba(13, 13, 13, 0.08);
 
+      &.is-stilllife {
+        margin-top: clamp(0.5rem, 2vh, 1.5rem);
+      }
+
+      &.is-flatlay {
+        position: absolute;
+        bottom: clamp(4.6rem, 11vh, 6.8rem);
+        left: 50%;
+        transform: translateX(-50%);
+        width: min(90vw, 520px);
+        margin-top: 0;
+        padding: 0;
+        background: transparent;
+        backdrop-filter: none;
+        border: 0;
+
+        p {
+          font-size: clamp(0.95rem, 1.35vw, 1.15rem);
+          font-weight: 400;
+          line-height: 1.52;
+          color: #262421;
+        }
+      }
+
       p {
         margin: 0;
         font-family: 'Space Grotesk', sans-serif;
@@ -1310,6 +1679,35 @@
         letter-spacing: -0.015em;
         color: #1a1917;
       }
+    }
+
+    &__scroll {
+      position: absolute;
+      bottom: 1.35rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 6;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.18rem;
+      text-decoration: none;
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.66rem;
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      color: rgba(26, 25, 23, 0.48);
+      transition: color 0.16s ease, transform 0.16s ease;
+
+      &:hover {
+        color: #0d0d0d;
+        transform: translate(-50%, 2px);
+      }
+    }
+
+    &__scroll-arrow {
+      font-size: 0.9rem;
+      line-height: 1;
     }
 
     &__fallback-video {

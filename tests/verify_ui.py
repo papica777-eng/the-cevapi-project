@@ -52,7 +52,7 @@ async def verify() -> None:
             )
 
             await page.goto(url, wait_until="networkidle")
-            await page.wait_for_timeout(3000)
+            await page.wait_for_timeout(1200)
 
             await page.evaluate(
                 """async () => {
@@ -73,8 +73,10 @@ async def verify() -> None:
             )
             assert not broken, f"Broken images: {broken}"
 
-            # Assert calm minimalism: zero OPT 01/02 buttons, zero grill menu, zero 3D debug HUD, zero promo banners
-            assert await page.locator("button[data-mode-btn]").count() == 0, "OPT 01/02 buttons must be removed"
+            # Assert calm minimalism + hairline 01 | 02 | 03 | 04 switcher defaulting to option4
+            assert await page.locator("button[data-mode-btn]").count() == 4, "Expected 01 | 02 | 03 | 04 switcher buttons"
+            default_mode = await page.evaluate("() => document.documentElement.dataset.siteMode")
+            assert default_mode == "option4", f"Expected default mode option4, got: {default_mode}"
             assert await page.locator(".grill-board-wrap").count() == 0, "Restaurant grill menu must be removed"
             assert await page.locator(".n3d-hud").count() == 0, "3D debug HUD buttons must be removed"
             assert await page.locator(".wr-bulk-tip").count() == 0, "Promo banner must be removed from main grid"
@@ -86,9 +88,33 @@ async def verify() -> None:
             assert header_count_0 == "(0)", f"Expected header bag count (0), got: {header_count_0}"
             assert "(0)" in shop_bag_btn_0, f"Expected shop bag button (0), got: {shop_bag_btn_0}"
 
-            # Assert calm 3D open-space Hero renders cleanly
+            # Assert Version 4 (Museum Gallery Flat-Lay) renders cleanly & capture desktop screenshot
+            assert await page.locator("section.majors-3d.is-flatlay").count() == 1
+            assert await page.locator("a.majors-3d__scroll").count() == 1
+            await page.screenshot(path=str(ART_DIR / "verify_v4_desktop.png"))
+
+            # Switch to Version 3 (Still-Life Floor Sculpture Drop) & capture settled pose
+            await page.click("button[data-mode-btn='option3']")
+            await page.wait_for_timeout(3400)
+            assert await page.evaluate("() => document.documentElement.dataset.siteMode") == "option3"
             assert await page.locator("section.majors-3d").count() == 1
             await page.screenshot(path=str(ART_DIR / "verify_desktop_hero.png"))
+
+            # Verify switching to Version 2 (Antigravity float) and Version 1 (Classic Burgundy/Gold)
+            await page.click("button[data-mode-btn='option2']")
+            await page.wait_for_timeout(500)
+            assert await page.evaluate("() => document.documentElement.dataset.siteMode") == "option2"
+            assert await page.locator("section.majors-3d").count() == 1
+
+            await page.click("button[data-mode-btn='option1']")
+            await page.wait_for_timeout(500)
+            assert await page.evaluate("() => document.documentElement.dataset.siteMode") == "option1"
+            assert await page.locator("section.k-hero#top").count() == 1
+            assert await page.locator("#nostalgia .n3d-stage").count() == 1
+
+            await page.click("button[data-mode-btn='option4']")
+            await page.wait_for_timeout(400)
+            assert await page.evaluate("() => document.documentElement.dataset.siteMode") == "option4"
 
             # Verify 3-item full-screen menu overlay opens on '+' click
             await page.click("button[aria-label='Open navigation menu']")
@@ -144,21 +170,25 @@ async def verify() -> None:
             await page.wait_for_timeout(350)
             await page.screenshot(path=str(ART_DIR / "verify_origigi_banner.png"))
 
-            # Mobile viewport check (375x812)
+            # Mobile viewport check (375x812) — Version 4 flat-lay + Version 3 still-life
             await page.set_viewport_size({"width": 375, "height": 812})
-            await page.evaluate("window.scrollTo(0, 0)")
-            await page.wait_for_timeout(600)
+            await page.goto(f"{url}?mode=4", wait_until="networkidle")
+            await page.wait_for_timeout(1200)
             overflow_mobile = await page.evaluate(
                 "() => document.documentElement.scrollWidth > window.innerWidth"
             )
             assert not overflow_mobile, "Horizontal overflow detected on mobile (375x812)"
+            await page.screenshot(path=str(ART_DIR / "verify_v4_mobile.png"))
+
+            await page.goto(f"{url}?mode=3", wait_until="networkidle")
+            await page.wait_for_timeout(3400)
             await page.screenshot(path=str(ART_DIR / "verify_mobile_hero.png"))
 
             await browser.close()
 
         assert not errors, f"Page JS errors: {errors}"
         assert not failed_reqs, f"Failed requests: {failed_reqs}"
-        print("[UI-E2E OK] Calm open-space 3D studio, zero OPT buttons, minimal Open Season shop cards, modal & 0-synced bag verified.")
+        print("[UI-E2E OK] All 4 variants (04 flat-lay default, 03 still-life, 02 float, 01 classic), minimal Open Season shop cards, modal & 0-synced bag verified.")
     finally:
         httpd.shutdown()
 

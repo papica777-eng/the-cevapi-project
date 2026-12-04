@@ -1,30 +1,34 @@
-export type SiteMode = 'option1' | 'option2';
+export type SiteMode = 'option1' | 'option2' | 'option3' | 'option4';
 
 const STORAGE_KEY = 'tcp-site-mode';
 
+function isSiteMode(val: string | null | undefined): val is SiteMode {
+  return val === 'option1' || val === 'option2' || val === 'option3' || val === 'option4';
+}
+
 function readInitialMode(): SiteMode {
-  if (typeof window === 'undefined') return 'option2';
+  if (typeof window === 'undefined') return 'option4';
   try {
     const params = new URLSearchParams(window.location.search);
     const param = params.get('mode');
     if (param === '1' || param === 'option1') return 'option1';
     if (param === '2' || param === 'option2') return 'option2';
+    if (param === '3' || param === 'option3') return 'option3';
+    if (param === '4' || param === 'option4') return 'option4';
 
     const attr = document.documentElement.dataset.siteMode;
-    if (attr === 'option1') return 'option1';
-    if (attr === 'option2') return 'option2';
+    if (isSiteMode(attr)) return attr;
 
     const stored = window.localStorage.getItem(STORAGE_KEY);
-    if (stored === 'option1') return 'option1';
-    if (stored === 'option2') return 'option2';
+    if (isSiteMode(stored)) return stored;
   } catch {
     // Storage or URL API unavailable
   }
-  return 'option2';
+  return 'option4';
 }
 
 class SiteModeStore {
-  current = $state<SiteMode>('option2');
+  current = $state<SiteMode>('option4');
   initialized = false;
 
   init(): SiteMode {
@@ -36,7 +40,7 @@ class SiteModeStore {
       this.initialized = true;
       window.addEventListener('cevapi:site-mode', (ev: Event) => {
         const next = (ev as CustomEvent<{ mode?: SiteMode }>).detail?.mode;
-        if (next === 'option1' || next === 'option2') {
+        if (isSiteMode(next)) {
           this.current = next;
           this.applyDom(next, false);
         }
@@ -60,7 +64,10 @@ class SiteModeStore {
     try {
       window.localStorage.setItem(STORAGE_KEY, mode);
       const url = new URL(window.location.href);
-      url.searchParams.set('mode', mode === 'option1' ? '1' : '2');
+      url.searchParams.set(
+        'mode',
+        mode === 'option1' ? '1' : mode === 'option2' ? '2' : mode === 'option3' ? '3' : '4'
+      );
       window.history.replaceState(null, '', url.toString());
     } catch {
       // Ignore storage/history failures in restricted sandboxes

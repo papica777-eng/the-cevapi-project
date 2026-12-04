@@ -1,9 +1,17 @@
 <script lang="ts">
+  import { siteMode, initSiteMode, setSiteMode } from '../lib/siteMode.svelte';
   import YugoWordmark from './YugoWordmark.svelte';
 
   let menuOpen = $state(false);
   let bagCount = $state(0);
   let morphIdx = $state(0);
+
+  const isClassic = $derived(siteMode.current === 'option1');
+  const isCalmLogo = $derived(siteMode.current === 'option1' || siteMode.current === 'option4');
+
+  $effect(() => {
+    initSiteMode();
+  });
 
   const MENU_ITEMS = [
     { num: '01 /', label: 'NOSTALGIA', href: '#nostalgia' },
@@ -33,6 +41,10 @@
   });
 
   $effect(() => {
+    if (isCalmLogo) {
+      morphIdx = 0;
+      return;
+    }
     const id = window.setInterval(() => {
       morphIdx = (morphIdx + 1) % MORPH_FRAMES.length;
     }, 1800);
@@ -63,7 +75,7 @@
 
 <header class="k-header">
   <div class="container k-header__inner">
-    <a href="#nostalgia" class="k-logo" aria-label="thecevapiproject — Home">
+    <a href={isClassic ? '#top' : '#nostalgia'} class="k-logo" aria-label="thecevapiproject — Home">
       <div class="k-logo__morph k-logo__morph--{MORPH_FRAMES[morphIdx].kind}">
         {#if morphIdx === 0}
           <div class="k-logo__mark">
@@ -104,6 +116,53 @@
     </a>
 
     <div class="k-header__actions">
+      <div class="k-mode-switch" role="group" aria-label="Design Variant">
+        <button
+          type="button"
+          class="k-mode-btn"
+          class:is-active={siteMode.current === 'option1'}
+          data-mode-btn="option1"
+          aria-pressed={siteMode.current === 'option1'}
+          onclick={() => setSiteMode('option1')}
+          title="Version 1: Classic Burgundy & Falling Tetra Paks"
+        >
+          01
+        </button>
+        <button
+          type="button"
+          class="k-mode-btn"
+          class:is-active={siteMode.current === 'option2'}
+          data-mode-btn="option2"
+          aria-pressed={siteMode.current === 'option2'}
+          onclick={() => setSiteMode('option2')}
+          title="Version 2: Open-Space Antigravity Float"
+        >
+          02
+        </button>
+        <button
+          type="button"
+          class="k-mode-btn"
+          class:is-active={siteMode.current === 'option3'}
+          data-mode-btn="option3"
+          aria-pressed={siteMode.current === 'option3'}
+          onclick={() => setSiteMode('option3')}
+          title="Version 3: Still-Life Sculpture Drop"
+        >
+          03
+        </button>
+        <button
+          type="button"
+          class="k-mode-btn"
+          class:is-active={siteMode.current === 'option4'}
+          data-mode-btn="option4"
+          aria-pressed={siteMode.current === 'option4'}
+          onclick={() => setSiteMode('option4')}
+          title="Version 4: Museum Gallery Flat-Lay"
+        >
+          04
+        </button>
+      </div>
+
       <button
         type="button"
         class="k-bag-btn"
@@ -223,7 +282,7 @@
     white-space: nowrap;
     transition: background-color 0.14s ease, color 0.14s ease;
 
-    &:first-child {
+    &:not(:last-child) {
       border-right: 2px solid #0d0d0d;
     }
 
@@ -241,8 +300,8 @@
     }
 
     @media (max-width: 680px) {
-      padding: 0 0.44rem;
-      font-size: 0.7rem;
+      padding: 0 0.42rem;
+      font-size: 0.68rem;
 
       &__full {
         display: none;
@@ -251,31 +310,56 @@
         display: inline;
       }
     }
+
+    @media (max-width: 480px) {
+      padding: 0 0.34rem;
+      font-size: 0.63rem;
+      letter-spacing: 0.04em;
+    }
   }
 
-  :global(html[data-site-mode='option2']) .k-mode-btn.is-active {
+  :global(html[data-site-mode='option2']) .k-mode-btn.is-active,
+  :global(html[data-site-mode='option3']) .k-mode-btn.is-active,
+  :global(html[data-site-mode='option4']) .k-mode-btn.is-active {
     background: #141414;
     color: #faf6ee;
   }
 
   :global(html[data-site-mode='option2']) .k-logo,
   :global(html[data-site-mode='option2']) .k-mode-switch,
-  :global(html[data-site-mode='option2']) .k-bag-btn {
+  :global(html[data-site-mode='option2']) .k-bag-btn,
+  :global(html[data-site-mode='option3']) .k-logo,
+  :global(html[data-site-mode='option3']) .k-mode-switch,
+  :global(html[data-site-mode='option3']) .k-bag-btn,
+  :global(html[data-site-mode='option4']) .k-logo,
+  :global(html[data-site-mode='option4']) .k-mode-switch,
+  :global(html[data-site-mode='option4']) .k-bag-btn {
     border: 1px solid rgba(13, 13, 13, 0.16);
     box-shadow: none;
     background: rgba(250, 246, 238, 0.84);
     backdrop-filter: blur(10px);
   }
 
-  :global(html[data-site-mode='option2']) .k-mode-btn:first-child {
+  :global(html[data-site-mode='option2']) .k-mode-btn:not(:last-child),
+  :global(html[data-site-mode='option3']) .k-mode-btn:not(:last-child),
+  :global(html[data-site-mode='option4']) .k-mode-btn:not(:last-child) {
     border-right: 1px solid rgba(13, 13, 13, 0.16);
   }
 
-  :global(html[data-site-mode='option2']) .k-menu-btn {
+  :global(html[data-site-mode='option2']) .k-menu-btn,
+  :global(html[data-site-mode='option3']) .k-menu-btn,
+  :global(html[data-site-mode='option4']) .k-menu-btn {
     border: 1px solid rgba(13, 13, 13, 0.2);
     box-shadow: none;
     background: #141414;
     color: #faf6ee;
+  }
+
+  :global(html[data-site-mode='option4']) .k-logo {
+    border: 0;
+    background: transparent;
+    backdrop-filter: none;
+    padding-left: 0;
   }
 
   .k-logo {
@@ -298,18 +382,18 @@
       color: #0d0d0d;
     }
 
-    @media (max-width: 440px) {
-      max-width: 158px;
-      padding: 0.22rem 0.52rem;
-      min-height: 40px;
+    @media (max-width: 480px) {
+      max-width: 118px;
+      padding: 0.2rem 0.35rem;
+      min-height: 38px;
     }
 
     &__mark {
       width: clamp(150px, 38vw, 224px);
       display: block;
 
-      @media (max-width: 440px) {
-        width: 132px;
+      @media (max-width: 480px) {
+        width: 110px;
       }
     }
 
