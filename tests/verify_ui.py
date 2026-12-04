@@ -52,8 +52,8 @@ async def verify() -> None:
             )
 
             await page.goto(url, wait_until="networkidle")
-            # Let cannon-es objects drop, bounce and cast soft studio shadows
-            await page.wait_for_timeout(1500)
+            # Let the Iskra clock descend down its cords (2.6s) while cannon-es objects float in antigravity
+            await page.wait_for_timeout(3000)
 
             await page.evaluate(
                 """async () => {

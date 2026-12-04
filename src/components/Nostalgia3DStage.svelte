@@ -385,9 +385,9 @@
     scene.add(floorMesh);
     disposables.push(floorGeo, floorMat);
 
-    // CANNON-ES Rigid-Body World — Slow Dreamy Perpetual Bounce Physics
+    // CANNON-ES Rigid-Body World — True Weightless Antigravity Float
     const world = new CANNON.World({
-      gravity: new CANNON.Vec3(0, -4.4, 0),
+      gravity: new CANNON.Vec3(0, 0, 0),
     });
     world.broadphase = new CANNON.SAPBroadphase(world);
     world.allowSleep = false;
@@ -396,27 +396,27 @@
     const wallPhysMat = new CANNON.Material('wall');
     world.addContactMaterial(
       new CANNON.ContactMaterial(plasticPhysMat, plasticPhysMat, {
-        friction: 0.08,
-        restitution: 0.92,
+        friction: 0.02,
+        restitution: 0.96,
       })
     );
     world.addContactMaterial(
       new CANNON.ContactMaterial(plasticPhysMat, wallPhysMat, {
-        friction: 0.06,
-        restitution: 0.96,
+        friction: 0.02,
+        restitution: 0.98,
       })
     );
 
     const floorBody = new CANNON.Body({ mass: 0, material: wallPhysMat });
     floorBody.addShape(new CANNON.Plane());
     floorBody.quaternion.setFromEuler(-Math.PI / 2, 0, 0);
-    floorBody.position.set(0, -initial.hh + 0.15, 0);
+    floorBody.position.set(0, -initial.hh + 0.35, 0);
     world.addBody(floorBody);
 
     const ceilingBody = new CANNON.Body({ mass: 0, material: wallPhysMat });
     ceilingBody.addShape(new CANNON.Plane());
     ceilingBody.quaternion.setFromEuler(Math.PI / 2, 0, 0);
-    ceilingBody.position.set(0, initial.hh + 0.8, 0);
+    ceilingBody.position.set(0, initial.hh - 0.35, 0);
     world.addBody(ceilingBody);
 
     const leftWall = new CANNON.Body({ mass: 0, material: wallPhysMat });
@@ -659,13 +659,13 @@
     faceFront.position.z = 0.34;
     clockGroup.add(faceFront);
 
-    // Subtle hanging twin black station-clock bars up to top ceiling
-    const barGeo = new THREE.BoxGeometry(0.11, 3.2, 0.11);
-    const leftBar = new THREE.Mesh(barGeo, bracketMat);
-    leftBar.position.set(-clockOuterSize * 0.22, clockOuterSize * 0.5 + 1.5, -0.05);
-    const rightBar = new THREE.Mesh(barGeo, bracketMat);
-    rightBar.position.set(clockOuterSize * 0.22, clockOuterSize * 0.5 + 1.5, -0.05);
-    clockGroup.add(leftBar, rightBar);
+    // Sleek dark braided hanging ropes/cords anchored cleanly past top viewport edge during descent
+    const ropeGeo = new THREE.CylinderGeometry(0.042, 0.042, 10.5, 12);
+    const leftRope = new THREE.Mesh(ropeGeo, bracketMat);
+    leftRope.position.set(-clockOuterSize * 0.22, clockOuterSize * 0.5 + 5.2, -0.05);
+    const rightRope = new THREE.Mesh(ropeGeo, bracketMat);
+    rightRope.position.set(clockOuterSize * 0.22, clockOuterSize * 0.5 + 5.2, -0.05);
+    clockGroup.add(leftRope, rightRope);
 
     // Live 3D animated Melbourne clock hands (pivoted cleanly at center)
     const hourPivot = new THREE.Group();
@@ -706,23 +706,27 @@
     clockGlow.position.set(0, 0, 1.8);
     clockGroup.add(clockGlow);
 
-    const clockPosY = initial.hh * 0.56;
-    clockGroup.position.set(0, clockPosY, -0.35);
-    clockGroup.rotation.set(0.05, -0.06, 0.0);
+    let clockTargetY = initial.hh * 0.56;
+    const clockStartY = initial.hh + clockOuterSize * 0.95;
+    const descentStartMs = performance.now();
+    const DESCENT_DURATION_MS = 2600;
+
+    clockGroup.position.set(0, clockStartY, -0.35);
+    clockGroup.rotation.set(0.05, -0.04, 0.0);
     scene.add(clockGroup);
 
-    // Static rigid-body bumper so falling Tetra Paks, cassettes & Bauhaus shapes slam and bounce off the hero Iskra clock
+    // Static rigid-body bumper tracks the Iskra clock as it descends and settles at upper-center
     const clockBumperBody = new CANNON.Body({ mass: 0, material: wallPhysMat });
     clockBumperBody.addShape(
       new CANNON.Box(new CANNON.Vec3(clockOuterSize * 0.52, clockOuterSize * 0.52, 0.42))
     );
-    clockBumperBody.position.set(0, clockPosY, -0.35);
+    clockBumperBody.position.set(0, clockStartY, -0.35);
     world.addBody(clockBumperBody);
 
     disposables.push(
       clockGeo,
       clockFaceGeo,
-      barGeo,
+      ropeGeo,
       hourGeo,
       minGeo,
       secGeo,
@@ -736,7 +740,10 @@
     );
 
     const entries: PhysicsEntry[] = [];
-    const spreadX = Math.max(2.2, initial.hw - 1.5);
+    const spreadX = Math.max(2.4, initial.hw - 1.15);
+    const spreadY = Math.max(2.6, initial.hh - 1.15);
+    let slotIdx = 0;
+    const totalSlots = 20;
 
     function addEntry(
       mesh: THREE.Object3D,
@@ -752,22 +759,33 @@
       });
       scene.add(mesh);
 
+      const cols = initial.w < 640 ? 4 : 5;
+      const rows = Math.ceil(totalSlots / cols);
+      const col = slotIdx % cols;
+      const row = Math.floor(slotIdx / cols);
+      slotIdx++;
+
+      let sx = -spreadX + ((col + 0.5) / cols) * (spreadX * 2) + (Math.random() - 0.5) * 0.7;
+      const sy = spreadY - ((row + 0.5) / rows) * (spreadY * 2) + (Math.random() - 0.5) * 0.6;
+      if (Math.abs(sx) < clockOuterSize * 0.75 && sy > clockTargetY - clockOuterSize * 0.75) {
+        sx = sx >= 0 ? clockOuterSize * 0.98 : -clockOuterSize * 0.98;
+      }
+
       const body = new CANNON.Body({
         mass,
         material: plasticPhysMat,
-        linearDamping: 0.025,
-        angularDamping: 0.055,
+        linearDamping: 0.008,
+        angularDamping: 0.015,
       });
       body.addShape(shape);
-      body.position.set(
-        (Math.random() * 2 - 1) * spreadX,
-        (Math.random() * 1.5 - 0.6) * (initial.hh - 1.1),
-        (Math.random() * 2 - 1) * 1.2
-      );
+      body.position.set(sx, sy, (Math.random() * 2 - 1) * 1.1);
+
+      const angle = Math.random() * Math.PI * 2;
+      const drift = 0.95 + Math.random() * 1.05;
       body.velocity.set(
-        (Math.random() - 0.5) * 2.2,
-        (Math.random() - 0.35) * 3.4,
-        (Math.random() - 0.5) * 0.6
+        Math.cos(angle) * drift,
+        Math.sin(angle) * drift,
+        (Math.random() - 0.5) * 0.35
       );
       body.quaternion.setFromEuler(
         Math.random() * Math.PI,
@@ -775,9 +793,9 @@
         Math.random() * Math.PI
       );
       body.angularVelocity.set(
-        (Math.random() - 0.5) * 1.4,
-        (Math.random() - 0.5) * 1.4,
-        (Math.random() - 0.5) * 1.1
+        (Math.random() - 0.5) * 0.96,
+        (Math.random() - 0.5) * 0.96,
+        (Math.random() - 0.5) * 0.76
       );
       world.addBody(body);
       entries.push({ mesh, body, radius });
@@ -924,14 +942,16 @@
       renderer.setSize(w, h, false);
 
       floorMesh.position.y = -hh + 0.15;
-      floorBody.position.y = -hh + 0.15;
-      ceilingBody.position.y = hh + 0.8;
+      floorBody.position.y = -hh + 0.35;
+      ceilingBody.position.y = hh - 0.35;
       leftWall.position.x = -hw + 0.2;
       rightWall.position.x = hw - 0.2;
 
-      const nextClockY = hh * 0.56;
-      clockGroup.position.y = nextClockY;
-      clockBumperBody.position.y = nextClockY;
+      clockTargetY = hh * 0.56;
+      if (performance.now() - descentStartMs >= DESCENT_DURATION_MS) {
+        clockGroup.position.y = clockTargetY;
+        clockBumperBody.position.y = clockTargetY;
+      }
     };
     window.addEventListener('resize', onResize);
     const resizeObs =
@@ -948,6 +968,14 @@
 
       world.step(1 / 60, dt, 3);
 
+      // Smooth 2.6s ease-out rope descent of the Hero Iskra Clock + subtle damped pendulum settle sway
+      const rawT = Math.min(1, Math.max(0, (now - descentStartMs) / DESCENT_DURATION_MS));
+      const eased = 1 - Math.pow(1 - rawT, 3);
+      const curClockY = clockStartY + (clockTargetY - clockStartY) * eased;
+      clockGroup.position.y = curClockY;
+      clockBumperBody.position.y = curClockY;
+      clockGroup.rotation.z = Math.sin(rawT * Math.PI * 3.5) * 0.045 * (1 - rawT);
+
       // Update live real-time Melbourne (AEDT/AEST) clock hands every frame
       const melb = getMelbourneTimeParts();
       const smoothSec = melb.seconds + melb.ms / 1000;
@@ -956,31 +984,31 @@
       secPivot.rotation.z = -(smoothSec / 60) * Math.PI * 2;
       minPivot.rotation.z = -(smoothMin / 60) * Math.PI * 2;
       hourPivot.rotation.z = -(smoothHour / 12) * Math.PI * 2;
-      clockGroup.rotation.y = -0.06 + Math.sin(now * 0.0007) * 0.05;
+      clockGroup.rotation.y = -0.04 + Math.sin(now * 0.0006) * 0.03;
 
       const { hw, hh } = viewBounds();
       for (const en of entries) {
-        // Perpetual slow dreamy bounce — never settle dead on the floor
+        // True weightless Antigravity cruise — gentle 360° float across full 100svh viewport
         if (en.body !== grabbedBody) {
-          const nearFloor = en.body.position.y <= -hh + en.radius + 0.42;
-          if (nearFloor && en.body.velocity.y < 3.6) {
-            en.body.velocity.y = 4.6 + Math.random() * 2.5;
-            en.body.velocity.x += (Math.random() - 0.5) * 1.8;
-            en.body.angularVelocity.set(
-              (Math.random() - 0.5) * 1.5,
-              (Math.random() - 0.5) * 1.5,
-              (Math.random() - 0.5) * 1.2
+          const speed = en.body.velocity.length();
+          if (speed < 0.75) {
+            const ang = Math.random() * Math.PI * 2;
+            en.body.velocity.set(
+              Math.cos(ang) * 1.35,
+              Math.sin(ang) * 1.35,
+              (Math.random() - 0.5) * 0.25
+            );
+          } else if (speed > 5.2) {
+            en.body.velocity.scale(5.2 / speed, en.body.velocity);
+          }
+
+          if (Math.abs(en.body.position.x) > hw + 1.5 || Math.abs(en.body.position.y) > hh + 1.5) {
+            en.body.position.set(
+              Math.max(-hw + 1, Math.min(hw - 1, en.body.position.x)),
+              Math.max(-hh + 1, Math.min(hh - 1, en.body.position.y)),
+              0
             );
           }
-          // Gentle max speed cap so bounce stays slow and dreamy
-          const speed = en.body.velocity.length();
-          if (speed > 10.5) {
-            en.body.velocity.scale(10.5 / speed, en.body.velocity);
-          }
-        }
-        if (en.body.position.y < -hh - 3) {
-          en.body.position.set((Math.random() * 2 - 1) * (hw - 1.5), hh - 1.2, 0);
-          en.body.velocity.set(0, -1.5, 0);
         }
         en.mesh.position.set(en.body.position.x, en.body.position.y, en.body.position.z);
         en.mesh.quaternion.set(
