@@ -54,6 +54,8 @@
   <Nostalgia3DStage {baseUrl} variant="float" />
 {:else if mode === 'option3'}
   <Nostalgia3DStage {baseUrl} variant="stilllife" />
+{:else if mode === 'option4'}
+  <Nostalgia3DStage {baseUrl} variant="flatlay" palette="classic" />
 {:else}
-  <Nostalgia3DStage {baseUrl} variant="flatlay" />
+  <Nostalgia3DStage {baseUrl} variant="flatlay" palette="vintage70s" />
 {/if}

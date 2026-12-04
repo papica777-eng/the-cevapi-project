@@ -1,13 +1,19 @@
-export type SiteMode = 'option1' | 'option2' | 'option3' | 'option4';
+export type SiteMode = 'option1' | 'option2' | 'option3' | 'option4' | 'option5';
 
 const STORAGE_KEY = 'tcp-site-mode';
 
 function isSiteMode(val: string | null | undefined): val is SiteMode {
-  return val === 'option1' || val === 'option2' || val === 'option3' || val === 'option4';
+  return (
+    val === 'option1' ||
+    val === 'option2' ||
+    val === 'option3' ||
+    val === 'option4' ||
+    val === 'option5'
+  );
 }
 
 function readInitialMode(): SiteMode {
-  if (typeof window === 'undefined') return 'option4';
+  if (typeof window === 'undefined') return 'option5';
   try {
     const params = new URLSearchParams(window.location.search);
     const param = params.get('mode');
@@ -15,6 +21,7 @@ function readInitialMode(): SiteMode {
     if (param === '2' || param === 'option2') return 'option2';
     if (param === '3' || param === 'option3') return 'option3';
     if (param === '4' || param === 'option4') return 'option4';
+    if (param === '5' || param === 'option5') return 'option5';
 
     const attr = document.documentElement.dataset.siteMode;
     if (isSiteMode(attr)) return attr;
@@ -24,11 +31,11 @@ function readInitialMode(): SiteMode {
   } catch {
     // Storage or URL API unavailable
   }
-  return 'option4';
+  return 'option5';
 }
 
 class SiteModeStore {
-  current = $state<SiteMode>('option4');
+  current = $state<SiteMode>('option5');
   initialized = false;
 
   init(): SiteMode {
@@ -66,7 +73,15 @@ class SiteModeStore {
       const url = new URL(window.location.href);
       url.searchParams.set(
         'mode',
-        mode === 'option1' ? '1' : mode === 'option2' ? '2' : mode === 'option3' ? '3' : '4'
+        mode === 'option1'
+          ? '1'
+          : mode === 'option2'
+            ? '2'
+            : mode === 'option3'
+              ? '3'
+              : mode === 'option4'
+                ? '4'
+                : '5'
       );
       window.history.replaceState(null, '', url.toString());
     } catch {

@@ -1,0 +1,335 @@
+// =============================================================================
+// VERSION 5 (option5): Authentic 1970s Print-Vintage Finish
+// Strictly preserves the calm "less is more" open-space gallery layout while
+// layering warm printed paper stock (#F6F1E3), deep espresso ink (#2B1810),
+// faded 70s accents (teal, burnt orange, mustard, rust), subtle film/paper
+// grain, 4-colour parallel stripe dividers, and 1974 layered inline numbers.
+// =============================================================================
+
+$v70-paper: #f6f1e3;
+$v70-paper-soft: #efe8d5;
+$v70-espresso: #2b1810;
+$v70-espresso-muted: rgba(43, 24, 16, 0.72);
+$v70-espresso-hairline: rgba(43, 24, 16, 0.16);
+$v70-teal: #4a8b82;
+$v70-orange: #d95d39;
+$v70-mustard: #e5a93b;
+$v70-rust: #7a2e14;
+
+// Hidden cleanly in Versions 01–04
+.v70-paper-grain,
+.v70-stripe-divider,
+.v70-hero-stamp,
+.v70-section-badge {
+  display: none;
+}
+
+html[data-site-mode='option5'] {
+  color-scheme: light;
+
+  // 1. Subtle fixed 1970s paper & film grain overlay across the whole page
+  .v70-paper-grain {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 9998;
+    pointer-events: none;
+    opacity: 0.042;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0.15'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' fill='%232b1810'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+    background-size: 220px 220px;
+  }
+
+  // 2. Warm 70s Printed Paper & Deep Espresso Palette (replaces harsh black/neon)
+  body {
+    background-color: $v70-paper;
+    color: $v70-espresso;
+  }
+
+  .majors-3d.is-vintage70s {
+    background: $v70-paper;
+    color: $v70-espresso;
+    border-bottom: 0;
+
+    .majors-3d__statement.is-flatlay p {
+      color: $v70-espresso;
+    }
+
+    .majors-3d__scroll {
+      color: rgba(43, 24, 16, 0.54);
+
+      &:hover {
+        color: $v70-rust;
+      }
+    }
+  }
+
+  // 3. Clean 4-Colour 1970s Parallel Stripe Divider between sections
+  .v70-stripe-divider {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: 100%;
+    padding: 4px 0;
+    background: $v70-paper;
+
+    span {
+      display: block;
+      width: 100%;
+      height: 3px;
+    }
+
+    span:nth-child(1) {
+      background: $v70-teal;
+    }
+
+    span:nth-child(2) {
+      background: $v70-rust;
+    }
+
+    span:nth-child(3) {
+      background: $v70-orange;
+    }
+
+    span:nth-child(4) {
+      background: $v70-mustard;
+    }
+  }
+
+  // 4. Tasteful 1974-Style Retro Layered Inline Numbers (01, 02, 03, 1964)
+  .v70-num {
+    display: inline-block;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: 0.03em;
+    color: $v70-mustard;
+    -webkit-text-stroke: 1.2px $v70-espresso;
+    text-shadow:
+      1.6px 1.6px 0 $v70-orange,
+      3px 3px 0 $v70-espresso;
+    font-size: 1.25rem;
+    vertical-align: baseline;
+    margin-right: 0.25rem;
+
+    &--sm {
+      font-size: 1.05rem;
+      -webkit-text-stroke: 1px $v70-espresso;
+      text-shadow:
+        1.2px 1.2px 0 $v70-orange,
+        2.3px 2.3px 0 $v70-espresso;
+    }
+
+    &--year {
+      color: $v70-paper;
+      -webkit-text-stroke: 1.15px $v70-espresso;
+      text-shadow:
+        1.5px 1.5px 0 $v70-teal,
+        2.8px 2.8px 0 $v70-espresso;
+      font-size: 1.08rem;
+      margin-right: 0;
+    }
+  }
+
+  .v70-hero-stamp {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.35rem;
+    position: absolute;
+    bottom: 1.5rem;
+    left: clamp(1rem, 3.2vw, 2.5rem);
+    z-index: 6;
+    pointer-events: none;
+    user-select: none;
+
+    &__sep {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: $v70-rust;
+    }
+
+    @media (max-width: 640px) {
+      bottom: auto;
+      top: 4.9rem;
+      left: 1rem;
+    }
+  }
+
+  // Section 02 Laneway Video warm vintage framing
+  .laneway-band {
+    border-bottom: 0;
+    background: $v70-espresso;
+
+    .v70-section-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      margin-bottom: 0.15rem;
+
+      &__label {
+        font-family: 'IBM Plex Mono', monospace;
+        font-size: 0.72rem;
+        font-weight: 600;
+        letter-spacing: 0.18em;
+        color: $v70-paper;
+      }
+    }
+
+    .laneway-band__title {
+      color: $v70-paper;
+    }
+
+    .laneway-band__cta {
+      background: $v70-paper;
+      color: $v70-espresso;
+      border-color: $v70-espresso;
+
+      &:hover {
+        background: $v70-mustard;
+        color: $v70-espresso;
+      }
+    }
+  }
+
+  // Section 03 Wholesale / Retail — Warm Vintage Printed Stock & Espresso Typography
+  .magma-shop-band {
+    background: $v70-paper !important;
+    color: $v70-espresso !important;
+    border-top: 0;
+
+    .kicker {
+      color: $v70-rust;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    h2 {
+      color: $v70-espresso;
+    }
+
+    .magma-shop-sub {
+      color: $v70-espresso-muted;
+
+      strong {
+        color: $v70-espresso;
+      }
+    }
+  }
+
+  .wr-bar,
+  .retail-card {
+    background: $v70-paper;
+    border-color: $v70-espresso-hairline;
+    color: $v70-espresso;
+  }
+
+  .retail-card__art-trigger {
+    background: $v70-paper-soft;
+  }
+
+  .retail-card__name,
+  .retail-card__price {
+    color: $v70-espresso;
+  }
+
+  .retail-card__add {
+    background: transparent;
+    color: $v70-espresso;
+    border-color: rgba(43, 24, 16, 0.35);
+
+    &:hover {
+      background: $v70-orange;
+      border-color: $v70-orange;
+      color: $v70-paper;
+    }
+  }
+
+  .wr-tab {
+    color: $v70-espresso;
+    border-color: $v70-espresso-hairline;
+
+    &.is-active {
+      background: $v70-espresso;
+      border-color: $v70-espresso;
+      color: $v70-paper;
+    }
+
+    &:hover:not(.is-active) {
+      border-color: $v70-teal;
+      color: $v70-teal;
+    }
+  }
+
+  .wr-bag-btn {
+    background: $v70-espresso;
+    color: $v70-paper;
+    border-color: $v70-espresso;
+
+    &:hover {
+      background: $v70-rust;
+      border-color: $v70-rust;
+    }
+  }
+
+  // Origigi 2026 Banner — Warm Espresso & 70s Accents
+  .origigi-banner {
+    background: $v70-espresso;
+    color: $v70-paper;
+    border-color: $v70-espresso;
+
+    .btn--amber {
+      background: $v70-mustard;
+      color: $v70-espresso;
+      border-color: $v70-mustard;
+
+      &:hover {
+        background: $v70-orange;
+        border-color: $v70-orange;
+        color: $v70-paper;
+      }
+    }
+  }
+
+  // Footer — Warm Printed Stock & Espresso Ink
+  .site-footer {
+    background: $v70-paper;
+    color: $v70-espresso;
+    border-top: 0;
+
+    .editorial-marquee--dark {
+      background: $v70-espresso;
+      color: $v70-mustard;
+    }
+
+    h4,
+    p,
+    a,
+    .footer-bottom {
+      color: $v70-espresso;
+    }
+
+    a:hover {
+      color: $v70-orange;
+    }
+
+    .footer-bottom {
+      border-top-color: $v70-espresso-hairline;
+    }
+  }
+
+  // Full-Screen Menu Overlay & Modals in Warm 70s Ink
+  .k-overlay {
+    background: $v70-paper;
+    color: $v70-espresso;
+  }
+
+  .detail-modal,
+  .retail-drawer {
+    background: $v70-paper;
+    color: $v70-espresso;
+    border-color: $v70-espresso;
+  }
+}

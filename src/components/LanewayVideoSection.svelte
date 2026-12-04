@@ -24,6 +24,10 @@
   <div class="laneway-band__veil" aria-hidden="true"></div>
 
   <div class="container laneway-band__content">
+    <span class="v70-section-badge" aria-hidden="true">
+      <span class="v70-num">02</span>
+      <span class="v70-section-badge__label">THE ĆEVAPI</span>
+    </span>
     <h2 class="laneway-band__title">PLASTIC SHINE &amp; HOT COALS</h2>
     <p class="laneway-band__address mono">15 DHANGA DJEEMBANA WALK &middot; WALK-IN ONLY</p>
     <a

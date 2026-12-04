@@ -6,7 +6,12 @@
   let {
     baseUrl = '/',
     variant = 'flatlay',
-  }: { baseUrl?: string; variant?: 'float' | 'stilllife' | 'flatlay' } = $props();
+    palette = 'classic',
+  }: {
+    baseUrl?: string;
+    variant?: 'float' | 'stilllife' | 'flatlay';
+    palette?: 'classic' | 'vintage70s';
+  } = $props();
 
   const normalizedBase = $derived(baseUrl.replace(/\/+$/, ''));
   const asset = (rel: string) => `${normalizedBase}/${rel.replace(/^\/+/, '')}`;
@@ -384,6 +389,7 @@
 
   $effect(() => {
     const activeVariant = variant;
+    const activePalette = palette;
     const canvas = canvasEl;
     const container = stageEl;
     if (!canvas || !container) return;
@@ -414,7 +420,7 @@
 
     const disposables: Array<{ dispose: () => void }> = [];
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xfaf6ee);
+    scene.background = new THREE.Color(activePalette === 'vintage70s' ? 0xf6f1e3 : 0xfaf6ee);
 
     const tanHalfFov = Math.tan((40 * Math.PI) / 360);
     function viewBounds() {
@@ -1537,11 +1543,20 @@
   class="majors-3d"
   class:is-grabbing={isGrabbing}
   class:is-flatlay={variant === 'flatlay'}
+  class:is-vintage70s={palette === 'vintage70s'}
   id="nostalgia"
   bind:this={stageEl}
   aria-label="01 Nostalgia — Interactive 1970s Yugoslavia 3D Physics Studio"
 >
   <h1 class="sr-only">The Ćevapi Project — 1970s Yugoslavia Nostalgia</h1>
+
+  {#if palette === 'vintage70s'}
+    <div class="v70-hero-stamp" aria-hidden="true">
+      <span class="v70-num">01</span>
+      <span class="v70-hero-stamp__sep">/</span>
+      <span class="v70-num v70-num--year">1964</span>
+    </div>
+  {/if}
 
   {#if webglAvailable}
     <canvas

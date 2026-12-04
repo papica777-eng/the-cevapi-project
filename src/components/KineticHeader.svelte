@@ -7,7 +7,11 @@
   let morphIdx = $state(0);
 
   const isClassic = $derived(siteMode.current === 'option1');
-  const isCalmLogo = $derived(siteMode.current === 'option1' || siteMode.current === 'option4');
+  const isCalmLogo = $derived(
+    siteMode.current === 'option1' ||
+      siteMode.current === 'option4' ||
+      siteMode.current === 'option5'
+  );
 
   $effect(() => {
     initSiteMode();
@@ -161,6 +165,17 @@
         >
           04
         </button>
+        <button
+          type="button"
+          class="k-mode-btn"
+          class:is-active={siteMode.current === 'option5'}
+          data-mode-btn="option5"
+          aria-pressed={siteMode.current === 'option5'}
+          onclick={() => setSiteMode('option5')}
+          title="Version 5: 1970s Print-Vintage Gallery"
+        >
+          05
+        </button>
       </div>
 
       <button
@@ -312,9 +327,9 @@
     }
 
     @media (max-width: 480px) {
-      padding: 0 0.34rem;
-      font-size: 0.63rem;
-      letter-spacing: 0.04em;
+      padding: 0 0.28rem;
+      font-size: 0.6rem;
+      letter-spacing: 0.03em;
     }
   }
 
@@ -323,6 +338,11 @@
   :global(html[data-site-mode='option4']) .k-mode-btn.is-active {
     background: #141414;
     color: #faf6ee;
+  }
+
+  :global(html[data-site-mode='option5']) .k-mode-btn.is-active {
+    background: #2b1810;
+    color: #f6f1e3;
   }
 
   :global(html[data-site-mode='option2']) .k-logo,
@@ -340,10 +360,32 @@
     backdrop-filter: blur(10px);
   }
 
+  :global(html[data-site-mode='option5']) .k-mode-switch,
+  :global(html[data-site-mode='option5']) .k-bag-btn {
+    border: 1px solid rgba(43, 24, 16, 0.2);
+    box-shadow: none;
+    background: rgba(246, 241, 227, 0.88);
+    color: #2b1810;
+    backdrop-filter: blur(10px);
+  }
+
+  :global(html[data-site-mode='option5']) .k-mode-btn {
+    color: #2b1810;
+  }
+
+  :global(html[data-site-mode='option5']) .k-mode-btn:hover:not(.is-active) {
+    background: #e5a93b;
+    color: #2b1810;
+  }
+
   :global(html[data-site-mode='option2']) .k-mode-btn:not(:last-child),
   :global(html[data-site-mode='option3']) .k-mode-btn:not(:last-child),
   :global(html[data-site-mode='option4']) .k-mode-btn:not(:last-child) {
     border-right: 1px solid rgba(13, 13, 13, 0.16);
+  }
+
+  :global(html[data-site-mode='option5']) .k-mode-btn:not(:last-child) {
+    border-right: 1px solid rgba(43, 24, 16, 0.18);
   }
 
   :global(html[data-site-mode='option2']) .k-menu-btn,
@@ -355,11 +397,24 @@
     color: #faf6ee;
   }
 
-  :global(html[data-site-mode='option4']) .k-logo {
+  :global(html[data-site-mode='option5']) .k-menu-btn {
+    border: 1px solid rgba(43, 24, 16, 0.24);
+    box-shadow: none;
+    background: #2b1810;
+    color: #f6f1e3;
+  }
+
+  :global(html[data-site-mode='option4']) .k-logo,
+  :global(html[data-site-mode='option5']) .k-logo {
     border: 0;
+    box-shadow: none;
     background: transparent;
     backdrop-filter: none;
     padding-left: 0;
+  }
+
+  :global(html[data-site-mode='option5']) .k-logo {
+    color: #2b1810;
   }
 
   .k-logo {
@@ -383,8 +438,8 @@
     }
 
     @media (max-width: 480px) {
-      max-width: 118px;
-      padding: 0.2rem 0.35rem;
+      max-width: 104px;
+      padding: 0.2rem 0.25rem;
       min-height: 38px;
     }
 
@@ -393,7 +448,7 @@
       display: block;
 
       @media (max-width: 480px) {
-        width: 110px;
+        width: 98px;
       }
     }
 

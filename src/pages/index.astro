@@ -26,15 +26,26 @@ const MARQUEE_ITEMS = [
     <!-- 01 / NOSTALGIA — FULL-SCREEN FALLING RETRO OBJECTS VIDEO -->
     <KineticHero client:load baseUrl={baseUrl} />
 
+    <!-- 1970s 4-colour parallel stripe divider (active in Version 5) -->
+    <div class="v70-stripe-divider" aria-hidden="true">
+      <span></span><span></span><span></span><span></span>
+    </div>
+
     <!-- 02 / THE ĆEVAPI — FULL-SCREEN LANEWAY GRILL, K67 & YELLOW FIĆO VIDEO -->
     <LanewayVideoSection client:visible baseUrl={baseUrl} />
+
+    <div class="v70-stripe-divider" aria-hidden="true">
+      <span></span><span></span><span></span><span></span>
+    </div>
 
     <!-- 03 / WHOLESALE & RETAIL (PIZZERIA MAGMA COLOUR BLOCKS) + ORIGIGI 2026 -->
     <section id="retail" class="section-band section-band--burgundy magma-shop-band">
       <div class="container">
         <div class="section-header section-header--split magma-shop-head">
           <div>
-            <span class="kicker">03 · WHOLESALE / RETAIL · DROPPING JANUARY</span>
+            <span class="kicker">
+              <span class="v70-num v70-num--sm">03</span> · WHOLESALE / RETAIL · DROPPING JANUARY
+            </span>
             <h2>ORIGIGI PANTRY &amp; MERCH</h2>
           </div>
           <p class="mono magma-shop-sub">
@@ -124,6 +135,10 @@ const MARQUEE_ITEMS = [
       </div>
     </section>
   </main>
+
+  <div class="v70-stripe-divider" aria-hidden="true">
+    <span></span><span></span><span></span><span></span>
+  </div>
 
   <footer class="site-footer">
     <div class="editorial-marquee editorial-marquee--dark" aria-hidden="true">
