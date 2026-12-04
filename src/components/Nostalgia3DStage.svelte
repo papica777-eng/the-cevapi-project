@@ -1552,11 +1552,18 @@
   class:is-grabbing={isGrabbing}
   class:is-flatlay={variant === 'flatlay'}
   class:is-vintage70s={palette === 'vintage70s'}
+  class:is-newsprint={showRainbow}
   id="nostalgia"
   bind:this={stageEl}
   aria-label="01 Nostalgia — Interactive 1970s Yugoslavia 3D Physics Studio"
 >
   <h1 class="sr-only">The Ćevapi Project — 1970s Yugoslavia Nostalgia</h1>
+
+  {#if showRainbow}
+    <!-- Aged 1970s vintage newspaper / archival paper stock texture, foxing vignette & subtle fold crease -->
+    <div class="majors-3d__newsprint-paper" aria-hidden="true"></div>
+    <div class="majors-3d__newsprint-grain" aria-hidden="true"></div>
+  {/if}
 
   {#if palette === 'vintage70s'}
     <div class="v70-hero-stamp" aria-hidden="true">
@@ -1597,6 +1604,104 @@
         stroke="#2B1810"
         stroke-width="24"
       />
+
+      <!-- 1976 Red K67 Charcoal Kiosk & Yellow Fićo (bottom-right, matching the 1976 poster) -->
+      <g class="majors-3d__k67-fico" transform="translate(1038, 678)">
+        <!-- Rising grill smoke from K67 chimney -->
+        <g class="majors-3d__smoke">
+          <path
+            d="M 234 34 C 228 16, 244 2, 236 -18 C 231 -30, 238 -42, 234 -54"
+            fill="none"
+            stroke="#2B1810"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            opacity="0.58"
+          />
+          <path
+            d="M 238 30 C 246 14, 229 -4, 240 -22 C 245 -32, 241 -44, 245 -50"
+            fill="none"
+            stroke="#2B1810"
+            stroke-width="1.4"
+            stroke-linecap="round"
+            opacity="0.34"
+          />
+        </g>
+
+        <!-- K67 Chimney -->
+        <rect x="230" y="36" width="8" height="20" fill="#2B1810" />
+
+        <!-- Red K67 Modular Kiosk -->
+        <rect
+          x="130"
+          y="54"
+          width="168"
+          height="15"
+          rx="2"
+          fill="#D95D39"
+          stroke="#2B1810"
+          stroke-width="2.5"
+        />
+        <rect
+          x="142"
+          y="69"
+          width="144"
+          height="89"
+          fill="#D95D39"
+          stroke="#2B1810"
+          stroke-width="2.5"
+        />
+        <!-- Under-roof shadow & modular K67 panel seams -->
+        <rect x="143.5" y="70.5" width="141" height="8" fill="#7A2E14" opacity="0.45" />
+        <line x1="176" y1="69" x2="176" y2="158" stroke="#2B1810" stroke-width="2" />
+        <line x1="252" y1="69" x2="252" y2="158" stroke="#2B1810" stroke-width="2" />
+        <line x1="142" y1="126" x2="286" y2="126" stroke="#2B1810" stroke-width="2" />
+        <!-- Serving window -->
+        <rect x="181" y="80" width="66" height="42" fill="#2B1810" />
+        <rect x="218" y="108" width="9" height="14" fill="#FAF6EE" />
+        <rect x="230" y="102" width="11" height="20" fill="#FAF6EE" />
+        <!-- K67 Base Plinth -->
+        <rect x="142" y="150" width="144" height="8" fill="#2B1810" />
+
+        <!-- Yellow Fićo (Zastava 750) parked in front of K67 -->
+        <path
+          d="M 16 144 C 14 132, 22 117, 36 106 C 51 95, 76 92, 102 93 C 122 94, 134 103, 143 115 L 171 119 C 179 121, 183 128, 183 139 L 183 146 L 16 146 Z"
+          fill="#E5A93B"
+          stroke="#2B1810"
+          stroke-width="2.6"
+          stroke-linejoin="round"
+        />
+        <!-- Rear & front side windows -->
+        <path
+          d="M 45 117 C 52 105, 67 100, 82 100 L 82 117 Z"
+          fill="#FAF6EE"
+          stroke="#2B1810"
+          stroke-width="2.2"
+          stroke-linejoin="round"
+        />
+        <path
+          d="M 88 100 L 112 100 C 123 101, 131 108, 136 117 L 88 117 Z"
+          fill="#FAF6EE"
+          stroke="#2B1810"
+          stroke-width="2.2"
+          stroke-linejoin="round"
+        />
+        <!-- Door seam, trim & handle -->
+        <line x1="85" y1="117" x2="85" y2="145" stroke="#2B1810" stroke-width="1.8" />
+        <line x1="25" y1="126" x2="177" y2="126" stroke="#2B1810" stroke-width="1.6" />
+        <line x1="92" y1="122" x2="100" y2="122" stroke="#2B1810" stroke-width="2.2" stroke-linecap="round" />
+        <!-- Headlight & bumpers -->
+        <rect x="177" y="124" width="6" height="9" rx="2" fill="#FAF6EE" stroke="#2B1810" stroke-width="1.8" />
+        <rect x="10" y="140" width="9" height="5" rx="1.5" fill="#2B1810" />
+        <rect x="179" y="140" width="9" height="5" rx="1.5" fill="#2B1810" />
+        <!-- Wheels -->
+        <circle cx="52" cy="145" r="14" fill="#2B1810" />
+        <circle cx="52" cy="145" r="7" fill="#FAF6EE" stroke="#E5A93B" stroke-width="2" />
+        <circle cx="152" cy="145" r="14" fill="#2B1810" />
+        <circle cx="152" cy="145" r="7" fill="#FAF6EE" stroke="#E5A93B" stroke-width="2" />
+
+        <!-- Ground baseline -->
+        <line x1="0" y1="159" x2="310" y2="159" stroke="#2B1810" stroke-width="2.6" stroke-linecap="round" />
+      </g>
     </svg>
   {/if}
 
@@ -1681,6 +1786,49 @@
       }
     }
 
+    &.is-newsprint {
+      background: #f1e8d2;
+      color: #2b1810;
+      border-bottom: 1px solid rgba(43, 24, 16, 0.22);
+
+      .majors-3d__statement.is-flatlay p {
+        color: #2b1810;
+      }
+
+      .majors-3d__scroll {
+        color: rgba(43, 24, 16, 0.6);
+      }
+    }
+
+    &__newsprint-paper {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        /* Warm aged paper edge foxing & oxidized corners */
+        radial-gradient(ellipse at 50% 48%, rgba(250, 244, 228, 0.42) 38%, rgba(164, 121, 68, 0.22) 86%, rgba(108, 69, 32, 0.34) 100%),
+        /* Subtle vintage aging blotches */
+        radial-gradient(circle at 12% 18%, rgba(154, 108, 54, 0.14) 0%, transparent 28%),
+        radial-gradient(circle at 88% 82%, rgba(145, 98, 48, 0.16) 0%, transparent 32%),
+        radial-gradient(circle at 84% 14%, rgba(160, 118, 62, 0.11) 0%, transparent 24%),
+        /* Faint horizontal newspaper fold crease */
+        linear-gradient(180deg, transparent 49.4%, rgba(43, 24, 16, 0.055) 49.9%, rgba(255, 250, 238, 0.22) 50.2%, transparent 50.8%);
+      box-shadow: inset 0 0 90px rgba(96, 62, 26, 0.2);
+    }
+
+    &__newsprint-grain {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      opacity: 0.11;
+      mix-blend-mode: multiply;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' viewBox='0 0 260 260'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.78' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0.25'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23p)' fill='%233d2412'/%3E%3Ccircle cx='34' cy='58' r='1.1' fill='%232b1810' opacity='0.45'/%3E%3Ccircle cx='192' cy='42' r='0.9' fill='%232b1810' opacity='0.4'/%3E%3Ccircle cx='118' cy='214' r='1.2' fill='%235a3818' opacity='0.38'/%3E%3Ccircle cx='228' cy='176' r='0.8' fill='%232b1810' opacity='0.35'/%3E%3C/svg%3E");
+      background-repeat: repeat;
+      background-size: 260px 260px;
+    }
+
     &__rainbow-bg {
       position: absolute;
       inset: 0;
@@ -1689,6 +1837,24 @@
       z-index: 0;
       pointer-events: none;
       opacity: 0.9;
+      mix-blend-mode: multiply;
+    }
+
+    &__smoke {
+      transform-origin: 234px 34px;
+      animation: k67SmokeDrift 4.8s ease-in-out infinite;
+    }
+
+    @keyframes k67SmokeDrift {
+      0%,
+      100% {
+        transform: translateY(0) skewX(0deg);
+        opacity: 0.85;
+      }
+      50% {
+        transform: translateY(-4px) skewX(2.5deg);
+        opacity: 1;
+      }
     }
 
     &__canvas {

@@ -73,13 +73,12 @@ async def verify() -> None:
             )
             assert not broken, f"Broken images: {broken}"
 
-            # Assert calm minimalism + hairline 01 | 02 | 03 | 04 | 05 | 06 switcher defaulting to option6
+            # Assert calm minimalism + hairline 01 | 02 | 03 | 04 | 05 | 06 switcher defaulting to option4
             assert await page.locator("button[data-mode-btn]").count() == 6, "Expected 01 | 02 | 03 | 04 | 05 | 06 switcher buttons"
             default_mode = await page.evaluate("() => document.documentElement.dataset.siteMode")
-            assert default_mode == "option6", f"Expected default mode option6, got: {default_mode}"
-            assert await page.locator(".v70-paper-grain").is_visible(), "Expected 1970s paper grain overlay in option6"
-            assert await page.locator(".v70-stripe-divider").first.is_visible(), "Expected 1970s 4-colour stripe divider in option6"
-            assert await page.locator("section.v6-poster-hero").count() == 1, "Expected Version 6 1976 poster hero"
+            assert default_mode == "option4", f"Expected default mode option4, got: {default_mode}"
+            assert await page.locator("section.majors-3d.is-flatlay.is-newsprint").count() == 1, "Expected Version 4 aged newsprint hero"
+            assert await page.locator("svg.majors-3d__rainbow-bg").count() == 1, "Expected 4-colour rainbow + K67/Fićo SVG"
             assert await page.locator(".grill-board-wrap").count() == 0, "Restaurant grill menu must be removed"
             assert await page.locator(".n3d-hud").count() == 0, "3D debug HUD buttons must be removed"
             assert await page.locator(".wr-bulk-tip").count() == 0, "Promo banner must be removed from main grid"
@@ -91,21 +90,19 @@ async def verify() -> None:
             assert header_count_0 == "(0)", f"Expected header bag count (0), got: {header_count_0}"
             assert "(0)" in shop_bag_btn_0, f"Expected shop bag button (0), got: {shop_bag_btn_0}"
 
-            # Capture Version 6 (1976 Archival Poster Edition) desktop screenshot
-            await page.screenshot(path=str(ART_DIR / "verify_v6_desktop.png"))
+            # Capture Version 4 (Aged Newsprint + Rainbow + K67/Fićo + 3D Iskra Clock) desktop screenshot
+            await page.screenshot(path=str(ART_DIR / "verify_v4_desktop.png"))
 
-            # Verify switching across 05, 04, 03, 02, 01 and back to 06
+            # Verify switching across 06, 05, 03, 02, 01 and back to 04
+            await page.click("button[data-mode-btn='option6']")
+            await page.wait_for_timeout(450)
+            assert await page.evaluate("() => document.documentElement.dataset.siteMode") == "option6"
+            assert await page.locator("section.v6-poster-hero").count() == 1
+
             await page.click("button[data-mode-btn='option5']")
             await page.wait_for_timeout(450)
             assert await page.evaluate("() => document.documentElement.dataset.siteMode") == "option5"
             assert await page.locator("section.majors-3d.is-flatlay.is-vintage70s").count() == 1
-
-            await page.click("button[data-mode-btn='option4']")
-            await page.wait_for_timeout(600)
-            assert await page.evaluate("() => document.documentElement.dataset.siteMode") == "option4"
-            assert await page.locator("section.majors-3d.is-flatlay").count() == 1
-            assert await page.locator("svg.majors-3d__rainbow-bg").count() == 1
-            await page.screenshot(path=str(ART_DIR / "verify_v4_desktop.png"))
 
             await page.click("button[data-mode-btn='option3']")
             await page.wait_for_timeout(450)
@@ -123,9 +120,9 @@ async def verify() -> None:
             assert await page.locator("section.k-hero#top").count() == 1
             assert await page.locator("#nostalgia .n3d-stage").count() == 1
 
-            await page.click("button[data-mode-btn='option6']")
+            await page.click("button[data-mode-btn='option4']")
             await page.wait_for_timeout(450)
-            assert await page.evaluate("() => document.documentElement.dataset.siteMode") == "option6"
+            assert await page.evaluate("() => document.documentElement.dataset.siteMode") == "option4"
 
             # Verify 3-item full-screen menu overlay opens on '+' click
             await page.click("button[aria-label='Open navigation menu']")

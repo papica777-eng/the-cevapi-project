@@ -14,7 +14,7 @@ function isSiteMode(val: string | null | undefined): val is SiteMode {
 }
 
 function readInitialMode(): SiteMode {
-  if (typeof window === 'undefined') return 'option6';
+  if (typeof window === 'undefined') return 'option4';
   try {
     const params = new URLSearchParams(window.location.search);
     const param = params.get('mode');
@@ -33,11 +33,11 @@ function readInitialMode(): SiteMode {
   } catch {
     // Storage or URL API unavailable
   }
-  return 'option6';
+  return 'option4';
 }
 
 class SiteModeStore {
-  current = $state<SiteMode>('option6');
+  current = $state<SiteMode>('option4');
   initialized = false;
 
   init(): SiteMode {
