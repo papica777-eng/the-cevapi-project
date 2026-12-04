@@ -94,15 +94,21 @@ async def verify() -> None:
             await page.wait_for_timeout(400)
             await page.screenshot(path=str(ART_DIR / "verify_desktop_hero.png"))
 
-            # Switch to Variant 01 (Classic Burgundy) & verify clean toggle + zero overflow
+            # Switch to Variant 01 (Classic Burgundy + Falling Kinetic Video + 24 Falling 3D ORIGIGI Tetra Paks)
             await page.click("button[data-mode-btn='option1']")
-            await page.wait_for_timeout(450)
+            await page.wait_for_timeout(550)
             mode1 = await page.evaluate("document.documentElement.dataset.siteMode")
             assert mode1 == "option1", f"Expected option1 mode, got: {mode1}"
-            assert await page.locator("section.c-hero").count() == 1, "Expected Classic Burgundy Hero in Variant 01"
+            assert await page.locator("section.k-hero#top").count() == 1, "Expected original Classic Burgundy Hero in Variant 01"
+            assert await page.locator("#nostalgia .n3d-stage").count() == 1, "Expected 3D falling ORIGIGI Tetra Pak stage in Variant 01"
+            assert await page.locator("#nostalgia .yugo-slab").count() == 6, "Expected 6 vintage Yugo slabs in Variant 01"
             await page.screenshot(path=str(ART_DIR / "verify_opt1_hero.png"))
+            await page.locator("#nostalgia .n3d-stage").scroll_into_view_if_needed()
+            await page.wait_for_timeout(600)
+            await page.screenshot(path=str(ART_DIR / "verify_opt1_nostalgia.png"))
 
-            # Switch back to Variant 02 (3D Studio)
+            # Switch back to Variant 02 (3D Studio) and scroll to top
+            await page.evaluate("window.scrollTo(0, 0)")
             await page.click("button[data-mode-btn='option2']")
             await page.wait_for_timeout(700)
             mode2 = await page.evaluate("document.documentElement.dataset.siteMode")

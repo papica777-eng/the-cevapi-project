@@ -74,7 +74,7 @@
 
 <header class="k-header">
   <div class="container k-header__inner">
-    <a href="#nostalgia" class="k-logo" aria-label="thecevapiproject — Home">
+    <a href={isStudio ? '#nostalgia' : '#top'} class="k-logo" aria-label="thecevapiproject — Home">
       <div class="k-logo__morph k-logo__morph--{MORPH_FRAMES[morphIdx].kind}">
         {#if morphIdx === 0}
           <div class="k-logo__mark">
