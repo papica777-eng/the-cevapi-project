@@ -8,7 +8,6 @@
     isOpen: boolean;
     statusHeadline: string;
     detailText: string;
-    isPeak: boolean;
   }
 
   function computeMelbourneStatus(): MelbourneClock {
@@ -41,7 +40,6 @@
       const openM = todayRule.openHour * 60 + todayRule.openMin;
       const closeM = todayRule.closeHour * 60 + todayRule.closeMin;
       if (minsNow >= openM && minsNow < closeM) {
-        const isPeak = (minsNow >= 705 && minsNow <= 855) || (dayIndex === 6 && minsNow >= 1050);
         const closeHr = todayRule.closeHour > 12 ? `${todayRule.closeHour - 12}:00 PM` : `${todayRule.closeHour}:00 PM`;
         return {
           dayIndex,
@@ -49,13 +47,11 @@
           timeStr,
           isOpen: true,
           statusHeadline: `OPEN NOW · Charcoal Fired`,
-          detailText: `Until ${closeHr} · ${BUSINESS.address}`,
-          isPeak,
+          detailText: `Walk-in service until ${closeHr} · ${BUSINESS.address}`,
         };
       }
     }
 
-    // Find next open day
     for (let offset = 0; offset < 7; offset++) {
       const checkIdx = (dayIndex + offset) % 7;
       const rule = TRADING_HOURS.find((h) => h.dayIndex === checkIdx);
@@ -69,9 +65,8 @@
         dayName: todayRule?.dayName ?? wdStr,
         timeStr,
         isOpen: false,
-        statusHeadline: `CLOSED · Pre-order Available`,
-        detailText: `Next Grill Service: ${dayLabel} ${openHr}`,
-        isPeak: false,
+        statusHeadline: `CLOSED · Walk-In Terrace`,
+        detailText: `Next Coal Service: ${dayLabel} ${openHr}`,
       };
     }
 
@@ -82,7 +77,6 @@
       isOpen: false,
       statusHeadline: 'Queen Vic Market Grill',
       detailText: BUSINESS.address,
-      isPeak: false,
     };
   }
 
@@ -97,107 +91,84 @@
 </script>
 
 <div class="live-strip" role="status" aria-live="polite">
-  <div class="live-strip__inner">
-    <div class="live-strip__left">
-      <span class="status-pill" class:is-open={clock.isOpen}>
-        <span class="pulse-dot" class:is-open={clock.isOpen}></span>
-        <strong>{clock.statusHeadline}</strong>
-      </span>
-      <span class="sep">&middot;</span>
-      <span class="detail">{clock.detailText}</span>
-    </div>
-    <div class="live-strip__right">
-      <span class="mono melb-time">Melbourne {clock.dayName.slice(0, 3)} {clock.timeStr}</span>
-      <a href="#visit" class="rating-pill">&starf; {BUSINESS.rating} ({BUSINESS.reviewCount})</a>
-    </div>
+  <div class="live-strip__left">
+    <span class="status-pill" class:is-open={clock.isOpen}>
+      <span class="pulse-dot" class:is-open={clock.isOpen}></span>
+      <strong>{clock.statusHeadline}</strong>
+    </span>
+    <span class="detail">{clock.detailText}</span>
+  </div>
+  <div class="live-strip__right">
+    <span class="mono melb-time">Melbourne {clock.dayName.slice(0, 3)} {clock.timeStr}</span>
+    <span class="rating-pill">&starf; {BUSINESS.rating} ({BUSINESS.reviewCount})</span>
   </div>
 </div>
 
 <style lang="scss">
   .live-strip {
-    background: rgba(17, 17, 17, 0.84);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: 999px;
-    padding: 0.42rem 0.9rem;
-    font-size: 0.76rem;
-    color: #f4ebdd;
-    display: inline-block;
-    max-width: 100%;
-
-    @media (max-width: 640px) {
-      border-radius: 14px;
-      padding: 0.5rem 0.75rem;
-    }
-  }
-
-  .live-strip__inner {
+    background: #fbf9f4;
+    color: #0d0d0d;
+    border: 2px solid #0d0d0d;
+    box-shadow: 4px 4px 0 #0d0d0d;
+    padding: 0.72rem 1rem;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.45rem 0.9rem;
-  }
+    gap: 0.65rem 1rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.76rem;
 
-  .live-strip__left,
-  .live-strip__right {
-    display: flex;
-    align-items: center;
-    gap: 0.48rem;
-    flex-wrap: wrap;
+    &__left,
+    &__right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+    }
   }
 
   .status-pill {
     display: inline-flex;
     align-items: center;
-    gap: 0.4rem;
-    padding: 0.16rem 0.56rem;
-    border-radius: 999px;
-    background: rgba(212, 175, 55, 0.14);
-    border: 1px solid rgba(212, 175, 55, 0.42);
-    color: #e5c158;
+    gap: 0.42rem;
+    padding: 0.2rem 0.58rem;
+    border: 1.5px solid #0d0d0d;
+    background: #f7c948;
+    color: #0d0d0d;
+    text-transform: uppercase;
 
     &.is-open {
-      background: rgba(73, 196, 105, 0.14);
-      border-color: rgba(73, 196, 105, 0.45);
-      color: #6ee78e;
+      background: #2f6f4e;
+      color: #fbf9f4;
     }
   }
 
   .pulse-dot {
     width: 8px;
     height: 8px;
-    border-radius: 999px;
-    background: #d4af37;
+    background: #ee4b2b;
     flex-shrink: 0;
 
     &.is-open {
-      background: #49c469;
-      box-shadow: 0 0 0 3px rgba(73, 196, 105, 0.22);
+      background: #98f5b1;
     }
   }
 
-  .sep {
-    color: rgba(244, 235, 221, 0.3);
-  }
-
   .detail {
-    color: #d9cdb8;
+    color: #222220;
+    font-weight: 500;
   }
 
   .melb-time {
-    color: #9ba0ae;
-    font-size: 0.71rem;
+    color: #525049;
+    font-size: 0.72rem;
   }
 
   .rating-pill {
-    font-family: 'JetBrains Mono', monospace;
     font-weight: 700;
-    font-size: 0.71rem;
-    color: #0a0a0a;
-    background: linear-gradient(135deg, #d4af37 0%, #e5c158 100%);
-    padding: 0.16rem 0.55rem;
-    border-radius: 999px;
+    background: #0d0d0d;
+    color: #f7c948;
+    padding: 0.2rem 0.56rem;
   }
 </style>

@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 920" width="760" height="920" role="img" aria-label="The Cevapi Project Since 1964">
+  <!-- Warm illuminated cream shield fill matching physical shopfront sign -->
+  <path
+    d="M 88 136 Q 380 42 672 136 C 652 250 698 395 698 515 C 698 675 568 788 380 868 C 192 788 62 675 62 515 C 62 395 108 250 88 136 Z"
+    fill="#EFE2BA"
+  />
+
+  <!-- Outer burgundy shield border -->
+  <path
+    d="M 88 136 Q 380 42 672 136 C 652 250 698 395 698 515 C 698 675 568 788 380 868 C 192 788 62 675 62 515 C 62 395 108 250 88 136 Z"
+    fill="none"
+    stroke="#6D1621"
+    stroke-width="20"
+    stroke-linejoin="round"
+  />
+
+  <!-- Inner burgundy shield border -->
+  <path
+    d="M 118 160 Q 380 78 642 160 C 624 265 668 400 668 512 C 668 656 548 762 380 838 C 212 762 92 656 92 512 C 92 400 136 265 118 160 Z"
+    fill="none"
+    stroke="#6D1621"
+    stroke-width="14"
+    stroke-linejoin="round"
+  />
+
+  <!-- Stacked shopfront sign typography -->
+  <g fill="#6D1621" text-anchor="middle">
+    <text
+      x="380"
+      y="272"
+      font-family="Impact, 'Arial Narrow', 'Franklin Gothic Condensed', sans-serif"
+      font-size="56"
+      font-weight="700"
+      letter-spacing="4"
+    >THE</text>
+
+    <text
+      x="380"
+      y="386"
+      font-family="Impact, 'Arial Narrow', 'Franklin Gothic Condensed', sans-serif"
+      font-size="118"
+      font-weight="800"
+      letter-spacing="4"
+    >CEVAPI</text>
+
+    <text
+      x="380"
+      y="476"
+      font-family="Impact, 'Arial Narrow', 'Franklin Gothic Condensed', sans-serif"
+      font-size="68"
+      font-weight="700"
+      letter-spacing="4"
+    >PROJECT</text>
+
+    <text
+      x="380"
+      y="610"
+      font-family="Georgia, 'Times New Roman', serif"
+      font-size="40"
+      font-style="italic"
+      font-weight="700"
+      letter-spacing="3"
+    >SINCE</text>
+
+    <text
+      x="380"
+      y="682"
+      font-family="Impact, 'Arial Narrow', 'Franklin Gothic Condensed', sans-serif"
+      font-size="60"
+      font-weight="700"
+      letter-spacing="3"
+    >1964</text>
+  </g>
+</svg>

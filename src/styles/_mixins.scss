@@ -12,16 +12,16 @@
   }
 }
 
-@mixin hearth-panel {
-  background: linear-gradient(180deg, rgba($color-hearth-raised, 0.94), rgba($color-hearth, 0.98));
-  border: 1px solid $color-border-subtle;
-  border-radius: $radius-md;
-  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.45);
+@mixin editorial-card($bg: $color-cream-pure) {
+  background: $bg;
+  border: $border-ink;
+  border-radius: $radius-none;
+  box-shadow: 4px 4px 0 $color-ink;
 }
 
 @mixin focus-ring {
   &:focus-visible {
-    outline: 2px solid $color-ochre-bright;
+    outline: 3px solid $color-cobalt;
     outline-offset: 2px;
   }
 }

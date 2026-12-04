@@ -9,28 +9,31 @@
 
 html {
   scroll-behavior: smooth;
-  background-color: $color-charcoal;
-  color: $color-cream-muted;
+  background-color: $color-cream;
+  color: $color-ink;
   font-family: $font-sans;
-  line-height: 1.6;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
 }
 
 body {
   position: relative;
   margin: 0;
   min-height: 100dvh;
-  background-color: $color-charcoal;
-  color: $color-cream-muted;
+  background-color: $color-cream;
+  color: $color-ink;
   overflow-x: clip;
 }
 
 ::selection {
-  color: #ffffff;
-  background: rgba($color-gold, 0.35);
+  color: $color-cream-pure;
+  background: $color-magma;
 }
 
-img {
+img,
+svg,
+video {
   max-width: 100%;
   display: block;
 }
@@ -50,20 +53,14 @@ textarea {
   @include focus-ring;
 }
 
-input[type='date']::-webkit-calendar-picker-indicator {
-  filter: invert(78%) sepia(28%) saturate(700%) hue-rotate(2deg);
-  cursor: pointer;
-}
-
 h1,
 h2,
 h3,
 h4 {
   font-family: $font-display;
-  font-weight: 600;
-  color: $color-cream;
-  letter-spacing: -0.01em;
-  line-height: 1.08;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 0.98;
   margin: 0;
 }
 
@@ -71,14 +68,7 @@ h4 {
   font-family: $font-mono;
 }
 
-.gold-text {
-  color: transparent;
-  background-image: $gold-gradient;
-  -webkit-background-clip: text;
-  background-clip: text;
-}
-
-.us-grain {
+.paper-grain {
   position: relative;
 
   &::after {
@@ -86,17 +76,11 @@ h4 {
     position: absolute;
     inset: 0;
     pointer-events: none;
-    z-index: 3;
-    opacity: 0.06;
-    mix-blend-mode: overlay;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    z-index: 4;
+    opacity: 0.045;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   }
-}
-
-.us-hairline {
-  height: 1px;
-  width: 100%;
-  background-image: linear-gradient(90deg, transparent, rgba($color-gold, 0.55), transparent);
 }
 
 .sr-only {
@@ -111,7 +95,7 @@ h4 {
   border: 0;
 }
 
-@keyframes us-marquee {
+@keyframes marquee-scroll {
   from {
     transform: translateX(0);
   }

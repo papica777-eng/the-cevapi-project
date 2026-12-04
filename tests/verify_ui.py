@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import asyncio
-import functools
 import http.server
 import socketserver
 import threading
@@ -13,7 +12,7 @@ from playwright.async_api import async_playwright
 
 ROOT = Path(__file__).resolve().parent.parent
 DIST_DIR = ROOT / "docs"
-ART_DIR = Path(r"C:\Users\papic\.gemini\antigravity\brain\8646c4bb-224f-48da-98c4-c67f30ef2f06")
+ART_DIR = Path(r"C:\Users\papic\.gemini\antigravity\brain\bada745e-4563-425d-abce-6c031a176191")
 
 
 class _BaseMountHandler(http.server.SimpleHTTPRequestHandler):
@@ -30,6 +29,7 @@ class _BaseMountHandler(http.server.SimpleHTTPRequestHandler):
 
 
 async def verify() -> None:
+    ART_DIR.mkdir(parents=True, exist_ok=True)
     httpd = socketserver.ThreadingTCPServer(("127.0.0.1", 0), _BaseMountHandler)
     port = httpd.server_address[1]
     t = threading.Thread(target=httpd.serve_forever, daemon=True)
@@ -50,20 +50,37 @@ async def verify() -> None:
             )
 
             await page.goto(url, wait_until="networkidle")
-            await page.wait_for_timeout(500)
+            await page.wait_for_timeout(600)
 
-            # Assert all visible images loaded properly and NO content photo is duplicated
+            # Force eager evaluation of lazy images across page before checking naturalWidth
+            await page.evaluate(
+                """async () => {
+                    for (const img of document.querySelectorAll('img[loading="lazy"]')) {
+                        img.loading = 'eager';
+                    }
+                }"""
+            )
+            await page.wait_for_timeout(400)
+
+            # Check zero horizontal overflow at desktop
+            overflow_desktop = await page.evaluate(
+                "() => document.documentElement.scrollWidth > window.innerWidth"
+            )
+            assert not overflow_desktop, "Horizontal overflow detected on desktop (1440x900)"
+
+            # Check broken images
             broken = await page.evaluate(
                 "() => Array.from(document.querySelectorAll('img')).filter(i => i.complete && i.naturalWidth === 0).map(i => i.src)"
             )
             assert not broken, f"Broken images: {broken}"
 
+            # Check zero duplicate content image srcs
             dup_photos = await page.evaluate(
                 """() => {
                     const counts = {};
                     for (const img of document.querySelectorAll('img')) {
                         const src = img.getAttribute('src') || '';
-                        if (!src || src.includes('crest-1964')) continue;
+                        if (!src) continue;
                         counts[src] = (counts[src] || 0) + 1;
                     }
                     return Object.entries(counts).filter(([, c]) => c > 1);
@@ -71,56 +88,60 @@ async def verify() -> None:
             )
             assert not dup_photos, f"Duplicated content photos detected in DOM: {dup_photos}"
 
-            await page.screenshot(path=str(ART_DIR / "cevapi_desktop_hero.png"))
+            await page.screenshot(path=str(ART_DIR / "verify_desktop_hero.png"))
 
-            # Scroll & verify Vintage Parchment Heritage & Shop Gift Card visuals
-            await page.locator("#craft").scroll_into_view_if_needed()
+            # Verify 3-item full-screen menu overlay opens, has exact 3 links, and closes
+            await page.click("button[aria-label='Open navigation menu']")
             await page.wait_for_timeout(300)
-            await page.screenshot(path=str(ART_DIR / "cevapi_heritage_parchment.png"))
-
-            # Verify Catering Modal opens & closes cleanly
-            await page.locator("button:has-text('Open Catering Calculator')").scroll_into_view_if_needed()
-            await page.click("button:has-text('Open Catering Calculator')")
+            nav_titles = await page.locator("#fullScreenMenuDrawer .k-overlay__title").all_text_contents()
+            assert nav_titles == ["NOSTALGIA", "THE ĆEVAPI", "WHOLESALE / RETAIL"], (
+                f"Unexpected full-screen menu items: {nav_titles}"
+            )
+            await page.screenshot(path=str(ART_DIR / "verify_menu_overlay.png"))
+            await page.click("#fullScreenMenuDrawer button[aria-label='Close navigation menu']")
             await page.wait_for_timeout(250)
-            assert await page.locator("#catering-modal-title").count() == 1, "Catering modal did not open"
-            await page.click("button[aria-label='Close catering modal']")
-            await page.wait_for_timeout(150)
 
-            # Verify Franchise Modal opens & closes cleanly
-            await page.click("button:has-text('Apply — Franchise Me Baby')")
-            await page.wait_for_timeout(250)
-            assert await page.locator("#franchise-modal-title").count() == 1, "Franchise modal did not open"
-            await page.click("button[aria-label='Close franchise modal']")
-            await page.wait_for_timeout(150)
+            # Scroll to #nostalgia 3D stage & poster grid
+            await page.locator(".n3d-stage").scroll_into_view_if_needed()
+            await page.wait_for_timeout(650)
+            await page.screenshot(path=str(ART_DIR / "verify_nostalgia_3d.png"))
+            await page.locator(".poster-grid").scroll_into_view_if_needed()
+            await page.wait_for_timeout(400)
+            await page.screenshot(path=str(ART_DIR / "verify_nostalgia_posters.png"))
 
-            await page.locator("#menu").scroll_into_view_if_needed()
-            await page.wait_for_timeout(250)
-            await page.screenshot(path=str(ART_DIR / "cevapi_menu_2tier.png"))
+            # Scroll to #the-cevapi (story, text-only board & Origigi banner)
+            await page.locator(".grill-board-wrap").scroll_into_view_if_needed()
+            await page.wait_for_timeout(400)
+            await page.screenshot(path=str(ART_DIR / "verify_the_cevapi_board.png"))
 
-            # Click Origigi "Customise & Add +", confirm add, open drawer
-            await page.click("text=Customise & Add +")
-            await page.wait_for_timeout(200)
-            await page.click("button:has-text('Add to Pickup')")
-            await page.wait_for_timeout(200)
-            await page.click("button:has-text('Review Pickup Order')")
-            await page.wait_for_timeout(300)
+            # Scroll to #retail and test Wholesale/Retail bag + Wasm calculation
+            await page.locator("#retail").scroll_into_view_if_needed()
+            await page.wait_for_timeout(500)
+            await page.click("button:has-text('+ Add to Bag')")
+            await page.wait_for_timeout(350)
 
-            wasm_active = await page.locator("aside.cart-drawer[data-wasm-active='true']").count()
-            assert wasm_active > 0, "Expected silent Rust/Wasm engine active attribute on cart drawer"
-            await page.screenshot(path=str(ART_DIR / "cevapi_desktop_cart.png"))
+            wasm_active = await page.locator("aside.retail-drawer[data-wasm-active='true']").count()
+            assert wasm_active > 0, "Expected silent Rust/Wasm engine active attribute on aside.retail-drawer"
+            total_text = await page.locator("aside.retail-drawer .is-grand").inner_text()
+            assert "A$" in total_text, f"Expected AUD total in retail drawer, got: {total_text}"
+            await page.screenshot(path=str(ART_DIR / "verify_retail_bag.png"))
 
-            # Close drawer & check mobile viewport
-            await page.click("button[aria-label='Close drawer']")
-            await page.set_viewport_size({"width": 390, "height": 844})
+            # Close bag drawer & test mobile viewport (375x812)
+            await page.click("button[aria-label='Close bag drawer']")
+            await page.set_viewport_size({"width": 375, "height": 812})
             await page.evaluate("window.scrollTo(0, 0)")
-            await page.wait_for_timeout(250)
-            await page.screenshot(path=str(ART_DIR / "cevapi_mobile_hero.png"))
+            await page.wait_for_timeout(350)
+            overflow_mobile = await page.evaluate(
+                "() => document.documentElement.scrollWidth > window.innerWidth"
+            )
+            assert not overflow_mobile, "Horizontal overflow detected on mobile (375x812)"
+            await page.screenshot(path=str(ART_DIR / "verify_mobile_hero.png"))
 
             await browser.close()
 
         assert not errors, f"Page JS errors: {errors}"
         assert not failed_reqs, f"Failed requests: {failed_reqs}"
-        print("[UI-E2E OK] Zero JS/network errors, zero duplicate photos, Catering/Franchise modals & Wasm verified, 5 screenshots saved.")
+        print("[UI-E2E OK] Zero JS/network errors, zero overflow, zero duplicate photos, 3-item menu & Wasm retail bag verified, 6 screenshots saved.")
     finally:
         httpd.shutdown()
 
