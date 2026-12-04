@@ -105,6 +105,10 @@ async def verify() -> None:
             await page.wait_for_timeout(650)
             await page.screenshot(path=str(ART_DIR / "verify_nostalgia_3d.png"))
 
+            await page.locator(".nostalgia-wall").scroll_into_view_if_needed()
+            await page.wait_for_timeout(450)
+            await page.screenshot(path=str(ART_DIR / "verify_nostalgia_wall.png"))
+
             # Scroll to Origigi burgundy/marigold 2026 banner
             await page.locator(".origigi-banner").scroll_into_view_if_needed()
             await page.wait_for_timeout(450)

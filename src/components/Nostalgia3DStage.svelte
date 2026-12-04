@@ -35,8 +35,8 @@
       useGoldLogo: true,
     },
     {
-      bg: '#f6f1e7',
-      band: '#ee4b2b',
+      bg: '#ee4b2b',
+      band: '#f6f1e7',
       text: '#5e0f1d',
       sub: '#0d0d0d',
       badge: '3.2%',
@@ -161,15 +161,27 @@
     const disposables: Array<{ dispose: () => void }> = [];
     const scene = new THREE.Scene();
 
-    const width = Math.max(container.clientWidth, 320);
-    const height = Math.max(container.clientHeight, 440);
+    const containerEl = container;
+    const measureTarget = (containerEl.closest('#nostalgia') as HTMLElement | null) ?? containerEl;
+    const tanHalfFov = Math.tan((42 * Math.PI) / 360);
+
+    function viewBounds(): { w: number; h: number; camZ: number; hw: number; hh: number } {
+      const w = Math.max(measureTarget.clientWidth, 320);
+      const h = Math.max(measureTarget.clientHeight, 440);
+      const camZ = 12.6 * (h / 600);
+      const hh = camZ * tanHalfFov;
+      const hw = hh * (w / h);
+      return { w, h, camZ, hw, hh };
+    }
+
+    const initial = viewBounds();
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-    renderer.setSize(width, height, false);
+    renderer.setSize(initial.w, initial.h, false);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.08;
 
-    const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
-    camera.position.set(0, 0, 12.6);
+    const camera = new THREE.PerspectiveCamera(42, initial.w / initial.h, 0.1, 200);
+    camera.position.set(0, 0, initial.camZ);
 
     const ambient = new THREE.AmbientLight(0xffffff, 1.35);
     scene.add(ambient);
@@ -240,21 +252,17 @@
 
     const bodies: FallingTetra[] = [];
 
-    function halfWidth(): number {
-      const aspect = (container?.clientWidth || 1000) / Math.max(container?.clientHeight || 560, 1);
-      return Math.max(3.6, 5.1 * aspect);
-    }
-
     function spawnTetra(idx: number, fromTop = false) {
       const mat = materials[idx % materials.length];
       const mesh = new THREE.Mesh(baseGeo, mat);
       const scale = 0.88 + Math.random() * 0.36;
       mesh.scale.setScalar(scale);
 
-      const hw = halfWidth() - 1.1;
+      const { hw, hh } = viewBounds();
+      const spreadX = Math.max(1.2, hw - 1.0);
       mesh.position.set(
-        (Math.random() * 2 - 1) * hw,
-        fromTop ? 6.2 + Math.random() * 1.4 : (Math.random() * 2 - 1) * 4.8,
+        (Math.random() * 2 - 1) * spreadX,
+        fromTop ? hh + 1.2 + Math.random() * 1.4 : (Math.random() * 2 - 1) * (hh - 0.8),
         (Math.random() * 2 - 1) * 1.8
       );
       mesh.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI);
@@ -272,12 +280,12 @@
       objectCount = bodies.length;
     }
 
-    for (let i = 0; i < 9; i++) {
+    for (let i = 0; i < 24; i++) {
       spawnTetra(i, false);
     }
 
     dropMoreFn = () => {
-      if (bodies.length >= 16) {
+      if (bodies.length >= 36) {
         const oldest = bodies.shift();
         if (oldest) scene.remove(oldest.mesh);
       }
@@ -286,37 +294,40 @@
 
     const onPointerClick = (e: MouseEvent) => {
       const rect = canvas.getBoundingClientRect();
-      const px = (((e.clientX - rect.left) / rect.width) * 2 - 1) * halfWidth();
-      const py = (-((e.clientY - rect.top) / rect.height) * 2 + 1) * 4.9;
+      const { hw, hh } = viewBounds();
+      const px = (((e.clientX - rect.left) / rect.width) * 2 - 1) * hw;
+      const py = (-((e.clientY - rect.top) / rect.height) * 2 + 1) * hh;
       for (const b of bodies) {
         const dx = b.mesh.position.x - px;
         const dy = b.mesh.position.y - py;
         const dist = Math.hypot(dx, dy) || 0.3;
         if (dist < 4.5) {
           b.vx += (dx / dist) * 0.035;
-          b.vy += 0.025;
-          b.ry += 0.035;
+          b.vy += 0.02;
+          b.ry += 0.03;
         }
       }
     };
     canvas.addEventListener('click', onPointerClick);
 
     const onResize = () => {
-      if (!container) return;
-      const w = Math.max(container.clientWidth, 320);
-      const h = Math.max(container.clientHeight, 440);
+      const { w, h, camZ } = viewBounds();
       camera.aspect = w / h;
+      camera.position.z = camZ;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h, false);
     };
     window.addEventListener('resize', onResize);
+    const resizeObs =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => onResize()) : null;
+    resizeObs?.observe(measureTarget);
 
     let rafId = 0;
     const animate = () => {
       rafId = window.requestAnimationFrame(animate);
       if (!paused) {
-        const hw = halfWidth();
-        const hh = 5.4;
+        const { hw, hh } = viewBounds();
+        const wallX = Math.max(1.0, hw - 0.85);
 
         for (const b of bodies) {
           if (!zeroG) {
@@ -332,25 +343,25 @@
           b.mesh.rotation.y += b.ry;
           b.mesh.rotation.z += b.rz;
 
-          if (b.mesh.position.x > hw - 0.9) {
-            b.mesh.position.x = hw - 0.9;
+          if (b.mesh.position.x > wallX) {
+            b.mesh.position.x = wallX;
             b.vx = -Math.abs(b.vx);
-          } else if (b.mesh.position.x < -hw + 0.9) {
-            b.mesh.position.x = -hw + 0.9;
+          } else if (b.mesh.position.x < -wallX) {
+            b.mesh.position.x = -wallX;
             b.vx = Math.abs(b.vx);
           }
 
-          if (!zeroG && b.mesh.position.y < -hh - 1.2) {
-            b.mesh.position.y = hh + 1.2;
-            b.mesh.position.x = (Math.random() * 2 - 1) * (hw - 1.1);
+          if (!zeroG && b.mesh.position.y < -hh - 1.4) {
+            b.mesh.position.y = hh + 1.4;
+            b.mesh.position.x = (Math.random() * 2 - 1) * wallX;
             b.vy = -(0.01 + Math.random() * 0.009);
           } else if (zeroG) {
-            if (b.mesh.position.y > hh - 1.0) {
-              b.mesh.position.y = hh - 1.0;
-              b.vy = -Math.abs(b.vy) - 0.005;
-            } else if (b.mesh.position.y < -hh + 1.0) {
-              b.mesh.position.y = -hh + 1.0;
-              b.vy = Math.abs(b.vy) + 0.005;
+            if (b.mesh.position.y > hh - 0.9) {
+              b.mesh.position.y = hh - 0.9;
+              b.vy = -Math.abs(b.vy) - 0.004;
+            } else if (b.mesh.position.y < -hh + 0.9) {
+              b.mesh.position.y = -hh + 0.9;
+              b.vy = Math.abs(b.vy) + 0.004;
             }
           }
         }
@@ -365,6 +376,7 @@
       window.cancelAnimationFrame(rafId);
       canvas.removeEventListener('click', onPointerClick);
       window.removeEventListener('resize', onResize);
+      resizeObs?.disconnect();
       dropMoreFn = null;
       for (const d of disposables) {
         d.dispose();
@@ -415,23 +427,25 @@
 
 <style lang="scss">
   .n3d-stage {
-    position: relative;
+    position: static;
     width: 100%;
-    height: clamp(460px, 68vh, 660px);
-    background: radial-gradient(circle at 50% 45%, #ffffff 0%, #f6f1e7 70%, #eadfcd 100%);
+    height: clamp(430px, 60vh, 560px);
+    background: transparent;
     border-top: 2px solid #0d0d0d;
-    border-bottom: 2px solid #0d0d0d;
-    overflow: hidden;
     display: grid;
+    grid-template-rows: 1fr auto;
     place-items: center;
+    pointer-events: none;
 
     &__canvas {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
+      z-index: 1;
       display: block;
       cursor: pointer;
+      pointer-events: auto;
     }
   }
 
@@ -464,9 +478,12 @@
   }
 
   .n3d-hud {
-    position: absolute;
-    bottom: 1rem;
-    inset-inline: 1rem;
+    position: relative;
+    align-self: end;
+    width: 100%;
+    max-width: 1320px;
+    margin-inline: auto;
+    padding: 0 1.25rem 1.15rem;
     z-index: 5;
     display: flex;
     flex-wrap: wrap;

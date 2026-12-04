@@ -108,14 +108,38 @@
 // =========================================================
 // BOLD COLOR-BLOCK & PLASTIC-SHINE NOSTALGIA SLABS (NO PHOTOS)
 // =========================================================
+.nostalgia-section {
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 22%, #ffffff 0%, $color-cream 58%, #eadfcd 100%);
+}
+
 .nostalgia-wall {
-  padding-top: clamp(2.5rem, 4.5vw, 3.75rem);
+  position: relative;
+  z-index: 2;
+  padding-top: clamp(2rem, 3.8vw, 3rem);
+  pointer-events: none;
+
+  .section-header {
+    text-shadow: 0 1px 0 rgba($color-cream, 0.96), 0 0 14px rgba($color-cream, 0.98);
+
+    h2,
+    p {
+      position: relative;
+      z-index: 2;
+    }
+
+    p {
+      background: rgba($color-cream, 0.72);
+      padding: 0.55rem 0.75rem;
+    }
+  }
 }
 
 .yugo-poster-grid {
   display: grid;
   gap: 1.25rem;
   grid-template-columns: 1fr;
+  pointer-events: auto;
 
   @include up(md) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
