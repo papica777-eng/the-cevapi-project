@@ -8,8 +8,7 @@ import WholesaleRetailHub from '../components/WholesaleRetailHub.svelte';
 import {
   BUSINESS,
   CRAFT_BOARD,
-  CRAFT_STORY_PHOTOS,
-  NOSTALGIA_CARDS,
+  NOSTALGIA_SLABS,
   REVIEWS,
   TRADING_HOURS,
 } from '../data/business';
@@ -19,12 +18,12 @@ const normalizedBase = baseUrl.replace(/\/+$/, '');
 const asset = (rel: string) => `${normalizedBase}/${rel.replace(/^\/+/, '')}`;
 
 const MARQUEE_ITEMS = [
-  '1970s–80s YUGOSLAVIAN NOSTALGIA',
-  'K67 MODULAR KIOSK CULTURE',
+  '1970s–80s YUGOSLAVIA NOSTALGIA',
+  'FALLING ORIGIGI TETRA PAK',
+  'PLASTIC SHINE & BOLD COLOURS',
   'QUEEN VICTORIA MARKET · MELBOURNE',
-  'HAND-ROLLED SARAJEVO ĆEVAPI',
   'WHOLESALE & RETAIL DROPPING JANUARY',
-  'ORIGIGI WOOD-FIRED COMING 2026',
+  'ORIGIGI · ORIGINALS ARE MOVING IN.',
 ];
 
 const grillBoardItems = CRAFT_BOARD.filter((item) => item.category === 'Charcoal Grill');
@@ -38,61 +37,36 @@ const sidesAndDrinksItems = CRAFT_BOARD.filter((item) => item.category !== 'Char
     <KineticHero client:load baseUrl={baseUrl} />
 
     <!-- =====================================================
-         01. NOSTALGIA EXPERIENCE (3D STAGE + POSTER ARCHIVE)
+         01. NOSTALGIA (FALLING ORIGIGI 3D TETRA PAK + COLOR SLABS)
          ===================================================== -->
     <section id="nostalgia" class="section-band section-band--cream" style="padding-top:0;">
-      <Nostalgia3DStage client:visible />
+      <Nostalgia3DStage client:visible baseUrl={baseUrl} />
 
-      <div class="container nostalgia-posters">
+      <div class="container nostalgia-wall">
         <div class="section-header section-header--split">
           <div>
             <span class="kicker">01 · NOSTALGIA ARCHIVE · 1967–1986</span>
-            <h2>Selling vintage childhood &amp; Yugoslavian street icons</h2>
+            <h2>Start simple. Bold colours, plastic shine &amp; vintage memory.</h2>
           </div>
           <p>
-            From Saša Mächtig’s modular K67 kiosk to Jugoplastika terrace wire chairs, pyramid
-            Tetra Pak jogurt and golden Adriatic summers—this is the culture behind every somun
-            served in our Melbourne laneway.
+            No generic restaurant clutter—just the shapes, primary pigments and street-kiosk
+            rituals from 1970s Yugoslavia brought straight to Queen Victoria Market.
           </p>
         </div>
 
-        <div class="poster-grid">
-          {NOSTALGIA_CARDS.map((card) => (
-            <article
-              class={`poster-card ${
-                card.span === 'tall'
-                  ? 'poster-card--tall'
-                  : card.span === 'wide'
-                  ? 'poster-card--wide'
-                  : ''
-              }`}
-            >
-              <div
-                class={`poster-card__media ${
-                  card.orientation === 'landscape' ? 'poster-card__media--landscape' : ''
-                }`}
-              >
-                <img
-                  src={asset(card.image)}
-                  alt={card.alt}
-                  width={card.width}
-                  height={card.height}
-                  loading="lazy"
-                />
-                <span class={`poster-card__badge poster-card__badge--${card.accent}`}>
-                  {card.tag}
-                </span>
+        <div class="yugo-poster-grid">
+          {NOSTALGIA_SLABS.map((slab) => (
+            <article class={`yugo-slab yugo-slab--${slab.theme}`}>
+              <div class="yugo-slab__top">
+                <span class="yugo-slab__year">{slab.year}</span>
+                <span class="yugo-slab__code">{slab.code}</span>
               </div>
 
-              <div class="poster-card__body">
-                <div>
-                  <div class="poster-card__meta">
-                    <span>ARCHIVE // {card.year}</span>
-                    <span>MELBOURNE EXPORT</span>
-                  </div>
-                  <h3>{card.title}</h3>
-                </div>
-                <p>{card.copy}</p>
+              <div class="yugo-slab__motif">{slab.motif}</div>
+
+              <div class="yugo-slab__body">
+                <h3>{slab.title}</h3>
+                <p>{slab.copy}</p>
               </div>
             </article>
           ))}
@@ -101,57 +75,30 @@ const sidesAndDrinksItems = CRAFT_BOARD.filter((item) => item.category !== 'Char
     </section>
 
     <!-- =====================================================
-         02. THE ĆEVAPI (MAGMA STORY SPLIT + TEXT-ONLY BOARD)
+         02. THE ĆEVAPI (BURGUNDY + ORANGE STORY & WALK-IN BOARD)
          ===================================================== -->
-    <section id="the-cevapi" class="section-band section-band--magma">
+    <section id="the-cevapi" class="section-band section-band--burgundy">
       <div class="container">
         <div class="craft-split">
           <div class="craft-copy">
-            <div style="display:flex;align-items:center;gap:0.85rem;flex-wrap:wrap;">
-              <img
-                src={asset('images/crest-1964.svg')}
-                alt="The Ćevapi Project Since 1964 Official Emblem"
-                width="48"
-                height="56"
-                style="background:#fbf9f4;padding:4px;border:2px solid #0d0d0d;"
-              />
-              <span class="kicker kicker--ink">02 · THE ĆEVAPI · BAŠČARŠIJA TO QUEEN VIC</span>
-            </div>
-
-            <h2>Hardwood smoke, steamed somun &amp; zero online shortcuts</h2>
+            <span class="kicker">02 · THE ĆEVAPI · BAŠČARŠIJA TO MELBOURNE</span>
+            <h2>Hardwood smoke, steamed somun &amp; zero online queues</h2>
 
             <p>
-              Founded by {BUSINESS.founder}, The Ćevapi Project began on a simple refusal: real
-              charcoal ćevapi cannot be rushed into app-delivery queues or frozen buns. Every morning
-              before Queen Victoria Market opens, we fire Victorian hardwood embers, rest coarse-cut
-              beef for 24 hours, and steam wood-fired somun over live grates beside our yellow
-              Zastava 750 Fićo.
+              Founded by {BUSINESS.founder}. Charcoal doesn’t belong on delivery apps—walk into
+              Dhanga Djeembana Walk beside our ochre Fićo, smell the fire, and eat it straight off
+              the grate.
             </p>
 
             <blockquote class="craft-quote">
               <p>
-                “I’m selling vintage nostalgia—taking people back to their childhood. Walk up to the
-                grill, smell the smoke, pull up a chair and eat it hot off the fire.”
+                “I’m selling vintage nostalgia—taking people back to their childhood. Bold
+                colours, plastic shine, hot coals and zero fake stuff.”
               </p>
               <cite>&mdash; {BUSINESS.founder}, Founder</cite>
             </blockquote>
 
-            <div class="craft-metrics">
-              <div>
-                <strong>1964</strong>
-                <span>Heritage lineage</span>
-              </div>
-              <div>
-                <strong>24H</strong>
-                <span>Rested beef cut</span>
-              </div>
-              <div>
-                <strong>450&deg;C</strong>
-                <span>Hardwood coals</span>
-              </div>
-            </div>
-
-            <div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:0.4rem;">
+            <div style="display:flex;flex-wrap:wrap;gap:0.75rem;margin-top:0.2rem;">
               <a
                 href={BUSINESS.timeoutUrl}
                 target="_blank"
@@ -164,47 +111,49 @@ const sidesAndDrinksItems = CRAFT_BOARD.filter((item) => item.category !== 'Char
                 href={BUSINESS.instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                class="btn btn--ink btn--sm"
+                class="btn btn--amber btn--sm"
               >
                 Follow @thecevapiproject (14K+) &nearr;
               </a>
             </div>
           </div>
 
-          <div class="craft-mosaic">
-            {CRAFT_STORY_PHOTOS.map((photo) => (
-              <figure class="craft-photo">
-                <div class="craft-photo__frame">
-                  <img
-                    src={asset(photo.image)}
-                    alt={photo.alt}
-                    width={photo.width}
-                    height={photo.height}
-                    loading="lazy"
-                  />
-                </div>
-                <figcaption>
-                  <span>{photo.tag}</span>
-                  <strong>{photo.caption}</strong>
-                </figcaption>
-              </figure>
-            ))}
+          <div class="craft-slab-stack">
+            <div class="craft-stat-slab craft-stat-slab--orange">
+              <span>HERITAGE LINEAGE</span>
+              <strong>1964</strong>
+              <p>Sarajevo street craft carried intact to Melbourne CBD.</p>
+            </div>
+            <div class="craft-stat-slab craft-stat-slab--gold">
+              <span>BEEF PREPARATION</span>
+              <strong>24H</strong>
+              <p>Coarse-ground Victorian &amp; Wagyu beef rested cold before coals.</p>
+            </div>
+            <div class="craft-stat-slab craft-stat-slab--cream">
+              <span>LIVE FIRE GRATE</span>
+              <strong>450&deg;C</strong>
+              <p>Victorian hardwood embers &amp; steam-blistered somun daily.</p>
+            </div>
+            <div class="craft-stat-slab craft-stat-slab--ink">
+              <span>ORDERING POLICY</span>
+              <strong>0 APPS</strong>
+              <p>Walk-in charcoal service only. No online hot-food queues.</p>
+            </div>
           </div>
         </div>
 
-        <!-- TEXT-ONLY IN-VENUE GRILL BOARD (NO ONLINE ORDERING / NO FOOD THUMBNAILS) -->
+        <!-- TEXT-ONLY IN-VENUE GRILL BOARD -->
         <div class="grill-board-wrap">
           <div class="grill-board-head">
             <div>
-              <span class="kicker kicker--ink" style="margin-bottom:0.65rem;">
+              <span class="kicker kicker--burgundy" style="margin-bottom:0.65rem;">
                 IN-VENUE CHARCOAL BOARD · WALK-IN ONLY
               </span>
               <h3>What Hits The Grate Today</h3>
             </div>
             <p class="grill-board-head__note">
-              <strong>No online hot-food ordering here.</strong> Charcoal doesn’t rush for digital
-              queues—come to Dhanga Djeembana Walk for hot grill service, or shop packaged pantry
-              drops below.
+              <strong>No online hot-food ordering here.</strong> Visit us on Dhanga Djeembana Walk
+              for hot charcoal service, or shop packaged pantry drops below.
             </p>
           </div>
 
@@ -278,8 +227,7 @@ const sidesAndDrinksItems = CRAFT_BOARD.filter((item) => item.category !== 'Char
               <span class="kicker" style="margin-bottom:0.75rem;">QUEEN VICTORIA MARKET · MELBOURNE</span>
               <h3>Laneway Grill Hours</h3>
               <p style="margin:0.5rem 0 0.9rem;font-size:0.92rem;color:#222220;">
-                Walk right in beside the yellow Zastava 750 Fićo—no bookings required for The Ćevapi
-                Project laneway terrace.
+                Walk right in beside the yellow Zastava 750 Fićo—no bookings required.
               </p>
               <LiveStatusBar client:load />
             </div>
@@ -298,7 +246,7 @@ const sidesAndDrinksItems = CRAFT_BOARD.filter((item) => item.category !== 'Char
 
           <div class="visit-card">
             <div>
-              <span class="kicker kicker--cobalt" style="margin-bottom:0.75rem;">FIND THE FIĆO</span>
+              <span class="kicker kicker--burgundy" style="margin-bottom:0.75rem;">FIND THE FIĆO</span>
               <h3>{BUSINESS.address}</h3>
               <p class="mono" style="margin:0.45rem 0 0;font-size:0.78rem;color:#525049;">
                 {BUSINESS.plusCode} · {BUSINESS.precinct}
@@ -309,12 +257,12 @@ const sidesAndDrinksItems = CRAFT_BOARD.filter((item) => item.category !== 'Char
               <strong class="mono" style="font-size:0.78rem;text-transform:uppercase;">
                 DIRECT KITCHEN &amp; TRADE DESK
               </strong>
-              <a href={`mailto:${BUSINESS.email}`} class="mono" style="font-size:0.92rem;font-weight:700;color:#c9361a;">
+              <a href={`mailto:${BUSINESS.email}`} class="mono" style="font-size:0.92rem;font-weight:700;color:#5e0f1d;">
                 {BUSINESS.email}
               </a>
               <span style="font-size:0.85rem;color:#222220;">
-                Tucked off Queen Victoria Market on Dhanga Djeembana Walk—look for hardwood charcoal
-                smoke and the yellow Zastava 750.
+                Tucked off Queen Victoria Market on Dhanga Djeembana Walk—look for charcoal smoke
+                and the ochre Zastava 750.
               </span>
             </div>
 
@@ -347,35 +295,76 @@ const sidesAndDrinksItems = CRAFT_BOARD.filter((item) => item.category !== 'Char
           </div>
         </div>
 
-        <!-- ORIGIGI 2026 SEPARATE BUSINESS CALLOUT -->
+        <!-- AUTHENTIC BURGUNDY & MARIGOLD ORIGIGI 2026 WALL BANNER (EXACT PDF VECTORS) -->
         <aside class="origigi-banner" aria-label="Origigi 2026 Upcoming Venue">
-          <div>
-            <span class="kicker kicker--magma" style="margin-bottom:0.7rem;">
-              SEPARATE 2026 VENUE · WOOD-FIRED EVERYTHING
-            </span>
-            <h3>ORIGIGI &mdash; Wood-Fired Burgers, Online Ordering &amp; Bookings (2026)</h3>
-            <p>
-              Looking for online food ordering, delivery or seated dinner reservations? That belongs
-              to Goran’s upcoming 2026 restaurant <strong>Origigi</strong>—wood-fired burgers and
-              wood-fired everything.
+          <div class="origigi-banner__main">
+            <div>
+              <span class="kicker" style="margin-bottom:0.95rem;">
+                2026 SEPARATE VENUE · ONLINE ORDERING &amp; BOOKINGS
+              </span>
+              <img
+                src={asset('images/origigi-wordmark.svg')}
+                alt="ORIGIGI"
+                width="1322"
+                height="308"
+                class="origigi-banner__logo-img"
+              />
+              <img
+                src={asset('images/origigi-slogan.svg')}
+                alt="ORIGINALS ARE MOVING IN."
+                width="755"
+                height="48"
+                class="origigi-banner__slogan-img"
+              />
+              <span class="sr-only">ORIGINALS ARE MOVING IN.</span>
+            </div>
+
+            <p class="origigi-banner__desc">
+              Looking for wood-fired burgers, online food ordering or seated bookings? That belongs
+              to Goran’s new 2026 venue <strong>origigi.com.au</strong>.
             </p>
+
+            <div class="origigi-banner__bar">
+              <div style="display:flex;align-items:center;gap:0.85rem;flex-wrap:wrap;">
+                <img
+                  src={asset('images/origigi-wdfrd.svg')}
+                  alt="WDFRD"
+                  width="234"
+                  height="58"
+                  class="origigi-banner__wdfrd-img"
+                />
+                <span class="sr-only">WDFRD</span>
+                <span class="mono" style="font-size:0.84rem;color:#f4a917;font-weight:700;">
+                  @ORIGIGISTREET
+                </span>
+              </div>
+              <a
+                href={BUSINESS.origigiUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn btn--amber"
+              >
+                origigi.com.au &nearr;
+              </a>
+            </div>
           </div>
-          <div class="origigi-banner__cta">
-            <a
-              href={BUSINESS.origigiUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              class="btn btn--amber"
-            >
-              Visit origigi.com.au &nearr;
-            </a>
+
+          <div class="origigi-banner__paper">
+            <img
+              src={asset('images/origigi-grease-paper.webp')}
+              alt="Origigi burgundy and marigold op-art wave grease paper wrap pattern"
+              width="738"
+              height="1600"
+              loading="lazy"
+            />
+            <span class="origigi-banner__paper-badge">ORIGIGI · GREASE PAPER</span>
           </div>
         </aside>
       </div>
     </section>
 
     <!-- =====================================================
-         03. WHOLESALE & RETAIL (JAN PACKAGED DROP + MERCH)
+         03. WHOLESALE & RETAIL (JAN PACKAGED DROP + LOGO TEE)
          ===================================================== -->
     <section id="retail" class="section-band section-band--cream">
       <div class="container">
@@ -385,13 +374,13 @@ const sidesAndDrinksItems = CRAFT_BOARD.filter((item) => item.category !== 'Char
             <h2>Take Origigi pantry &amp; merch home</h2>
           </div>
           <p>
-            Packaged kajmak tubs, hardwood-roasted ajvar jars, home-grill boxes, suho meso and
-            limited Buraz streetwear—available for January retail pre-order, wholesale deli
-            stockists or <strong>Franchise Me Baby</strong> K67 pop-up enquiries.
+            Packaged kajmak tubs, hardwood-roasted ajvar jars, home-grill boxes and the
+            <strong>thecevapiproject</strong> Tee—available for January retail pre-order, wholesale
+            delis or <strong>Franchise Me Baby</strong> K67 pop-up enquiries.
           </p>
         </div>
 
-        <WholesaleRetailHub client:visible baseUrl={baseUrl} />
+        <WholesaleRetailHub client:visible />
       </div>
     </section>
   </main>
@@ -408,21 +397,27 @@ const sidesAndDrinksItems = CRAFT_BOARD.filter((item) => item.category !== 'Char
     <div class="container">
       <div class="footer-body">
         <div class="footer-col">
-          <h4>THE ĆEVAPI PROJECT · EST. 1964</h4>
+          <img
+            src={asset('images/thecevapiproject-yugo-logo.svg')}
+            alt="thecevapiproject"
+            width="220"
+            height="34"
+            style="width:min(220px,68vw);height:auto;margin-bottom:0.85rem;"
+          />
           <p>
-            1970s–80s Balkan street nostalgia, Sarajevo charcoal ćevapi craft and Origigi
-            Wholesale/Retail pantry drops from Queen Victoria Market, Melbourne.
+            1970s–80s Balkan street nostalgia, bold colours, plastic shine and Origigi
+            Wholesale/Retail pantry drops from Melbourne.
           </p>
         </div>
 
         <div class="footer-col">
           <h4>Navigate</h4>
           <div class="footer-links">
-            <a href="#nostalgia">01 / Nostalgia Archive &amp; 3D Stage</a>
+            <a href="#nostalgia">01 / Nostalgia &amp; Falling 3D Tetra Pak</a>
             <a href="#the-cevapi">02 / The Ćevapi &amp; Grill Board</a>
             <a href="#retail">03 / Wholesale &amp; Retail</a>
             <a href={BUSINESS.origigiUrl} target="_blank" rel="noopener noreferrer">
-              Origigi (2026 Wood-Fired Venue) &nearr;
+              Origigi (2026 Wood-Fired) &nearr;
             </a>
           </div>
         </div>

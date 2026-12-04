@@ -1,139 +1,90 @@
 <script lang="ts">
-  import { HERO_SLIDES } from '../data/business';
+  import YugoWordmark from './YugoWordmark.svelte';
 
   let { baseUrl = '/' }: { baseUrl?: string } = $props();
 
   const normalizedBase = $derived(baseUrl.replace(/\/+$/, ''));
   const asset = (rel: string) => `${normalizedBase}/${rel.replace(/^\/+/, '')}`;
 
-  let activeIndex = $state(0);
-  let paused = $state(false);
-  let reducedMotion = $state(false);
+  let videoPaused = $state(false);
+  let videoEl = $state<HTMLVideoElement | null>(null);
 
-  const activeSlide = $derived(HERO_SLIDES[activeIndex] ?? HERO_SLIDES[0]);
-
-  $effect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    reducedMotion = mq.matches;
-    if (mq.matches) {
-      paused = true;
+  function toggleVideo() {
+    if (!videoEl) return;
+    if (videoEl.paused) {
+      videoEl.play().catch(() => {});
+      videoPaused = false;
+    } else {
+      videoEl.pause();
+      videoPaused = true;
     }
-
-    const id = window.setInterval(() => {
-      if (!paused && !reducedMotion) {
-        activeIndex = (activeIndex + 1) % HERO_SLIDES.length;
-      }
-    }, 2400);
-
-    return () => window.clearInterval(id);
-  });
-
-  function togglePlayback() {
-    paused = !paused;
-  }
-
-  function selectSlide(idx: number) {
-    activeIndex = idx;
-    paused = true;
   }
 </script>
 
-<section class="k-hero paper-grain" id="top">
-  <!-- Magma-style Top Announcement Ticker -->
+<section class="k-hero" id="top">
   <div class="k-hero__ticker">
-    <div class="k-hero__ticker-inner container">
-      <span class="mono">RETAIL &amp; WHOLESALE DROPPING JANUARY · QUEEN VICTORIA MARKET · ORIGIGI WOOD-FIRED COMING 2026</span>
+    <div class="container">
+      <span class="mono">RETAIL &amp; WHOLESALE DROPPING JANUARY · QUEEN VICTORIA MARKET · ORIGIGI COMING 2026</span>
     </div>
   </div>
 
-  <!-- Full-bleed Kinetic Cycling Visual Stage (only active slide mounted -> zero duplicate DOM images) -->
+  <!-- Kinetic 3D Flying Nostalgia Video Ambient Layer -->
   <div class="k-hero__backdrop" aria-hidden="true">
-    {#key activeSlide.id}
-      {#if activeSlide.type === 'video'}
-        <video
-          autoplay
-          muted
-          loop
-          playsinline
-          preload="auto"
-          poster={activeSlide.poster ? asset(activeSlide.poster) : undefined}
-          class="k-hero__media"
-        >
-          <source src={asset(activeSlide.src)} type="video/mp4" />
-        </video>
-      {:else}
-        <img
-          src={asset(activeSlide.src)}
-          alt=""
-          width={activeSlide.width}
-          height={activeSlide.height}
-          class="k-hero__media"
-        />
-      {/if}
-    {/key}
-    <div class="k-hero__scrim"></div>
+    <video
+      bind:this={videoEl}
+      autoplay
+      muted
+      loop
+      playsinline
+      preload="auto"
+      poster={asset('images/smoke-embers-bg.webp')}
+      class="k-hero__video"
+    >
+      <source src={asset('media/hero-nostalgia-kinetic.mp4')} type="video/mp4" />
+    </video>
+    <div class="k-hero__tint"></div>
   </div>
 
-  <!-- Centered Pizzeria Magma Portrait Showcase + Oversized Display Type -->
   <div class="container k-hero__stage">
     <div class="k-hero__top-meta">
-      <span class="kicker kicker--ink">{activeSlide.kicker}</span>
-      <div class="k-hero__controls">
-        <button type="button" class="k-hero__ctrl-btn" onclick={togglePlayback}>
-          {paused ? 'PLAY REEL ▶' : 'PAUSE REEL ❚❚'}
-        </button>
-      </div>
+      <span class="kicker">MELBOURNE · EST. 1964 · NO SHORTCUTS</span>
+
+      <button type="button" class="k-hero__ctrl-btn" onclick={toggleVideo}>
+        {videoPaused ? 'PLAY MOTION ▶' : 'PAUSE MOTION ❚❚'}
+      </button>
     </div>
 
+    <!-- Clean Central Plastic-Shine Burgundy Emblem Placard -->
     <div class="k-hero__centerpiece">
-      <div class="k-hero__portrait-frame">
-        <video
-          autoplay
-          muted
-          loop
-          playsinline
-          preload="auto"
-          poster={asset('images/hero-cevapi-real.webp')}
-          class="k-hero__portrait-video"
-        >
-          <source src={asset('media/terrace-jugoplastika-grill.mp4')} type="video/mp4" />
-        </video>
-        <div class="k-hero__portrait-tint" aria-hidden="true"></div>
-      </div>
+      <div class="k-hero__placard plastic-shine">
+        <div class="k-hero__placard-top mono">
+          <span>VINTAGE YUGOSLAVIA</span>
+          <span>SINCE 1964</span>
+        </div>
 
-      <div class="k-hero__headline-wrap">
-        <p class="k-hero__super mono">MELBOURNE · EST. 1964 · VINTAGE BALKAN NOSTALGIA</p>
-        <h1 class="k-hero__title">
-          THE ĆEVAPI<br />
-          <span>PROJECT</span>
+        <div class="k-hero__yugo-wrap">
+          <YugoWordmark maskId="hero-yugo" color="#f4a917" label="thecevapiproject" />
+        </div>
+
+        <h1 class="k-hero__headline">
+          BOLD COLOURS.<br />
+          <span>PLASTIC SHINE.</span><br />
+          CHARCOAL CRAFT.
         </h1>
-        <p class="k-hero__caption">{activeSlide.caption}</p>
+
+        <p class="k-hero__sub mono">
+          1970s–80s street nostalgia, falling ORIGIGI Tetra Pak &amp; January pantry drops.
+        </p>
       </div>
     </div>
 
-    <!-- Bottom Navigation Pills & Rapid Reel Pips (No Hot-Food Ordering CTAs) -->
     <div class="k-hero__bottom">
       <div class="k-hero__anchors">
         <a href="#nostalgia" class="btn btn--amber btn--sm">01 NOSTALGIA &darr;</a>
         <a href="#the-cevapi" class="btn btn--cream btn--sm">02 THE ĆEVAPI &darr;</a>
         <a href="#retail" class="btn btn--magma btn--sm">03 WHOLESALE / RETAIL &darr;</a>
       </div>
-
-      <div class="k-hero__pips" role="tablist" aria-label="Kinetic hero frames">
-        {#each HERO_SLIDES as slide, i}
-          <button
-            type="button"
-            role="tab"
-            aria-selected={i === activeIndex}
-            aria-label={`Show frame ${i + 1}: ${slide.kicker}`}
-            class="k-hero__pip"
-            class:is-active={i === activeIndex}
-            onclick={() => selectSlide(i)}
-          >
-            0{i + 1}
-          </button>
-        {/each}
-      </div>
+      <span class="mono k-hero__coord">15 DHANGA DJEEMBANA WALK · MELBOURNE</span>
     </div>
   </div>
 </section>
@@ -142,8 +93,8 @@
   .k-hero {
     position: relative;
     min-height: 100svh;
-    background: #0d0d0d;
-    color: #f6f1e7;
+    background: #5e0f1d;
+    color: #fbf9f4;
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -153,7 +104,7 @@
       position: relative;
       z-index: 12;
       margin-top: 4.35rem;
-      background: #ff9f1c;
+      background: #f4a917;
       color: #0d0d0d;
       border-top: 2px solid #0d0d0d;
       border-bottom: 2px solid #0d0d0d;
@@ -174,19 +125,23 @@
       z-index: 1;
     }
 
-    &__media {
+    &__video {
+      position: relative;
+      z-index: 1;
       width: 100%;
       height: 100%;
       object-fit: cover;
-      filter: contrast(1.08) saturate(1.12);
+      opacity: 0.44;
+      mix-blend-mode: screen;
     }
 
-    &__scrim {
+    &__tint {
       position: absolute;
       inset: 0;
+      z-index: 2;
       background:
-        radial-gradient(circle at 50% 48%, rgba(238, 75, 43, 0.24), rgba(13, 13, 13, 0.72)),
-        linear-gradient(180deg, rgba(13, 13, 13, 0.62) 0%, rgba(13, 13, 13, 0.35) 50%, rgba(13, 13, 13, 0.85) 100%);
+        radial-gradient(circle at 50% 42%, rgba(238, 75, 43, 0.2), transparent 62%),
+        linear-gradient(180deg, rgba(94, 15, 29, 0.46) 0%, rgba(13, 13, 13, 0.56) 100%);
     }
 
     &__stage {
@@ -196,8 +151,8 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 1.5rem;
-      padding: 1.35rem 0 2rem;
+      gap: 1.35rem;
+      padding: 1.25rem 0 1.85rem;
     }
 
     &__top-meta {
@@ -210,94 +165,86 @@
 
     &__ctrl-btn {
       font-family: 'IBM Plex Mono', monospace;
-      font-size: 0.7rem;
+      font-size: 0.68rem;
       font-weight: 700;
       letter-spacing: 0.1em;
       background: #fbf9f4;
       color: #0d0d0d;
       border: 2px solid #0d0d0d;
-      box-shadow: 2px 2px 0 #0d0d0d;
-      padding: 0.38rem 0.75rem;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 2px 2px 0 #0d0d0d;
+      padding: 0.38rem 0.72rem;
       cursor: pointer;
 
       &:hover {
-        background: #f7c948;
+        background: #f4a917;
       }
     }
 
     &__centerpiece {
-      position: relative;
       display: grid;
       place-items: center;
-      min-height: clamp(320px, 54vh, 520px);
+      padding: 0.5rem 0;
     }
 
-    &__portrait-frame {
-      position: relative;
-      width: min(72vw, 340px);
-      aspect-ratio: 3 / 4;
-      border: 3px solid #fbf9f4;
-      box-shadow: 10px 10px 0 #ee4b2b, -6px -6px 0 #f7c948;
-      overflow: hidden;
-      background: #0d0d0d;
-    }
-
-    &__portrait-video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    &__portrait-tint {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(180deg, rgba(13, 13, 13, 0.12), rgba(13, 13, 13, 0.56));
-    }
-
-    &__headline-wrap {
-      position: relative;
-      z-index: 3;
+    &__placard {
+      width: min(100%, 880px);
+      background: linear-gradient(148deg, #741527 0%, #5e0f1d 55%, #ee4b2b 135%);
+      border: 3px solid #0d0d0d;
+      box-shadow:
+        inset 0 2px 0 rgba(255, 255, 255, 0.42),
+        10px 10px 0 #0d0d0d;
+      padding: clamp(1.35rem, 4vw, 3rem);
+      display: grid;
+      gap: clamp(1rem, 2.5vw, 1.65rem);
       text-align: center;
-      margin-top: clamp(-180px, -18vh, -95px);
-      padding-inline: 0.5rem;
-      max-width: 100%;
     }
 
-    &__super {
-      display: inline-block;
-      margin: 0 0 0.65rem;
-      padding: 0.28rem 0.72rem;
-      background: #0d0d0d;
-      color: #f7c948;
-      border: 1.5px solid #f7c948;
-      font-size: 0.68rem;
+    &__placard-top {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.7rem;
       font-weight: 700;
-      letter-spacing: 0.16em;
+      letter-spacing: 0.14em;
+      color: #f4a917;
+      border-bottom: 1.5px solid rgba(251, 249, 244, 0.28);
+      padding-bottom: 0.65rem;
     }
 
-    &__title {
+    &__yugo-wrap {
+      position: relative;
+      z-index: 2;
+      width: min(100%, 720px);
+      margin-inline: auto;
+      padding: 0.35rem 0;
+    }
+
+    &__headline {
+      position: relative;
+      z-index: 2;
       font-family: 'Syne', sans-serif;
       font-weight: 800;
-      font-size: clamp(2.1rem, 8.2vw, 7.2rem);
-      line-height: 0.9;
-      letter-spacing: -0.04em;
+      font-size: clamp(1.75rem, 4.8vw, 3.85rem);
+      line-height: 0.94;
+      letter-spacing: -0.03em;
       color: #f6f1e7;
-      text-shadow: 4px 4px 0 #0d0d0d;
+      text-shadow: 3px 3px 0 rgba(13, 13, 13, 0.45);
 
       span {
-        color: #ff8fab;
+        color: #f4a917;
       }
     }
 
-    &__caption {
-      margin: 0.8rem auto 0;
-      max-width: 46ch;
-      font-size: 0.96rem;
-      font-weight: 500;
-      color: #fbf9f4;
-      background: rgba(13, 13, 13, 0.78);
-      padding: 0.35rem 0.75rem;
-      border: 1px solid rgba(251, 249, 244, 0.28);
+    &__sub {
+      position: relative;
+      z-index: 2;
+      margin: 0 auto;
+      max-width: 52ch;
+      font-size: clamp(0.76rem, 1.3vw, 0.88rem);
+      color: rgba(246, 241, 231, 0.94);
     }
 
     &__bottom {
@@ -305,36 +252,23 @@
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 1rem;
+      gap: 0.9rem;
     }
 
     &__anchors {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.6rem;
+      gap: 0.58rem;
     }
 
-    &__pips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.35rem;
-    }
-
-    &__pip {
-      font-family: 'IBM Plex Mono', monospace;
+    &__coord {
       font-size: 0.7rem;
       font-weight: 700;
-      padding: 0.32rem 0.52rem;
-      background: rgba(13, 13, 13, 0.82);
-      color: #f6f1e7;
-      border: 1.5px solid rgba(246, 241, 231, 0.45);
-      cursor: pointer;
-
-      &.is-active {
-        background: #f7c948;
-        color: #0d0d0d;
-        border-color: #0d0d0d;
-      }
+      letter-spacing: 0.12em;
+      background: #0d0d0d;
+      color: #f4a917;
+      padding: 0.34rem 0.68rem;
+      border: 1.5px solid rgba(251, 249, 244, 0.35);
     }
   }
 </style>

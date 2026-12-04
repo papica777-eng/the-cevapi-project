@@ -1,36 +1,17 @@
 <script lang="ts">
   import { BUSINESS } from '../data/business';
+  import YugoWordmark from './YugoWordmark.svelte';
 
   let menuOpen = $state(false);
   let bagCount = $state(0);
-  let glyphIndex = $state(0);
-  let reducedMotion = $state(false);
-
-  const GLYPH_NAMES = [
-    'K67 Shell',
-    'Adriatic Sunburst',
-    'Checkerboard',
-    'Balkan Zigzag',
-    'Dot Matrix',
-  ] as const;
 
   const MENU_ITEMS = [
-    { num: '01', label: 'NOSTALGIA', href: '#nostalgia', note: 'K67 · Cockta · Jugoplastika · 1970s–80s' },
-    { num: '02', label: 'THE ĆEVAPI', href: '#the-cevapi', note: 'Craft Story · In-Venue Grill Board · Queen Vic' },
-    { num: '03', label: 'WHOLESALE / RETAIL', href: '#retail', note: 'Jan Pantry Drop · Merch · Stockist Trade' },
+    { num: '01', label: 'NOSTALGIA', href: '#nostalgia', note: 'Falling Origigi Tetra Pak · Plastic Shine · 1967–1986' },
+    { num: '02', label: 'THE ĆEVAPI', href: '#the-cevapi', note: 'Craft Story · Walk-In Grill Board · Origigi 2026' },
+    { num: '03', label: 'WHOLESALE / RETAIL', href: '#retail', note: 'Jan Pantry Drop · Tee Edition · Trade Cases' },
   ] as const;
 
   $effect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    reducedMotion = mq.matches;
-
-    let timerId: number | undefined;
-    if (!mq.matches) {
-      timerId = window.setInterval(() => {
-        glyphIndex = (glyphIndex + 1) % GLYPH_NAMES.length;
-      }, 650);
-    }
-
     const onBagCount = (e: Event) => {
       const detail = (e as CustomEvent<{ count?: number }>).detail;
       if (typeof detail?.count === 'number') {
@@ -38,21 +19,9 @@
       }
     };
 
-    const onMotionChange = (e: MediaQueryListEvent) => {
-      reducedMotion = e.matches;
-      if (e.matches && timerId !== undefined) {
-        window.clearInterval(timerId);
-        timerId = undefined;
-      }
-    };
-
     window.addEventListener('cevapi:bag-count', onBagCount);
-    mq.addEventListener('change', onMotionChange);
-
     return () => {
-      if (timerId !== undefined) window.clearInterval(timerId);
       window.removeEventListener('cevapi:bag-count', onBagCount);
-      mq.removeEventListener('change', onMotionChange);
     };
   });
 
@@ -80,50 +49,16 @@
 
 <header class="k-header">
   <div class="container k-header__inner">
-    <a href="#top" class="k-logo" aria-label="The Ćevapi Project — Home">
-      <span class="k-logo__glyph" aria-hidden="true" data-variant={glyphIndex}>
-        {#if glyphIndex === 0}
-          <svg viewBox="0 0 36 36" width="32" height="32">
-            <rect x="2" y="2" width="32" height="32" rx="8" fill="#ee4b2b" stroke="#0d0d0d" stroke-width="2.5" />
-            <rect x="8" y="9" width="20" height="12" rx="3" fill="#0d0d0d" />
-            <circle cx="13" cy="26" r="2.2" fill="#f7c948" />
-            <circle cx="23" cy="26" r="2.2" fill="#f7c948" />
-          </svg>
-        {:else if glyphIndex === 1}
-          <svg viewBox="0 0 36 36" width="32" height="32">
-            <rect x="2" y="2" width="32" height="32" fill="#f7c948" stroke="#0d0d0d" stroke-width="2.5" />
-            <circle cx="18" cy="18" r="7" fill="#ee4b2b" stroke="#0d0d0d" stroke-width="2" />
-            <path d="M18 4V8M18 28V32M4 18H8M28 18H32M8 8L11 11M25 25L28 28M28 8L25 11M11 25L8 28" stroke="#0d0d0d" stroke-width="2.2" stroke-linecap="square" />
-          </svg>
-        {:else if glyphIndex === 2}
-          <svg viewBox="0 0 36 36" width="32" height="32">
-            <rect x="2" y="2" width="32" height="32" fill="#fbf9f4" stroke="#0d0d0d" stroke-width="2.5" />
-            <rect x="4" y="4" width="14" height="14" fill="#0d0d0d" />
-            <rect x="18" y="18" width="14" height="14" fill="#0d0d0d" />
-            <rect x="18" y="4" width="14" height="14" fill="#2448e8" />
-            <rect x="4" y="18" width="14" height="14" fill="#ee4b2b" />
-          </svg>
-        {:else if glyphIndex === 3}
-          <svg viewBox="0 0 36 36" width="32" height="32">
-            <rect x="2" y="2" width="32" height="32" fill="#2448e8" stroke="#0d0d0d" stroke-width="2.5" />
-            <polyline points="6,13 12,8 18,13 24,8 30,13" fill="none" stroke="#f7c948" stroke-width="3" stroke-linecap="square" />
-            <polyline points="6,25 12,20 18,25 24,20 30,25" fill="none" stroke="#fbf9f4" stroke-width="3" stroke-linecap="square" />
-          </svg>
-        {:else}
-          <svg viewBox="0 0 36 36" width="32" height="32">
-            <rect x="2" y="2" width="32" height="32" fill="#0d0d0d" stroke="#0d0d0d" stroke-width="2.5" />
-            <circle cx="11" cy="11" r="3.5" fill="#ee4b2b" />
-            <circle cx="25" cy="11" r="3.5" fill="#f7c948" />
-            <circle cx="18" cy="18" r="3.5" fill="#fbf9f4" />
-            <circle cx="11" cy="25" r="3.5" fill="#2448e8" />
-            <circle cx="25" cy="25" r="3.5" fill="#ff9f1c" />
-          </svg>
-        {/if}
-      </span>
-      <span class="k-logo__word">
-        <strong>ĆEVAPI</strong>
-        <small>EST. 1964</small>
-      </span>
+    <a href="#top" class="k-logo" aria-label="thecevapiproject — Home">
+      <div class="k-logo__mark">
+        <YugoWordmark
+          maskId="header-yugo"
+          color="currentColor"
+          label="thecevapiproject"
+          outerStroke={15.0}
+          innerStroke={4.8}
+        />
+      </div>
     </a>
 
     <div class="k-header__actions">
@@ -163,7 +98,9 @@
   >
     <div class="container k-overlay__wrap">
       <div class="k-overlay__top">
-        <span class="mono">THE ĆEVAPI PROJECT · {reducedMotion ? 'STATIC MODE' : 'MELBOURNE CBD'}</span>
+        <div class="k-overlay__brand">
+          <YugoWordmark maskId="drawer-yugo" color="#fbf9f4" label="thecevapiproject" />
+        </div>
         <button type="button" class="k-overlay__close" onclick={closeMenu} aria-label="Close navigation menu">
           × CLOSE
         </button>
@@ -181,7 +118,7 @@
 
       <div class="k-overlay__foot">
         <div>
-          <span class="mono k-overlay__label">VISIT LANEWAY</span>
+          <span class="mono k-overlay__label">QUEEN VICTORIA MARKET</span>
           <strong>{BUSINESS.address}</strong>
         </div>
         <div class="k-overlay__channels">
@@ -221,6 +158,7 @@
       align-items: center;
       gap: 0.55rem;
       pointer-events: auto;
+      flex-shrink: 0;
     }
   }
 
@@ -228,44 +166,32 @@
     pointer-events: auto;
     display: inline-flex;
     align-items: center;
-    gap: 0.6rem;
     background: #fbf9f4;
     color: #0d0d0d;
     border: 2px solid #0d0d0d;
-    box-shadow: 3px 3px 0 #0d0d0d;
-    padding: 0.3rem 0.72rem 0.3rem 0.38rem;
-    transition: transform 0.15s ease;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.7), 3px 3px 0 #0d0d0d;
+    padding: 0.32rem 0.85rem;
+    min-width: 0;
+    max-width: clamp(194px, 50vw, 286px);
+    transition: transform 0.15s ease, background-color 0.15s ease, color 0.15s ease;
 
     &:hover {
       transform: translate(-1px, -1px);
+      background: #5e0f1d;
+      color: #f4a917;
     }
 
-    &__glyph {
-      width: 32px;
-      height: 32px;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
+    @media (max-width: 440px) {
+      max-width: 172px;
+      padding: 0.24rem 0.52rem;
     }
 
-    &__word {
-      display: grid;
-      line-height: 1;
+    &__mark {
+      width: clamp(178px, 44vw, 260px);
+      display: block;
 
-      strong {
-        font-family: 'Syne', sans-serif;
-        font-weight: 800;
-        font-size: 0.96rem;
-        letter-spacing: 0.04em;
-      }
-
-      small {
-        font-family: 'IBM Plex Mono', monospace;
-        font-size: 0.6rem;
-        font-weight: 600;
-        letter-spacing: 0.14em;
-        color: #525049;
-        margin-top: 2px;
+      @media (max-width: 440px) {
+        width: 156px;
       }
     }
   }
@@ -274,30 +200,35 @@
   .k-menu-btn {
     display: inline-flex;
     align-items: center;
-    gap: 0.45rem;
+    gap: 0.42rem;
     font-family: 'IBM Plex Mono', monospace;
     font-size: 0.75rem;
     font-weight: 700;
     letter-spacing: 0.1em;
     border: 2px solid #0d0d0d;
-    box-shadow: 3px 3px 0 #0d0d0d;
-    padding: 0.48rem 0.78rem;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 3px 3px 0 #0d0d0d;
+    padding: 0.48rem 0.76rem;
     cursor: pointer;
     transition: background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
 
     &:hover {
       transform: translate(-1px, -1px);
     }
+
+    @media (max-width: 420px) {
+      padding: 0.44rem 0.58rem;
+      font-size: 0.7rem;
+    }
   }
 
   .k-bag-btn {
-    background: #f7c948;
+    background: #f4a917;
     color: #0d0d0d;
 
     &__count {
       background: #0d0d0d;
       color: #fbf9f4;
-      padding: 0.05rem 0.42rem;
+      padding: 0.05rem 0.4rem;
       min-width: 20px;
       text-align: center;
     }
@@ -345,9 +276,10 @@
       gap: 1rem;
       padding-bottom: 1rem;
       border-bottom: 1px solid rgba(246, 241, 231, 0.22);
-      font-size: 0.74rem;
-      letter-spacing: 0.12em;
-      color: #f7c948;
+    }
+
+    &__brand {
+      width: min(260px, 58vw);
     }
 
     &__close {
@@ -361,7 +293,7 @@
       cursor: pointer;
 
       &:hover {
-        background: #f7c948;
+        background: #f4a917;
         color: #0d0d0d;
       }
     }
@@ -380,10 +312,10 @@
 
       &:hover {
         padding-left: 1.1rem;
-        color: #ee4b2b;
+        color: #f4a917;
 
         .k-overlay__num {
-          color: #f7c948;
+          color: #ee4b2b;
         }
       }
 
@@ -397,7 +329,7 @@
       font-family: 'IBM Plex Mono', monospace;
       font-size: 0.88rem;
       font-weight: 700;
-      color: #ff9f1c;
+      color: #f4a917;
     }
 
     &__title {
@@ -432,7 +364,7 @@
 
     &__label {
       font-size: 0.68rem;
-      color: #ff9f1c;
+      color: #f4a917;
       letter-spacing: 0.14em;
     }
 
@@ -448,21 +380,20 @@
         border: 1px solid rgba(246, 241, 231, 0.35);
 
         &:hover {
-          border-color: #f7c948;
-          color: #f7c948;
+          border-color: #f4a917;
+          color: #f4a917;
         }
       }
 
       .origigi-pill {
-        background: #f7c948;
-        color: #0d0d0d;
-        border-color: #f7c948;
+        background: #5e0f1d;
+        color: #f4a917;
+        border-color: #f4a917;
         font-weight: 700;
 
         &:hover {
-          background: #ee4b2b;
-          border-color: #ee4b2b;
-          color: #fbf9f4;
+          background: #f4a917;
+          color: #5e0f1d;
         }
       }
     }

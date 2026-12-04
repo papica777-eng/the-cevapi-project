@@ -12,6 +12,29 @@
   }
 }
 
+@mixin plastic-shine {
+  position: relative;
+  overflow: hidden;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.45),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.22),
+    4px 4px 0 $color-ink;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      128deg,
+      rgba(255, 255, 255, 0.34) 0%,
+      rgba(255, 255, 255, 0.08) 28%,
+      transparent 52%,
+      rgba(0, 0, 0, 0.16) 100%
+    );
+  }
+}
+
 @mixin editorial-card($bg: $color-cream-pure) {
   background: $bg;
   border: $border-ink;
@@ -21,7 +44,7 @@
 
 @mixin focus-ring {
   &:focus-visible {
-    outline: 3px solid $color-cobalt;
+    outline: 3px solid $color-origigi-gold;
     outline-offset: 2px;
   }
 }

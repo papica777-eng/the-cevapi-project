@@ -16,42 +16,14 @@ export interface ReviewItem {
   quote: string;
 }
 
-export interface HeroSlide {
-  id: string;
-  type: 'video' | 'image';
-  src: string;
-  poster?: string;
-  width: number;
-  height: number;
-  alt: string;
-  kicker: string;
-  caption: string;
-  accent: string;
-}
-
-export interface NostalgiaCard {
+export interface NostalgiaSlab {
   id: string;
   year: string;
-  tag: string;
+  code: string;
+  motif: string;
   title: string;
   copy: string;
-  image: string;
-  width: number;
-  height: number;
-  orientation?: 'portrait' | 'landscape';
-  alt: string;
-  accent: 'magma' | 'cockta' | 'cobalt' | 'cream' | 'ink';
-  span?: 'wide' | 'tall' | 'standard';
-}
-
-export interface CraftStoryPhoto {
-  id: string;
-  image: string;
-  width: number;
-  height: number;
-  alt: string;
-  caption: string;
-  tag: string;
+  theme: 'burgundy' | 'magma' | 'gold' | 'cream' | 'ink';
 }
 
 export interface CraftBoardItem {
@@ -73,10 +45,9 @@ export interface RetailProduct {
   status: 'Pre-Order · Jan Drop' | 'In Stock' | 'Wholesale Available';
   description: string;
   ingredients: string;
-  image: string;
-  width: number;
-  height: number;
-  alt: string;
+  theme: 'burgundy' | 'magma' | 'gold' | 'cream' | 'ink';
+  badgeCode: string;
+  isLogoTee?: boolean;
   category: 'Pantry & Grill' | 'Merch';
 }
 
@@ -93,7 +64,7 @@ export interface WholesalePack {
 export const BUSINESS = {
   name: 'The Ćevapi Project',
   founder: 'Goran Kapetanovic',
-  tagline: '1970s–80s Balkan Nostalgia, Charcoal Craft & Wholesale Pantry · Melbourne',
+  tagline: '1970s–80s Yugoslavian Nostalgia, Plastic Shine & Wholesale Pantry · Melbourne',
   address: '15 Dhanga Djeembana Walk, Melbourne VIC 3000',
   precinct: 'Queen Victoria Market · Melbourne CBD',
   plusCode: '5XR5+RG Melbourne, Victoria',
@@ -121,212 +92,60 @@ export const TRADING_HOURS: TradingHour[] = [
   { dayIndex: 0, dayName: 'Sunday', shortName: 'Sun', openHour: 10, openMin: 0, closeHour: 16, closeMin: 0, label: '10:00 AM – 4:00 PM' },
 ];
 
-export const HERO_SLIDES: HeroSlide[] = [
+export const NOSTALGIA_SLABS: NostalgiaSlab[] = [
   {
-    id: 'slide-nostalgia-kinetic',
-    type: 'video',
-    src: 'media/hero-nostalgia-kinetic.mp4',
-    poster: 'images/heritage-terrace.webp',
-    width: 1280,
-    height: 720,
-    alt: 'Kinetic 1970s Yugoslavian nostalgia reel with K67 kiosks, amber soda bottles and pyramid yogurt cartons',
-    kicker: '01 / VINTAGE KINETIC REEL',
-    caption: 'K67 kiosks, amber Cockta bottles & 1970s Balkan street theatre.',
-    accent: '#ee4b2b',
-  },
-  {
-    id: 'slide-grill-reel',
-    type: 'video',
-    src: 'media/hero-cevapi-loop.mp4',
-    poster: 'images/hero-cevapi-real.webp',
-    width: 640,
-    height: 1136,
-    alt: 'Hardwood charcoal grill firing Sarajevo beef ćevapi and steamed somun at Queen Victoria Market',
-    kicker: '02 / CHARCOAL & STEAM',
-    caption: 'Live Victorian hardwood coals on Dhanga Djeembana Walk.',
-    accent: '#f7c948',
-  },
-  {
-    id: 'slide-chimbi',
-    type: 'image',
-    src: 'images/chimbi-real.webp',
-    width: 1440,
-    height: 1440,
-    alt: 'Terracotta clay-pot Chimbi baked beef, house roasted ajvar and poached eggs',
-    kicker: '03 / CLAY-POT CHIMBI',
-    caption: 'Simmered in terracotta with charred red capsicum ajvar.',
-    accent: '#ff9f1c',
-  },
-  {
-    id: 'slide-burek',
-    type: 'image',
-    src: 'images/burek-real.webp',
-    width: 1290,
-    height: 1720,
-    alt: 'Hand-stretched spiral burek baked crisp in traditional steel round pans',
-    kicker: '04 / HAND-STRETCHED PASTRY',
-    caption: 'Crisp spiral trays straight off the dawn bake.',
-    accent: '#2448e8',
-  },
-  {
-    id: 'slide-boys',
-    type: 'image',
-    src: 'images/the-boys-real.webp',
-    width: 1440,
-    height: 1440,
-    alt: 'Coarse-cut smoked Balkan beef sausages seared over charcoal inside puffed somun',
-    kicker: '05 / SMOKEHOUSE SESSIONS',
-    caption: 'Coarse-cut beef sausages rested 24 hours before hitting the grate.',
-    accent: '#ee4b2b',
-  },
-  {
-    id: 'slide-kajmak-reel',
-    type: 'video',
-    src: 'media/reel-kajmak-loop.mp4',
-    poster: 'images/ustipci-real.webp',
-    width: 1440,
-    height: 1440,
-    alt: 'House-cultured golden kajmak by Origigi served thick and velvety',
-    kicker: '06 / ORIGIGI KAJMAK',
-    caption: 'Pure cultured dairy craft launching retail in January.',
-    accent: '#f7c948',
-  },
-];
-
-export const NOSTALGIA_CARDS: NostalgiaCard[] = [
-  {
-    id: 'k67-kiosk',
+    id: 'k67-slab',
     year: '1967',
-    tag: 'SAŠA MÄCHTIG · MODULAR ICON',
-    title: 'K67 Red Fiberglass Kiosk',
-    copy: 'Designed in Ljubljana in 1967, the modular K67 street shell shaped everyday Balkan pavement life—hot food out the hatch, zero pretension. Bringing one to Melbourne is our ultimate street-craft obsession.',
-    image: 'images/nostalgia-k67-kiosk.webp',
-    width: 896,
-    height: 1200,
-    alt: 'Vermilion red 1967 Yugoslavian K67 modular fiberglass street kiosk on sunlit cobblestones',
-    accent: 'magma',
-    span: 'tall',
+    code: 'LJUBLJANA MODULAR',
+    motif: 'K67',
+    title: 'Red Fiberglass Kiosk',
+    copy: 'Saša Mächtig’s glossy molded shell served hot street craft out the hatch. Pure colour, zero pretence.',
+    theme: 'magma',
   },
   {
-    id: 'cockta-poster',
-    year: '1953 / 1974',
-    tag: '11 HERBS & ROSEHIP',
-    title: 'Cockta Adriatic Summer',
-    copy: 'Caffeine-free rosehip, lemon and alpine herbs chilled in thick amber glass bottles. The exact taste of Adriatic piers, plastic parasols and late-afternoon card games.',
-    image: 'images/nostalgia-cockta-poster.webp',
-    width: 896,
-    height: 1200,
-    alt: 'Retro yellow risograph screenprint summer poster featuring a coastal figure holding an amber herbal soda bottle',
-    accent: 'cockta',
-    span: 'standard',
-  },
-  {
-    id: 'jugoplastika-chairs',
-    year: '1974',
-    tag: 'SPLIT · MOLDED PLASTIC',
-    title: 'Jugoplastika Terrace Chairs',
-    copy: 'Sun-bleached yellow and vermilion red Jugoplastika molded chairs stacked along the cobblestones—built for espresso, cold drinks and long summer evening debates.',
-    image: 'images/nostalgia-jugoplastika-chairs.webp',
-    width: 1408,
-    height: 768,
-    orientation: 'landscape',
-    alt: 'Stack of vintage yellow and red Yugoslavian Jugoplastika outdoor terrace chairs on sunlit Balkan cobblestones',
-    accent: 'cobalt',
-    span: 'standard',
-  },
-  {
-    id: 'tetrapak-yogurt',
+    id: 'origigi-tetra-slab',
     year: '1978',
-    tag: 'TRIANGLE CARTON RITUAL',
+    code: '0.25L · 3.2%',
+    motif: 'ORIGIGI',
     title: 'Pyramid Tetra Pak Jogurt',
-    copy: 'Forget plastic cups. Tear the corner off a cold red-and-blue P.K. Beograd pyramid carton beside blistered, steaming somun—the non-negotiable morning pairing across every corner bakery.',
-    image: 'images/nostalgia-tetrapak-yogurt.webp',
-    width: 1408,
-    height: 768,
-    orientation: 'landscape',
-    alt: 'Classic 1970s Yugoslavian triangular pyramid Tetra Pak jogurt carton beside warm blistered somun flatbread and glass soda bottle on a sunlit cafe table',
-    accent: 'cream',
-    span: 'standard',
+    copy: 'Triangular cardboard geometry torn open cold beside wood-fired somun every dawn.',
+    theme: 'burgundy',
   },
   {
-    id: 'toy-dart-gun',
-    year: '1983',
-    tag: 'PLAYGROUND POP-ART',
-    title: 'Shoot The Next Ćevapi',
-    copy: 'Molded cherry-red plastic pistol and three suction darts straight out of an 80s kiosk window—no algorithmic gimmicks, just pure childhood theatre before the charcoal fires up.',
-    image: 'images/nostalgia-toy-gun.webp',
-    width: 896,
-    height: 1200,
-    orientation: 'portrait',
-    alt: 'Overhead pop-art still life of a vintage bright red plastic toy dart pistol with three blue-and-yellow suction darts',
-    accent: 'ink',
-    span: 'standard',
+    id: 'jugoplastika-slab',
+    year: '1974',
+    code: 'SPLIT · PLASTIC',
+    motif: '1974',
+    title: 'Jugoplastika Colour Pop',
+    copy: 'Glossy molded terrace plastic in fiery orange, deep wine and sunny marigold built to outlast decades.',
+    theme: 'magma',
   },
   {
-    id: 'rotary-phone',
+    id: 'cockta-slab',
+    year: '1953',
+    code: '11 HERBS',
+    motif: 'COCKTA',
+    title: 'Adriatic Amber Soda',
+    copy: 'Rosehip, caramelised lemon and summer sunshine poured straight from thick glass bottles.',
+    theme: 'gold',
+  },
+  {
+    id: 'iskra-slab',
     year: '1976',
-    tag: 'ISKRA ETA 80 · NO APPS',
-    title: 'Call For Coffee — Ring Us Up',
-    copy: 'Ochre-yellow Yugoslavian ISKRA ETA 80 rotary dial beside Dnevnik and chilled herbal soda. No QR menus or push notifications—just walk up to the counter and wait for copper-pot coffee.',
-    image: 'images/nostalgia-rotary-phone.webp',
-    width: 1408,
-    height: 768,
-    orientation: 'landscape',
-    alt: 'Mustard-yellow 1970s Yugoslavian ISKRA ETA 80 rotary dial telephone beside a chilled soda glass and Dnevnik newspaper on a wooden cafe sill',
-    accent: 'cockta',
-    span: 'standard',
+    code: 'ISKRA ETA 80',
+    motif: 'DŽEZVA',
+    title: 'No Apps. Call For Coffee.',
+    copy: 'Mustard rotary dials and copper-pot coffee—walk up to the counter instead of tapping a screen.',
+    theme: 'cream',
   },
   {
-    id: 'zastava-fico',
-    year: '1964 / NOW',
-    tag: 'QUEEN VIC LANDMARK',
-    title: 'The Yellow Zastava 750 Fićo',
-    copy: 'Ochre-yellow Yugoslavian steel parked permanently on Dhanga Djeembana Walk—marking the laneway where Sarajevo charcoal craft meets Melbourne morning coffee.',
-    image: 'images/fico-real-hood.webp',
-    width: 1440,
-    height: 1920,
-    alt: 'Iconic ochre yellow vintage Zastava 750 Fićo parked outside The Ćevapi Project in Melbourne',
-    accent: 'magma',
-    span: 'wide',
-  },
-];
-
-export const CRAFT_STORY_PHOTOS: CraftStoryPhoto[] = [
-  {
-    id: 'goran-smokehouse',
-    image: 'images/goran-smokehouse-real.webp',
-    width: 1288,
-    height: 1288,
-    alt: 'Founder Goran Kapetanovic inspecting cured smoked beef inside the Visoko smokehouse',
-    caption: 'Goran Kapetanovic · Smokehouse curing lineage',
-    tag: 'FOUNDER & CRAFT',
-  },
-  {
-    id: 'goran-tv',
-    image: 'images/goran-tv-real.webp',
-    width: 1290,
-    height: 1358,
-    alt: 'Goran Kapetanovic and crew live at The Ćevapi Project Queen Victoria Market',
-    caption: 'Queen Victoria Market grill crew',
-    tag: 'MELBOURNE CBD',
-  },
-  {
-    id: 'berkel-somun',
-    image: 'images/berkel-somun-real.webp',
-    width: 1440,
-    height: 1800,
-    alt: 'Vintage Berkel scale balancing wood-fired somun flatbreads and smoked Balkan meats',
-    caption: 'Hand-steamed artisan somun & vintage Berkel',
-    tag: 'ZERO FROZEN DOUGH',
-  },
-  {
-    id: 'laneway-crowd',
-    image: 'images/laneway-crowd-real.webp',
-    width: 1290,
-    height: 2294,
-    alt: 'Weekend crowd gathering along Dhanga Djeembana Walk beside The Ćevapi Project',
-    caption: 'Saturday service on Dhanga Djeembana Walk',
-    tag: 'WALK-IN LANEWAY',
+    id: 'fico-slab',
+    year: '1964',
+    code: 'QUEEN VIC LANEWAY',
+    motif: 'FIĆO 750',
+    title: 'By The Ochre Zastava',
+    copy: 'Parked permanently on Dhanga Djeembana Walk—Sarajevo charcoal ritual exported to Melbourne.',
+    theme: 'ink',
   },
 ];
 
@@ -460,10 +279,8 @@ export const RETAIL_PRODUCTS: RetailProduct[] = [
     status: 'Pre-Order · Jan Drop',
     description: 'Rich, velvety, salted cultured clotted cream crafted in-house from grass-fed Victorian milk.',
     ingredients: 'Pasteurised Victorian cream, sea salt, live lactic cultures.',
-    image: 'images/kajmak-gold-real.webp',
-    width: 1648,
-    height: 2105,
-    alt: 'Origigi Gold Pure Craft Melbourne Born cultured kajmak tub',
+    theme: 'gold',
+    badgeCode: 'KAJMAK 250G',
     category: 'Pantry & Grill',
   },
   {
@@ -475,10 +292,8 @@ export const RETAIL_PRODUCTS: RetailProduct[] = [
     status: 'Pre-Order · Jan Drop',
     description: 'Sweet red bullhorn capsicums roasted over Victorian hardwood embers, folded with eggplant and cold-pressed oil.',
     ingredients: 'Charred red capsicum, eggplant, sunflower oil, garlic, sea salt.',
-    image: 'images/ajvar-kajmak-real.webp',
-    width: 1440,
-    height: 1920,
-    alt: 'Fire-roasted red pepper ajvar served alongside cultured kajmak and crushed chilli',
+    theme: 'magma',
+    badgeCode: 'AJVAR 350G',
     category: 'Pantry & Grill',
   },
   {
@@ -490,10 +305,8 @@ export const RETAIL_PRODUCTS: RetailProduct[] = [
     status: 'Pre-Order · Jan Drop',
     description: 'Goran’s 24-hour rested coarse beef mix hand-rolled for backyard charcoal, paired with two wood-fired somun flatbreads.',
     ingredients: 'Victorian & Wagyu beef, mineral water, garlic infusion, black pepper, wheat flour somun.',
-    image: 'images/feast-spread-real.webp',
-    width: 1178,
-    height: 2096,
-    alt: 'Charcoal beef ćevapi home grill pack spread with blistered somun and onions',
+    theme: 'burgundy',
+    badgeCode: '20PC + SOMUN',
     category: 'Pantry & Grill',
   },
   {
@@ -505,40 +318,35 @@ export const RETAIL_PRODUCTS: RetailProduct[] = [
     status: 'Wholesale Available',
     description: 'Traditional Bosnian cold-smoked dried beef cured over beechwood smoke for grazing boards and sandwiches.',
     ingredients: 'Grass-fed beef topside, rock salt, natural beechwood smoke.',
-    image: 'images/suho-meso-real.webp',
-    width: 1440,
-    height: 1920,
-    alt: 'Thinly sliced Balkan cured smoked suho meso beef and cultured white cheese',
+    theme: 'cream',
+    badgeCode: 'SUHO MESO',
     category: 'Pantry & Grill',
   },
   {
     id: 'balkan-yogurt-pack',
-    name: 'Origigi Pantry Duo',
+    name: 'Origigi Tetra & Kajmak Duo',
     subtitle: '500ml Pouring Jogurt + 900g Kajmak',
     priceCents: 2850,
     packSize: 'Family Fridge Kit',
     status: 'Pre-Order · Jan Drop',
     description: 'Cultured salted Balkan drinking yogurt alongside our hero family-size Kajmak tub—built for serious kitchens.',
     ingredients: 'Full-cream Victorian milk, grass-fed cream, live cultures, sea salt.',
-    image: 'images/kajmak-stack-real.webp',
-    width: 1440,
-    height: 1577,
-    alt: 'Stacked 900g and 225g Origigi cultured kajmak tubs ready for Melbourne retail drop',
+    theme: 'burgundy',
+    badgeCode: 'FRIDGE DUO',
     category: 'Pantry & Grill',
   },
   {
     id: 'buraz-tee',
-    name: '"Buraz" Heavyweight Drop',
-    subtitle: '280gsm Combed Cotton Hoodie / Tee',
+    name: 'thecevapiproject Tee',
+    subtitle: '280gsm Black Tee · Yellow Outline Print',
     priceCents: 5500,
     packSize: 'Sizes S – XXL',
     status: 'In Stock',
-    description: 'Heavyweight charcoal-black cotton streetwear screenprinted in Melbourne with the bold 1964 Ćevapi Buraz emblem.',
-    ingredients: '100% heavyweight Australian combed cotton, discharge screenprint.',
-    image: 'images/merch-buraz-real.webp',
-    width: 1440,
-    height: 1491,
-    alt: 'Black ČEVAPI Buraz streetwear apparel drop from The Ćevapi Project Melbourne',
+    description: 'Heavyweight matte-black combed cotton stamped across the chest with our one-word yellow tubular logo.',
+    ingredients: '100% Australian 280gsm combed cotton · Matte Black / #F7C948.',
+    theme: 'ink',
+    badgeCode: 'EDITION 01',
+    isLogoTee: true,
     category: 'Merch',
   },
 ];

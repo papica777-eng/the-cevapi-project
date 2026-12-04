@@ -40,72 +40,49 @@ test('Rust/Wasm cevapi_engine calculates exact integer-cent AUD pricing, GST, ca
   assert.equal(ex.estimate_prep_minutes(2, 1), 21);
 });
 
-test('Astro build outputs complete docs/ matching brief, 3-item nav, zero hot-food booking/order widgets, and all assets', () => {
+test('Astro build outputs clean plastic-shine docs/ with thecevapiproject logo, Origigi 2026 banner, 3-item nav, and Wasm binary', () => {
   const indexHtmlPath = path.join(distDir, 'index.html');
   assert.ok(fs.existsSync(indexHtmlPath), 'docs/index.html must exist after npm run build');
   const html = fs.readFileSync(indexHtmlPath, 'utf8');
 
+  assert.match(html, /thecevapiproject/);
   assert.match(html, /The Ćevapi Project/);
   assert.match(html, /15 Dhanga Djeembana Walk/);
   assert.match(html, /"@type":"Restaurant"/);
   assert.match(html, /NOSTALGIA/);
   assert.match(html, /THE ĆEVAPI/);
   assert.match(html, /WHOLESALE \/ RETAIL/);
+  assert.match(html, /ORIGINALS ARE MOVING IN\./);
+  assert.match(html, /WDFRD/);
+  assert.match(html, /origigi-wordmark\.svg/);
+  assert.match(html, /origigi-slogan\.svg/);
+  assert.match(html, /origigi-wdfrd\.svg/);
+  assert.match(html, /origigi-grease-paper\.webp/);
+  assert.match(html, /hero-nostalgia-kinetic\.mp4/);
   assert.match(html, /origigi\.com\.au/);
   assert.match(html, /timeout\.com\/melbourne\/restaurants\/the-cevapi-project/);
   assert.match(html, /tiktok\.com\/@thecevapiproject/);
   assert.match(html, /Follow @thecevapiproject \(14K\+\)/);
   assert.match(html, /Franchise Me Baby/);
 
-  assert.match(html, /hero-nostalgia-kinetic\.mp4/);
-  assert.match(html, /terrace-jugoplastika-grill\.mp4/);
-
   assert.doesNotMatch(html, /Rust\/Wasm/i, 'Customer-facing HTML must not contain developer Rust/Wasm jargon');
   assert.doesNotMatch(html, /BOOK A TABLE/i, 'The Cevapi Project must not expose table bookings');
   assert.doesNotMatch(html, /TableBookingWidget/);
   assert.doesNotMatch(html, /InteractiveMenuOrder/);
-
-  for (const legacySvg of [
-    'images/nostalgia-jugoplastika-chairs.svg',
-    'images/nostalgia-tetrapak-yogurt.svg',
-    'images/nostalgia-rotary-phone.svg',
-  ]) {
-    assert.ok(!fs.existsSync(path.join(distDir, legacySvg)), `Legacy SVG placeholder must be removed: ${legacySvg}`);
-  }
+  assert.doesNotMatch(html, /WhatsApp Video/);
 
   for (const rel of [
     '.nojekyll',
     'CNAME',
     'wasm/cevapi_engine.wasm',
     'media/hero-nostalgia-kinetic.mp4',
-    'media/terrace-jugoplastika-grill.mp4',
-    'media/hero-cevapi-loop.mp4',
-    'media/reel-kajmak-loop.mp4',
-    'media/reel-merch-loop.mp4',
-    'images/nostalgia-k67-kiosk.webp',
-    'images/nostalgia-cockta-poster.webp',
-    'images/nostalgia-toy-gun.webp',
-    'images/nostalgia-jugoplastika-chairs.webp',
-    'images/nostalgia-tetrapak-yogurt.webp',
-    'images/nostalgia-rotary-phone.webp',
-    'images/hero-cevapi-real.webp',
-    'images/heritage-terrace.webp',
-    'images/chimbi-real.webp',
-    'images/burek-real.webp',
-    'images/the-boys-real.webp',
-    'images/fico-real-hood.webp',
-    'images/goran-smokehouse-real.webp',
-    'images/goran-tv-real.webp',
-    'images/berkel-somun-real.webp',
-    'images/laneway-crowd-real.webp',
-    'images/kajmak-gold-real.webp',
-    'images/ajvar-kajmak-real.webp',
-    'images/feast-spread-real.webp',
-    'images/suho-meso-real.webp',
-    'images/kajmak-stack-real.webp',
-    'images/merch-buraz-real.webp',
-    'images/crest-1964.svg',
-    'images/crest-1964.webp',
+    'images/origigi-grease-paper.webp',
+    'images/origigi-wordmark.svg',
+    'images/origigi-wordmark-burgundy.svg',
+    'images/origigi-slogan.svg',
+    'images/origigi-wdfrd.svg',
+    'images/thecevapiproject-yugo-logo.svg',
+    'images/smoke-embers-bg.webp',
     'favicon.svg',
     'robots.txt',
   ]) {

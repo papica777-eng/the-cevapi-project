@@ -52,7 +52,6 @@ async def verify() -> None:
             await page.goto(url, wait_until="networkidle")
             await page.wait_for_timeout(600)
 
-            # Force eager evaluation of lazy images across page before checking naturalWidth
             await page.evaluate(
                 """async () => {
                     for (const img of document.querySelectorAll('img[loading="lazy"]')) {
@@ -60,21 +59,18 @@ async def verify() -> None:
                     }
                 }"""
             )
-            await page.wait_for_timeout(400)
+            await page.wait_for_timeout(350)
 
-            # Check zero horizontal overflow at desktop
             overflow_desktop = await page.evaluate(
                 "() => document.documentElement.scrollWidth > window.innerWidth"
             )
             assert not overflow_desktop, "Horizontal overflow detected on desktop (1440x900)"
 
-            # Check broken images
             broken = await page.evaluate(
                 "() => Array.from(document.querySelectorAll('img')).filter(i => i.complete && i.naturalWidth === 0).map(i => i.src)"
             )
             assert not broken, f"Broken images: {broken}"
 
-            # Check zero duplicate content image srcs
             dup_photos = await page.evaluate(
                 """() => {
                     const counts = {};
@@ -88,6 +84,9 @@ async def verify() -> None:
             )
             assert not dup_photos, f"Duplicated content photos detected in DOM: {dup_photos}"
 
+            # Assert Jugoplastika-style thecevapiproject SVG wordmark in header and hero
+            header_logo_count = await page.locator("header svg[aria-label='thecevapiproject']").count()
+            assert header_logo_count == 1, "Expected one-word thecevapiproject SVG logo in header"
             await page.screenshot(path=str(ART_DIR / "verify_desktop_hero.png"))
 
             # Verify 3-item full-screen menu overlay opens, has exact 3 links, and closes
@@ -101,32 +100,34 @@ async def verify() -> None:
             await page.click("#fullScreenMenuDrawer button[aria-label='Close navigation menu']")
             await page.wait_for_timeout(250)
 
-            # Scroll to #nostalgia 3D stage & poster grid
+            # Scroll to #nostalgia 3D stage (falling ORIGIGI Tetra Pak pyramids) + slabs
             await page.locator(".n3d-stage").scroll_into_view_if_needed()
             await page.wait_for_timeout(650)
             await page.screenshot(path=str(ART_DIR / "verify_nostalgia_3d.png"))
-            await page.locator(".poster-grid").scroll_into_view_if_needed()
-            await page.wait_for_timeout(400)
-            await page.screenshot(path=str(ART_DIR / "verify_nostalgia_posters.png"))
 
-            # Scroll to #the-cevapi (story, text-only board & Origigi banner)
-            await page.locator(".grill-board-wrap").scroll_into_view_if_needed()
-            await page.wait_for_timeout(400)
-            await page.screenshot(path=str(ART_DIR / "verify_the_cevapi_board.png"))
+            # Scroll to Origigi burgundy/marigold 2026 banner
+            await page.locator(".origigi-banner").scroll_into_view_if_needed()
+            await page.wait_for_timeout(450)
+            await page.screenshot(path=str(ART_DIR / "verify_origigi_banner.png"))
 
-            # Scroll to #retail and test Wholesale/Retail bag + Wasm calculation
+            # Scroll to #retail, verify black tee with yellow wordmark & capture full merch grid
             await page.locator("#retail").scroll_into_view_if_needed()
             await page.wait_for_timeout(500)
+            tee_print_count = await page.locator("svg[aria-label='thecevapiproject tee print']").count()
+            assert tee_print_count == 1, "Expected yellow thecevapiproject SVG print on merch tee card"
+            await page.locator(".retail-grid").scroll_into_view_if_needed()
+            await page.wait_for_timeout(300)
+            await page.screenshot(path=str(ART_DIR / "verify_retail_merch.png"))
+
             await page.click("button:has-text('+ Add to Bag')")
             await page.wait_for_timeout(350)
-
             wasm_active = await page.locator("aside.retail-drawer[data-wasm-active='true']").count()
             assert wasm_active > 0, "Expected silent Rust/Wasm engine active attribute on aside.retail-drawer"
             total_text = await page.locator("aside.retail-drawer .is-grand").inner_text()
             assert "A$" in total_text, f"Expected AUD total in retail drawer, got: {total_text}"
             await page.screenshot(path=str(ART_DIR / "verify_retail_bag.png"))
 
-            # Close bag drawer & test mobile viewport (375x812)
+            # Close drawer & check mobile viewport (375x812)
             await page.click("button[aria-label='Close bag drawer']")
             await page.set_viewport_size({"width": 375, "height": 812})
             await page.evaluate("window.scrollTo(0, 0)")
@@ -141,7 +142,7 @@ async def verify() -> None:
 
         assert not errors, f"Page JS errors: {errors}"
         assert not failed_reqs, f"Failed requests: {failed_reqs}"
-        print("[UI-E2E OK] Zero JS/network errors, zero overflow, zero duplicate photos, 3-item menu & Wasm retail bag verified, 6 screenshots saved.")
+        print("[UI-E2E OK] Zero JS/network errors, zero overflow, one-word logo & Origigi banner verified, Wasm active, 6 screenshots saved.")
     finally:
         httpd.shutdown()
 

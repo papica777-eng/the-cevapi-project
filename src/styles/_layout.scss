@@ -11,8 +11,9 @@
 }
 
 .section-band {
-  padding: clamp(3.5rem, 6.5vw, 5.75rem) 0;
+  padding: clamp(3.25rem, 6vw, 5.5rem) 0;
   position: relative;
+  overflow-x: clip;
 
   &--cream {
     background: $color-cream;
@@ -24,6 +25,39 @@
     color: $color-ink;
     border-top: $border-ink;
     border-bottom: $border-ink;
+  }
+
+  &--burgundy {
+    background: $color-burgundy;
+    color: $color-cream-pure;
+    border-top: $border-ink;
+    border-bottom: $border-ink;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: url('/images/origigi-grease-paper.webp');
+      background-repeat: repeat;
+      background-size: 460px auto;
+      opacity: 0.22;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba($color-burgundy, 0.42) 0%, rgba($color-burgundy-deep, 0.62) 100%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    > .container {
+      position: relative;
+      z-index: 2;
+    }
   }
 
   &--magma {
@@ -42,7 +76,7 @@
 .section-header {
   display: grid;
   gap: 0.9rem;
-  margin-bottom: clamp(2rem, 4vw, 3.25rem);
+  margin-bottom: clamp(1.85rem, 3.6vw, 3rem);
 
   > div {
     min-width: 0;
@@ -50,37 +84,37 @@
 
   &--split {
     @include up(lg) {
-      grid-template-columns: 1.2fr 0.8fr;
+      grid-template-columns: 1.15fr 0.85fr;
       align-items: end;
       gap: 2.5rem;
     }
   }
 
   h2 {
-    font-size: clamp(1.65rem, 5.2vw, 4.5rem);
+    font-size: clamp(1.6rem, 3.9vw, 3.65rem);
     text-transform: uppercase;
-    letter-spacing: -0.03em;
-    line-height: 0.96;
-    overflow-wrap: break-word;
+    letter-spacing: -0.025em;
+    line-height: 0.98;
+    overflow-wrap: normal;
   }
 
   p {
     margin: 0;
-    font-size: clamp(0.98rem, 1.35vw, 1.12rem);
-    max-width: 58ch;
+    font-size: clamp(0.95rem, 1.3vw, 1.08rem);
+    max-width: 52ch;
   }
 }
 
 // =========================================================
-// NOSTALGIA EDITORIAL POSTER GRID (ASIMETRIC MAGAZINE)
+// BOLD COLOR-BLOCK & PLASTIC-SHINE NOSTALGIA SLABS (NO PHOTOS)
 // =========================================================
-.nostalgia-posters {
+.nostalgia-wall {
   padding-top: clamp(2.5rem, 4.5vw, 3.75rem);
 }
 
-.poster-grid {
+.yugo-poster-grid {
   display: grid;
-  gap: 1.35rem;
+  gap: 1.25rem;
   grid-template-columns: 1fr;
 
   @include up(md) {
@@ -92,143 +126,164 @@
   }
 }
 
-.poster-card {
+.yugo-slab {
+  @include plastic-shine;
+  border: $border-ink;
+  padding: 1.35rem 1.35rem 1.45rem;
   display: flex;
   flex-direction: column;
-  background: $color-cream-pure;
-  border: $border-ink;
-  box-shadow: 4px 4px 0 $color-ink;
+  justify-content: space-between;
+  gap: 1.25rem;
+  min-height: 280px;
   min-width: 0;
-  overflow: hidden;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
 
   &:hover {
     transform: translate(-2px, -2px);
-    box-shadow: 7px 7px 0 $color-ink;
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.55), 7px 7px 0 $color-ink;
   }
 
-  @include up(lg) {
-    &--tall {
-      grid-row: span 2;
+  &--burgundy {
+    background: linear-gradient(155deg, #741527 0%, $color-burgundy 65%, $color-burgundy-deep 100%);
+    color: $color-cream-pure;
 
-      .poster-card__media {
-        height: 100%;
-        min-height: 460px;
-      }
+    .yugo-slab__year {
+      color: $color-origigi-gold;
     }
-
-    &--wide {
-      grid-column: span 2;
-
-      @media (min-width: 1024px) {
-        display: grid;
-        grid-template-columns: 1.15fr 0.85fr;
-      }
+    .yugo-slab__code {
+      background: $color-origigi-gold;
+      color: $color-ink;
+    }
+    .yugo-slab__motif {
+      color: $color-origigi-gold;
     }
   }
 
-  &__media {
-    position: relative;
-    aspect-ratio: 3 / 4;
-    background: $color-cream-deep;
-    border-bottom: $border-ink;
-    overflow: hidden;
+  &--magma {
+    background: linear-gradient(155deg, #ff6446 0%, $color-magma 65%, $color-magma-deep 100%);
+    color: $color-cream-pure;
 
-    &--landscape {
-      aspect-ratio: 16 / 10;
+    .yugo-slab__year {
+      color: $color-cockta;
     }
-
-    img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transition: transform 0.4s ease;
-    }
-
-    .poster-card:hover & img {
-      transform: scale(1.03);
-    }
-  }
-
-  &--wide &__media {
-    @include up(lg) {
-      aspect-ratio: auto;
-      min-height: 360px;
-      border-bottom: 0;
-      border-right: $border-ink;
-    }
-  }
-
-  &__badge {
-    position: absolute;
-    top: 0.85rem;
-    left: 0.85rem;
-    z-index: 2;
-    font-family: $font-mono;
-    font-size: 0.68rem;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    padding: 0.28rem 0.58rem;
-    border: $border-ink-thin;
-    background: $color-cockta;
-    color: $color-ink;
-
-    &--magma {
-      background: $color-magma;
-      color: $color-cream-pure;
-    }
-
-    &--cobalt {
-      background: $color-cobalt;
-      color: $color-cream-pure;
-    }
-
-    &--ink {
+    .yugo-slab__code {
       background: $color-ink;
       color: $color-cream-pure;
     }
+    .yugo-slab__motif {
+      color: $color-cream-pure;
+    }
   }
 
-  &__body {
-    padding: 1.2rem 1.25rem 1.35rem;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-    gap: 0.72rem;
-    flex: 1;
+  &--gold {
+    background: linear-gradient(155deg, #ffca47 0%, $color-origigi-gold 68%, #db900c 100%);
+    color: $color-ink;
+
+    .yugo-slab__year {
+      color: $color-burgundy;
+    }
+    .yugo-slab__code {
+      background: $color-burgundy;
+      color: $color-cream-pure;
+    }
+    .yugo-slab__motif {
+      color: $color-burgundy;
+    }
   }
 
-  &__meta {
+  &--cream {
+    background: linear-gradient(155deg, #ffffff 0%, $color-cream-pure 68%, $color-cream-deep 100%);
+    color: $color-ink;
+
+    .yugo-slab__year {
+      color: $color-magma-deep;
+    }
+    .yugo-slab__code {
+      background: $color-magma;
+      color: $color-cream-pure;
+    }
+    .yugo-slab__motif {
+      color: $color-burgundy;
+    }
+  }
+
+  &--ink {
+    background: linear-gradient(155deg, #252524 0%, $color-ink 75%, #000000 100%);
+    color: $color-cream-pure;
+
+    .yugo-slab__year {
+      color: $color-cockta;
+    }
+    .yugo-slab__code {
+      background: $color-cockta;
+      color: $color-ink;
+    }
+    .yugo-slab__motif {
+      color: $color-cockta;
+    }
+  }
+
+  &__top {
+    position: relative;
+    z-index: 2;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.65rem;
+  }
+
+  &__year {
     font-family: $font-mono;
-    font-size: 0.7rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: $color-ink-muted;
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
   }
 
-  h3 {
-    font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+  &__code {
+    font-family: $font-mono;
+    font-size: 0.66rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    padding: 0.22rem 0.55rem;
+    border: 1.5px solid $color-ink;
     text-transform: uppercase;
-    color: $color-ink;
-    line-height: 1.04;
   }
 
-  p {
-    margin: 0;
-    font-size: 0.9rem;
-    color: $color-ink-soft;
-    line-height: 1.55;
+  &__motif {
+    position: relative;
+    z-index: 2;
+    font-family: $font-display;
+    font-weight: 800;
+    font-size: clamp(2.1rem, 4.2vw, 3.25rem);
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    text-transform: uppercase;
+    margin: 0.45rem 0;
+  }
+
+  &__body {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    gap: 0.4rem;
+
+    h3 {
+      font-size: 1.15rem;
+      text-transform: uppercase;
+      letter-spacing: -0.01em;
+    }
+
+    p {
+      margin: 0;
+      font-size: 0.88rem;
+      line-height: 1.48;
+      opacity: 0.92;
+    }
   }
 }
 
 // =========================================================
-// THE CEVAPI: MAGMA TERRACOTTA STORY SPLIT & PHOTO MOSAIC
+// THE CEVAPI: BURGUNDY & ORANGE TYPOGRAPHIC STORY SPLIT
 // =========================================================
 .craft-split {
   display: grid;
@@ -236,92 +291,65 @@
   align-items: start;
 
   @include up(lg) {
-    grid-template-columns: 0.95fr 1.05fr;
+    grid-template-columns: 1.05fr 0.95fr;
     gap: 3rem;
   }
 }
 
 .craft-copy {
   display: grid;
-  gap: 1.2rem;
+  gap: 1.15rem;
   min-width: 0;
 
   h2 {
-    font-size: clamp(1.68rem, 5.1vw, 4.2rem);
+    font-size: clamp(1.65rem, 3.6vw, 3.45rem);
     color: $color-cream-pure;
     text-transform: uppercase;
-    overflow-wrap: break-word;
+    overflow-wrap: normal;
   }
 
   p {
     margin: 0;
-    font-size: 1.02rem;
-    color: rgba($color-cream-pure, 0.94);
-    line-height: 1.65;
+    font-size: 1rem;
+    color: rgba($color-cream-pure, 0.92);
+    line-height: 1.6;
   }
 }
 
 .craft-quote {
-  margin: 0.4rem 0;
+  @include plastic-shine;
+  margin: 0.25rem 0;
   padding: 1.15rem 1.25rem;
   background: $color-ink;
   color: $color-cream;
   border: $border-ink;
-  box-shadow: 5px 5px 0 rgba($color-ink, 0.35);
 
   p {
+    position: relative;
+    z-index: 2;
     margin: 0;
     font-family: $font-mono;
-    font-size: 0.88rem;
-    line-height: 1.6;
+    font-size: 0.86rem;
+    line-height: 1.58;
     color: $color-cream;
   }
 
   cite {
+    position: relative;
+    z-index: 2;
     display: block;
-    margin-top: 0.65rem;
+    margin-top: 0.6rem;
     font-style: normal;
     font-family: $font-mono;
     font-size: 0.72rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.14em;
-    color: $color-cockta;
+    color: $color-origigi-gold;
   }
 }
 
-.craft-metrics {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.75rem;
-  min-width: 0;
-
-  > div {
-    min-width: 0;
-    background: rgba($color-ink, 0.22);
-    border: 1.5px solid rgba($color-cream-pure, 0.42);
-    padding: 0.85rem;
-
-    strong {
-      display: block;
-      font-family: $font-display;
-      font-size: clamp(1.35rem, 2.5vw, 2rem);
-      color: $color-cockta;
-    }
-
-    span {
-      display: block;
-      margin-top: 0.2rem;
-      font-family: $font-mono;
-      font-size: 0.7rem;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: $color-cream-pure;
-    }
-  }
-}
-
-.craft-mosaic {
+.craft-slab-stack {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
@@ -332,57 +360,78 @@
   }
 }
 
-.craft-photo {
-  margin: 0;
-  background: $color-cream-pure;
-  color: $color-ink;
+.craft-stat-slab {
+  @include plastic-shine;
   border: $border-ink;
-  box-shadow: 4px 4px 0 $color-ink;
-  overflow: hidden;
+  padding: 1.35rem 1.2rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.85rem;
+  min-height: 170px;
+  min-width: 0;
 
-  &__frame {
-    aspect-ratio: 4 / 5;
-    overflow: hidden;
-    border-bottom: $border-ink;
-
-    img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
+  &--orange {
+    background: linear-gradient(155deg, #ff6446 0%, $color-magma 75%);
+    color: $color-cream-pure;
   }
 
-  figcaption {
-    padding: 0.72rem 0.8rem;
-    display: grid;
-    gap: 0.2rem;
+  &--gold {
+    background: linear-gradient(155deg, #ffcb49 0%, $color-origigi-gold 75%);
+    color: $color-ink;
+  }
 
-    span {
-      font-family: $font-mono;
-      font-size: 0.64rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.12em;
-      color: $color-magma-deep;
-    }
+  &--cream {
+    background: linear-gradient(155deg, #ffffff 0%, $color-cream 80%);
+    color: $color-ink;
+  }
 
-    strong {
-      font-size: 0.85rem;
-      line-height: 1.3;
-    }
+  &--ink {
+    background: linear-gradient(155deg, #272725 0%, $color-ink 78%);
+    color: $color-origigi-gold;
+  }
+
+  span {
+    position: relative;
+    z-index: 2;
+    font-family: $font-mono;
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    opacity: 0.9;
+  }
+
+  strong {
+    position: relative;
+    z-index: 2;
+    font-family: $font-display;
+    font-weight: 800;
+    font-size: clamp(2rem, 3.8vw, 3.1rem);
+    line-height: 0.92;
+    letter-spacing: -0.04em;
+  }
+
+  p {
+    position: relative;
+    z-index: 2;
+    margin: 0;
+    font-size: 0.84rem;
+    line-height: 1.42;
   }
 }
 
 // =========================================================
-// TEXT-ONLY IN-VENUE GRILL BOARD (MAGMA STYLE)
+// TEXT-ONLY IN-VENUE GRILL BOARD
 // =========================================================
 .grill-board-wrap {
-  margin-top: clamp(2.8rem, 5vw, 4.2rem);
+  margin-top: clamp(2.5rem, 4.8vw, 4rem);
   background: $color-cream-pure;
   color: $color-ink;
   border: $border-ink;
   box-shadow: 7px 7px 0 $color-ink;
-  padding: clamp(1.4rem, 3.5vw, 2.6rem);
+  padding: clamp(1.35rem, 3.2vw, 2.5rem);
+  min-width: 0;
 }
 
 .grill-board-head {
@@ -391,12 +440,12 @@
   justify-content: space-between;
   align-items: flex-end;
   gap: 1.25rem;
-  padding-bottom: 1.25rem;
+  padding-bottom: 1.2rem;
   border-bottom: $border-ink;
-  margin-bottom: 1.75rem;
+  margin-bottom: 1.65rem;
 
   h3 {
-    font-size: clamp(1.75rem, 3.8vw, 2.9rem);
+    font-size: clamp(1.65rem, 3.5vw, 2.75rem);
     text-transform: uppercase;
   }
 
@@ -405,7 +454,7 @@
     font-family: $font-mono;
     font-size: 0.78rem;
     line-height: 1.55;
-    background: $color-cockta;
+    background: $color-origigi-gold;
     border: $border-ink-thin;
     padding: 0.7rem 0.9rem;
   }
@@ -434,7 +483,7 @@
     letter-spacing: 0.16em;
     text-transform: uppercase;
     background: $color-ink;
-    color: $color-cockta;
+    color: $color-origigi-gold;
     padding: 0.45rem 0.75rem;
   }
 }
@@ -457,7 +506,7 @@
 
     strong {
       font-family: $font-display;
-      font-size: 1.2rem;
+      font-size: 1.18rem;
       text-transform: uppercase;
     }
 
@@ -483,7 +532,7 @@
     margin: 0;
     font-size: 0.88rem;
     color: $color-ink-soft;
-    line-height: 1.5;
+    line-height: 1.48;
   }
 
   &__allergens {
@@ -496,12 +545,12 @@
 }
 
 // =========================================================
-// REVIEWS, VISIT & ORIGIGI 2026 CALLOUT
+// REVIEWS, VISIT & AUTHENTIC BURGUNDY/MARIGOLD ORIGIGI BANNER
 // =========================================================
 .reviews-row {
   display: grid;
   gap: 1.15rem;
-  margin-top: 2.5rem;
+  margin-top: 2.35rem;
 
   @include up(md) {
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -558,7 +607,7 @@
 .visit-panel {
   display: grid;
   gap: 1.5rem;
-  margin-top: 2.5rem;
+  margin-top: 2.35rem;
 
   @include up(lg) {
     grid-template-columns: 1fr 1fr;
@@ -581,7 +630,7 @@
   h3 {
     font-size: clamp(1.32rem, 3vw, 1.65rem);
     text-transform: uppercase;
-    overflow-wrap: break-word;
+    overflow-wrap: normal;
   }
 }
 
@@ -611,46 +660,106 @@
   }
 }
 
+// Authentic Origigi Wall Banner (#5E0F1D + #F4A917 + Grease Paper Op-Art)
 .origigi-banner {
+  @include plastic-shine;
   margin-top: 2.5rem;
-  background: $color-ink;
-  color: $color-cream;
-  border: $border-ink;
-  box-shadow: 7px 7px 0 $color-cockta;
-  padding: clamp(1.4rem, 3.5vw, 2.3rem);
+  background: $color-burgundy;
+  color: $color-cream-pure;
+  border: 3px solid $color-ink;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.25), 8px 8px 0 $color-origigi-gold;
   display: grid;
-  gap: 1.25rem;
-
-  > div {
-    min-width: 0;
-  }
 
   @include up(lg) {
     grid-template-columns: 1.35fr 0.65fr;
-    align-items: center;
+    align-items: stretch;
   }
 
-  h3 {
-    font-size: clamp(1.55rem, 3.4vw, 2.55rem);
-    color: $color-cockta;
-    text-transform: uppercase;
+  &__main {
+    position: relative;
+    z-index: 2;
+    padding: clamp(1.6rem, 4vw, 3rem);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 1.35rem;
+    min-width: 0;
   }
 
-  p {
-    margin: 0.55rem 0 0;
-    color: rgba($color-cream, 0.88);
-    font-size: 0.96rem;
-    max-width: 58ch;
+  &__logo-img {
+    display: block;
+    width: min(100%, 490px);
+    height: auto;
+    filter: drop-shadow(4px 4px 0 rgba($color-ink, 0.4));
   }
 
-  &__cta {
+  &__slogan-img {
+    display: block;
+    width: min(100%, 390px);
+    height: auto;
+    margin-top: 0.9rem;
+  }
+
+  &__wdfrd-img {
+    display: block;
+    width: clamp(118px, 16vw, 152px);
+    height: auto;
+    border: 2px solid $color-ink;
+    box-shadow: 2px 2px 0 $color-ink;
+  }
+
+  &__desc {
+    margin: 0;
+    max-width: 48ch;
+    font-size: 0.94rem;
+    color: rgba($color-cream-pure, 0.88);
+    line-height: 1.55;
+  }
+
+  &__bar {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.85rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba($color-origigi-gold, 0.35);
+  }
+
+  &__paper {
+    position: relative;
+    z-index: 2;
+    min-height: 220px;
+    border-top: 2px solid $color-ink;
+    background: $color-burgundy-deep;
+    overflow: hidden;
 
     @include up(lg) {
-      justify-content: flex-end;
+      border-top: 0;
+      border-left: 2px solid $color-ink;
     }
+
+    img {
+      width: 100%;
+      height: 100%;
+      max-height: 360px;
+      object-fit: cover;
+      display: block;
+    }
+  }
+
+  &__paper-badge {
+    position: absolute;
+    bottom: 0.85rem;
+    left: 0.85rem;
+    font-family: $font-mono;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    background: $color-burgundy;
+    color: $color-origigi-gold;
+    border: 1.5px solid $color-origigi-gold;
+    padding: 0.25rem 0.58rem;
   }
 }
 
@@ -664,7 +773,7 @@
 }
 
 .footer-body {
-  padding: clamp(2.8rem, 5vw, 4.25rem) 0 2.5rem;
+  padding: clamp(2.6rem, 4.8vw, 4rem) 0 2.25rem;
   display: grid;
   gap: 2rem;
 
@@ -680,7 +789,7 @@
     font-weight: 700;
     letter-spacing: 0.16em;
     text-transform: uppercase;
-    color: $color-cockta;
+    color: $color-origigi-gold;
     margin-bottom: 0.9rem;
   }
 
@@ -703,7 +812,7 @@
     transition: color 0.15s ease;
 
     &:hover {
-      color: $color-amber;
+      color: $color-origigi-gold;
     }
   }
 }

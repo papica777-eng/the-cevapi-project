@@ -1,5 +1,6 @@
 <script lang="ts">
   import { BUSINESS, RETAIL_PRODUCTS, WHOLESALE_PACKS, type RetailProduct } from '../data/business';
+  import YugoWordmark from './YugoWordmark.svelte';
   import {
     fallbackEngine,
     formatAud,
@@ -7,24 +8,17 @@
     type CevapiWasmExports,
   } from '../lib/wasmEngine';
 
-  let { baseUrl = '/' }: { baseUrl?: string } = $props();
-
-  const normalizedBase = $derived(baseUrl.replace(/\/+$/, ''));
-  const asset = (rel: string) => `${normalizedBase}/${rel.replace(/^\/+/, '')}`;
-
   let wasm = $state<CevapiWasmExports>(fallbackEngine);
   let activeTab = $state<'retail' | 'wholesale'>('retail');
   let activeCategory = $state<'All' | 'Pantry & Grill' | 'Merch'>('All');
   let bagOpen = $state(false);
   let franchiseExpanded = $state(false);
 
-  // Retail Pre-Order Bag State (Packaged Pantry & Merch ONLY)
   let bagQty = $state<Record<string, number>>({
     'origigi-kajmak': 1,
-    'smoked-ajvar': 1,
+    'buraz-tee': 1,
   });
 
-  // Retail Customer Manifest Fields
   let custName = $state('');
   let custEmail = $state('');
   let fulfillment = $state<'Queen Vic Pickup (Jan)' | 'Melbourne Metro Cold Courier'>('Queen Vic Pickup (Jan)');
@@ -33,7 +27,6 @@
   let bagSummary = $state('');
   let copiedBag = $state(false);
 
-  // Wholesale Carton Estimator State
   let caseQty = $state<Record<string, number>>({
     'kajmak-case': 2,
     'ajvar-case': 0,
@@ -50,7 +43,6 @@
   let tradeSummary = $state('');
   let copiedTrade = $state(false);
 
-  // Franchise Me Baby / K67 Pop-Up Enquiry State
   let franName = $state('');
   let franCity = $state('Sydney, NSW');
   let franContact = $state('');
@@ -97,7 +89,6 @@
     );
   });
 
-  // Wholesale calculations
   const wholesaleLines = $derived(
     WHOLESALE_PACKS.map((pack) => {
       const qty = caseQty[pack.id] ?? 0;
@@ -251,7 +242,6 @@
 </script>
 
 <div class="wr-shell">
-  <!-- Open Season Style Header Strip & Mode Switcher -->
   <div class="wr-tabs">
     <div class="wr-tabs__pills" role="tablist" aria-label="Wholesale and Retail modes">
       <button
@@ -286,7 +276,6 @@
   </div>
 
   {#if activeTab === 'retail'}
-    <!-- Category Filter Strip -->
     <div class="wr-filters">
       {#each ['All', 'Pantry & Grill', 'Merch'] as cat}
         <button
@@ -301,26 +290,42 @@
       <span class="mono wr-bulk-tip">4+ PACKS = 5% OFF · 8+ PACKS = 10% OFF</span>
     </div>
 
-    <!-- Clean Open Season Light Shop Grid -->
+    <!-- Bold Plastic-Shine Packaging Grid (Zero Food Photos) -->
     <div class="retail-grid">
       {#each filteredProducts as product}
         <article class="retail-card">
-          <div class="retail-card__media">
-            <img
-              src={asset(product.image)}
-              alt={product.alt}
-              width={product.width}
-              height={product.height}
-              loading="lazy"
-            />
-            <span
-              class="retail-card__status"
-              class:is-stock={product.status === 'In Stock'}
-              class:is-trade={product.status === 'Wholesale Available'}
-            >
-              {product.status}
-            </span>
-          </div>
+          {#if product.isLogoTee}
+            <!-- Signature Black Heavyweight Tee with Yellow Jugoplastika-style Print -->
+            <div class="retail-card__art retail-card__art--tee plastic-shine">
+              <span
+                class="retail-card__status is-stock"
+              >
+                {product.status}
+              </span>
+
+              <div class="tee-silhouette" aria-label="Black heavyweight tee with yellow thecevapiproject logo print">
+                <div class="tee-print">
+                  <YugoWordmark maskId="merch-yugo-tee" color="#f7c948" label="thecevapiproject tee print" />
+                </div>
+                <span class="mono tee-sub">HEAVYWEIGHT 280GSM · BLACK / #F7C948</span>
+              </div>
+            </div>
+          {:else}
+            <div class={`retail-card__art retail-card__art--${product.theme} plastic-shine`}>
+              <span
+                class="retail-card__status"
+                class:is-trade={product.status === 'Wholesale Available'}
+              >
+                {product.status}
+              </span>
+
+              <div class="pkg-cover">
+                <span class="mono pkg-cover__code">{product.badgeCode}</span>
+                <strong class="pkg-cover__brand">ORIGIGI</strong>
+                <span class="mono pkg-cover__sub">{product.packSize}</span>
+              </div>
+            </div>
+          {/if}
 
           <div class="retail-card__body">
             <div>
@@ -329,7 +334,7 @@
               <p class="retail-card__sub">{product.subtitle}</p>
               <p class="retail-card__desc">{product.description}</p>
               <p class="retail-card__ing">
-                <strong>Ingredients:</strong> {product.ingredients}
+                <strong>Spec:</strong> {product.ingredients}
               </p>
             </div>
 
@@ -352,7 +357,7 @@
     <div class="wholesale-grid">
       <div class="wholesale-cases">
         <div class="wholesale-head">
-          <span class="kicker kicker--cobalt">DELIS · GROCERS · BUTCHERS · HOSPITALITY</span>
+          <span class="kicker kicker--burgundy">DELIS · GROCERS · BUTCHERS · HOSPITALITY</span>
           <h3>Select Wholesale Cases (Launching January)</h3>
           <p>
             Stock Origigi cultured kajmak, hardwood-roasted ajvar, hand-rolled raw beef ćevapi or
@@ -440,7 +445,6 @@
           </form>
         {/if}
 
-        <!-- Franchise Me Baby / K67 Pop-Up Expandable Panel -->
         <div class="franchise-box">
           <div class="franchise-box__head">
             <div>
@@ -508,7 +512,6 @@
   {/if}
 </div>
 
-<!-- Slide-Over Retail Pre-Order Bag Drawer (accessible backdrop button + dialog aside) -->
 {#if bagOpen}
   <button
     type="button"
@@ -542,7 +545,7 @@
       {#if bagLines.length === 0}
         <div class="bag-empty">
           <p>Your pantry &amp; merch bag is empty.</p>
-          <span class="mono">Add Kajmak tubs, smoked ajvar jars, home grill packs or Buraz streetwear to reserve from the January drop.</span>
+          <span class="mono">Add Kajmak tubs, smoked ajvar jars, home grill packs or the thecevapiproject Tee to reserve.</span>
         </div>
       {:else}
         <div class="bag-items">
@@ -662,8 +665,8 @@
     cursor: pointer;
 
     &.is-active {
-      background: #0d0d0d;
-      color: #f7c948;
+      background: #5e0f1d;
+      color: #f4a917;
     }
   }
 
@@ -694,7 +697,7 @@
     margin-left: auto;
     font-size: 0.7rem;
     font-weight: 700;
-    background: #f7c948;
+    background: #f4a917;
     border: 1.5px solid #0d0d0d;
     padding: 0.25rem 0.6rem;
   }
@@ -722,32 +725,53 @@
     overflow: hidden;
     min-width: 0;
 
-    &__media {
+    &__art {
       position: relative;
-      aspect-ratio: 4 / 5;
+      aspect-ratio: 16 / 10;
       border-bottom: 2px solid #0d0d0d;
+      padding: 1.15rem;
+      display: grid;
+      place-items: center;
       overflow: hidden;
-      background: #eae1cf;
 
-      img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        display: block;
+      &--gold {
+        background: linear-gradient(145deg, #ffca47 0%, #f4a917 70%, #d48806 100%);
+        color: #5e0f1d;
+      }
+
+      &--magma {
+        background: linear-gradient(145deg, #ff6446 0%, #ee4b2b 70%, #c9361a 100%);
+        color: #fbf9f4;
+      }
+
+      &--burgundy {
+        background: linear-gradient(145deg, #741527 0%, #5e0f1d 70%, #420913 100%);
+        color: #f4a917;
+      }
+
+      &--cream {
+        background: linear-gradient(145deg, #ffffff 0%, #f6f1e7 75%, #e7dcc7 100%);
+        color: #0d0d0d;
+      }
+
+      &--tee {
+        background: linear-gradient(145deg, #1e1e1d 0%, #0d0d0d 72%, #000000 100%);
+        color: #f7c948;
       }
     }
 
     &__status {
       position: absolute;
-      top: 0.75rem;
-      left: 0.75rem;
+      top: 0.7rem;
+      left: 0.7rem;
+      z-index: 3;
       font-family: 'IBM Plex Mono', monospace;
-      font-size: 0.66rem;
+      font-size: 0.64rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.08em;
-      padding: 0.26rem 0.56rem;
-      background: #f7c948;
+      padding: 0.22rem 0.52rem;
+      background: #f4a917;
       color: #0d0d0d;
       border: 1.5px solid #0d0d0d;
 
@@ -757,8 +781,8 @@
       }
 
       &.is-trade {
-        background: #2448e8;
-        color: #fbf9f4;
+        background: #5e0f1d;
+        color: #f4a917;
       }
     }
 
@@ -772,7 +796,7 @@
 
       h3 {
         font-family: 'Syne', sans-serif;
-        font-size: 1.35rem;
+        font-size: 1.32rem;
         text-transform: uppercase;
         margin: 0.22rem 0 0.2rem;
       }
@@ -781,29 +805,29 @@
     &__pack {
       font-size: 0.68rem;
       font-weight: 700;
-      color: #c9361a;
+      color: #5e0f1d;
       text-transform: uppercase;
     }
 
     &__sub {
-      margin: 0 0 0.55rem;
+      margin: 0 0 0.5rem;
       font-family: 'IBM Plex Mono', monospace;
       font-size: 0.74rem;
       color: #525049;
     }
 
     &__desc {
-      margin: 0 0 0.5rem;
+      margin: 0 0 0.45rem;
       font-size: 0.88rem;
       color: #222220;
-      line-height: 1.5;
+      line-height: 1.48;
     }
 
     &__ing {
       margin: 0;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: #525049;
-      line-height: 1.45;
+      line-height: 1.42;
     }
 
     &__foot {
@@ -819,6 +843,57 @@
       font-size: 1.15rem;
       font-weight: 700;
     }
+  }
+
+  .pkg-cover {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    display: grid;
+    gap: 0.25rem;
+    padding-top: 0.65rem;
+
+    &__code {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      opacity: 0.85;
+    }
+
+    &__brand {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(1.85rem, 3vw, 2.4rem);
+      line-height: 0.92;
+      letter-spacing: -0.04em;
+    }
+
+    &__sub {
+      font-size: 0.7rem;
+      font-weight: 600;
+      opacity: 0.85;
+    }
+  }
+
+  .tee-silhouette {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    display: grid;
+    place-items: center;
+    gap: 0.5rem;
+    padding-top: 1.15rem;
+  }
+
+  .tee-print {
+    width: min(86%, 290px);
+  }
+
+  .tee-sub {
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: rgba(246, 241, 231, 0.78);
   }
 
   .wholesale-grid {
@@ -921,7 +996,7 @@
       cursor: pointer;
 
       &:hover {
-        background: #f7c948;
+        background: #f4a917;
       }
     }
 
@@ -939,27 +1014,28 @@
   }
 
   .trade-quote-box {
-    background: #0d0d0d;
+    background: #5e0f1d;
     color: #fbf9f4;
     padding: 1.1rem;
+    border: 2px solid #0d0d0d;
     display: grid;
     gap: 0.25rem;
 
     &__kicker {
       font-size: 0.68rem;
-      color: #ff9f1c;
+      color: #f4a917;
       letter-spacing: 0.12em;
     }
 
     &__amt {
       font-size: clamp(1.85rem, 3.6vw, 2.5rem);
       font-weight: 700;
-      color: #f7c948;
+      color: #f4a917;
     }
 
     &__gst {
       font-size: 0.74rem;
-      color: rgba(251, 249, 244, 0.78);
+      color: rgba(251, 249, 244, 0.84);
     }
   }
 
@@ -1040,7 +1116,7 @@
       span {
         font-size: 0.66rem;
         font-weight: 700;
-        color: #2448e8;
+        color: #5e0f1d;
         letter-spacing: 0.1em;
       }
 
@@ -1079,7 +1155,7 @@
 
     &__head {
       padding: 1.15rem 1.25rem;
-      background: #0d0d0d;
+      background: #5e0f1d;
       color: #fbf9f4;
       display: flex;
       justify-content: space-between;
@@ -1096,7 +1172,7 @@
 
     &__kicker {
       font-size: 0.66rem;
-      color: #f7c948;
+      color: #f4a917;
       letter-spacing: 0.12em;
     }
 
