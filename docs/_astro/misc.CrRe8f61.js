@@ -1,0 +1,1 @@
+import{aR as s,aE as o}from"./template.CETAfaIx.js";let t=!1;function n(){t||(t=!0,s(document,"reset",e=>{Promise.resolve().then(()=>{if(!e.defaultPrevented)for(const r of e.target.elements)r[o]?.()})},{capture:!0}))}export{n as a};

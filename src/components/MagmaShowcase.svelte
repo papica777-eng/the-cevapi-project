@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { siteMode } from '../lib/siteMode.svelte';
   import YugoWordmark from './YugoWordmark.svelte';
 
   let { baseUrl = '/' }: { baseUrl?: string } = $props();
@@ -9,78 +8,73 @@
 
   const VERTICAL_SLIDES = [
     { image: 'images/fico-real-hood.webp', stamp: 'ZASTAVA 750 · QVM' },
-    { image: 'images/smoke-embers-bg.webp', stamp: '450°C HARDWOOD' },
+    { image: 'images/pin-iskra-clock.webp', stamp: 'ISKRA · 1970s CLOCK' },
+    { image: 'images/pin-tetrapak-1950.webp', stamp: 'TETRA PAK · 1950' },
     { image: 'images/nostalgia-k67-kiosk.webp', stamp: 'K67 · LJUBLJANA' },
+    { image: 'images/pin-sadni-jogurt.webp', stamp: 'SADNI JOGURT · 0.25L' },
     { image: 'images/nostalgia-cockta-poster.webp', stamp: 'COCKTA · 11 HERBS' },
-    { image: 'images/nostalgia-tetrapak-yogurt.webp', stamp: '0.25L · ORIGIGI' },
   ] as const;
 
   let activeSlide = $state(0);
-  const isStudio = $derived(siteMode.current === 'option2');
 
   $effect(() => {
-    if (!isStudio) return;
     const id = window.setInterval(() => {
       activeSlide = (activeSlide + 1) % VERTICAL_SLIDES.length;
-    }, 1500);
+    }, 1400);
     return () => window.clearInterval(id);
   });
 </script>
 
-{#if isStudio}
-  <div class="magma-studio" aria-label="The Ćevapi Project Retro Colour Blocks">
-    <div class="magma-grid">
-      <!-- Solid Bold Retro Colour Blocks (Pizzeria Magma style) -->
-      <div class="magma-tile magma-tile--orange">
-        <span class="mono">02 · NO MENUS · NO APPS</span>
-        <h2>WALK-IN CHARCOAL ONLY</h2>
-      </div>
+<div class="magma-studio" aria-label="The Ćevapi Project Retro Colour Blocks">
+  <div class="magma-grid">
+    <div class="magma-tile magma-tile--orange">
+      <span class="mono">WALK-IN CHARCOAL · ZERO MENUS</span>
+      <h2>PLASTIC SHINE &amp; HOT COALS</h2>
+    </div>
 
-      <!-- Centered Vertical Slideshow with Overlaid Logo -->
-      <div class="magma-vertical">
-        <div class="magma-vertical__stack">
-          {#each VERTICAL_SLIDES as slide, i}
-            <div
-              class="magma-vertical__frame"
-              class:is-active={i === activeSlide}
-              style={`background-image: url('${asset(slide.image)}');`}
-            ></div>
-          {/each}
-        </div>
-        <div class="magma-vertical__veil" aria-hidden="true"></div>
-        <div class="magma-vertical__overlay">
-          <div class="magma-vertical__logo">
-            <YugoWordmark
-              maskId="magma-vertical-logo"
-              color="#f4a917"
-              label="thecevapiproject"
-              outerStroke={15.0}
-              innerStroke={4.5}
-            />
-          </div>
-          <span class="magma-vertical__stamp mono">{VERTICAL_SLIDES[activeSlide].stamp}</span>
-        </div>
+    <div class="magma-vertical">
+      <div class="magma-vertical__stack">
+        {#each VERTICAL_SLIDES as slide, i}
+          <div
+            class="magma-vertical__frame"
+            class:is-active={i === activeSlide}
+            style={`background-image: url('${asset(slide.image)}');`}
+          ></div>
+        {/each}
       </div>
-
-      <div class="magma-tile magma-tile--mustard">
-        <span class="mono">15 DHANGA DJEEMBANA WALK</span>
-        <strong>FIND THE YELLOW FIĆO</strong>
-        <a
-          href="https://maps.google.com/?q=15+Dhanga+Djeembana+Walk+Melbourne+VIC+3000"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="btn btn--ink btn--sm"
-        >
-          MAPS &nearr;
-        </a>
+      <div class="magma-vertical__veil" aria-hidden="true"></div>
+      <div class="magma-vertical__overlay">
+        <div class="magma-vertical__logo">
+          <YugoWordmark
+            maskId="magma-vertical-logo"
+            color="#f4a917"
+            label="thecevapiproject"
+            outerStroke={15.0}
+            innerStroke={4.5}
+          />
+        </div>
+        <span class="magma-vertical__stamp mono">{VERTICAL_SLIDES[activeSlide].stamp}</span>
       </div>
     </div>
+
+    <div class="magma-tile magma-tile--mustard">
+      <span class="mono">15 DHANGA DJEEMBANA WALK</span>
+      <strong>FIND THE YELLOW FIĆO</strong>
+      <a
+        href="https://maps.google.com/?q=15+Dhanga+Djeembana+Walk+Melbourne+VIC+3000"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn btn--ink btn--sm"
+      >
+        OPEN MAPS &nearr;
+      </a>
+    </div>
   </div>
-{/if}
+</div>
 
 <style lang="scss">
   .magma-studio {
-    margin-bottom: clamp(2rem, 4vw, 3rem);
+    margin: clamp(2.5rem, 5vw, 4rem) 0 clamp(2rem, 4vw, 3rem);
   }
 
   .magma-grid {
@@ -114,7 +108,7 @@
     strong {
       font-family: 'Syne', sans-serif;
       font-weight: 800;
-      font-size: clamp(2rem, 4vw, 3.2rem);
+      font-size: clamp(2rem, 3.8vw, 3.1rem);
       line-height: 0.94;
       letter-spacing: -0.03em;
       text-transform: uppercase;
@@ -152,7 +146,7 @@
       background-position: center;
       opacity: 0;
       transform: scale(1.04);
-      transition: opacity 0.28s ease, transform 1.4s ease;
+      transition: opacity 0.25s ease, transform 1.4s ease;
 
       &.is-active {
         opacity: 1;
@@ -163,9 +157,9 @@
     &__veil {
       background: linear-gradient(
         180deg,
-        rgba(94, 15, 29, 0.2) 0%,
-        rgba(13, 13, 13, 0.35) 50%,
-        rgba(94, 15, 29, 0.65) 100%
+        rgba(94, 15, 29, 0.22) 0%,
+        rgba(13, 13, 13, 0.36) 52%,
+        rgba(94, 15, 29, 0.68) 100%
       );
       z-index: 2;
     }
