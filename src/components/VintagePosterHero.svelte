@@ -273,24 +273,29 @@
 
           <!-- BOTTOM-RIGHT SYMMETRY ANCHOR: Yellow Fićo + Red K67 Kiosk with Rising Smoke -->
           <g class="v6-poster-hero__k67-group" transform="translate(334, 594)">
-            <!-- Rising charcoal grill smoke -->
+            <!-- Continuous rising charcoal grill smoke -->
             <g class="v6-poster-hero__smoke">
               <path
-                d="M 272 28 C 264 4, 286 -16, 276 -46 C 269 -66, 280 -86, 274 -106"
+                class="v6-poster-hero__smoke-stream v6-poster-hero__smoke-stream--a"
+                d="M 272 30 C 262 4, 286 -20, 274 -52 C 266 -74, 280 -96, 272 -120"
                 fill="none"
                 stroke="#2B1810"
                 stroke-width="2.8"
                 stroke-linecap="round"
-                opacity="0.58"
+                stroke-dasharray="36 22"
               />
               <path
-                d="M 278 24 C 290 2, 266 -22, 282 -52 C 288 -68, 282 -86, 288 -98"
+                class="v6-poster-hero__smoke-stream v6-poster-hero__smoke-stream--b"
+                d="M 277 28 C 290 2, 264 -26, 282 -58 C 290 -78, 274 -98, 286 -122"
                 fill="none"
                 stroke="#2B1810"
-                stroke-width="1.8"
+                stroke-width="1.9"
                 stroke-linecap="round"
-                opacity="0.34"
+                stroke-dasharray="28 28"
               />
+              <circle class="v6-poster-hero__puff v6-poster-hero__puff--1" cx="272" cy="22" r="6.5" fill="#2B1810" />
+              <circle class="v6-poster-hero__puff v6-poster-hero__puff--2" cx="275" cy="22" r="8" fill="#2B1810" />
+              <circle class="v6-poster-hero__puff v6-poster-hero__puff--3" cx="270" cy="22" r="6" fill="#2B1810" />
             </g>
 
             <!-- K67 Chimney -->
@@ -511,20 +516,56 @@
       }
     }
 
-    &__smoke {
-      transform-origin: 272px 28px;
-      animation: v6SmokeDrift 4.8s ease-in-out infinite;
+    &__smoke-stream {
+      opacity: 0.56;
+      animation: v6StreamRise 3.2s linear infinite;
+
+      &--b {
+        opacity: 0.34;
+        animation-duration: 4.1s;
+        animation-delay: -1.4s;
+      }
     }
 
-    @keyframes v6SmokeDrift {
-      0%,
-      100% {
-        transform: translateY(0) skewX(0deg);
-        opacity: 0.85;
+    &__puff {
+      opacity: 0;
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: v6PuffRise 4.8s ease-out infinite;
+
+      &--2 {
+        animation-delay: -1.6s;
       }
-      50% {
-        transform: translateY(-5px) skewX(2.5deg);
-        opacity: 1;
+
+      &--3 {
+        animation-delay: -3.2s;
+      }
+    }
+
+    @keyframes v6StreamRise {
+      from {
+        stroke-dashoffset: 0;
+      }
+      to {
+        stroke-dashoffset: 116;
+      }
+    }
+
+    @keyframes v6PuffRise {
+      0% {
+        transform: translate(0, 0) scale(0.55);
+        opacity: 0;
+      }
+      18% {
+        opacity: 0.22;
+      }
+      55% {
+        transform: translate(-10px, -58px) scale(1.4);
+        opacity: 0.14;
+      }
+      100% {
+        transform: translate(8px, -122px) scale(2.2);
+        opacity: 0;
       }
     }
 

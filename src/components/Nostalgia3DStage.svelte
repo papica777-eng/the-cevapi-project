@@ -1607,24 +1607,29 @@
 
       <!-- 1976 Red K67 Charcoal Kiosk & Yellow Fićo (bottom-right, matching the 1976 poster) -->
       <g class="majors-3d__k67-fico" transform="translate(1038, 678)">
-        <!-- Rising grill smoke from K67 chimney -->
+        <!-- Continuous rising charcoal grill smoke from K67 chimney -->
         <g class="majors-3d__smoke">
           <path
-            d="M 234 34 C 228 16, 244 2, 236 -18 C 231 -30, 238 -42, 234 -54"
+            class="majors-3d__smoke-stream majors-3d__smoke-stream--a"
+            d="M 234 36 C 226 16, 244 -2, 235 -24 C 228 -40, 240 -54, 232 -70"
             fill="none"
             stroke="#2B1810"
             stroke-width="2.2"
             stroke-linecap="round"
-            opacity="0.58"
+            stroke-dasharray="28 18"
           />
           <path
-            d="M 238 30 C 246 14, 229 -4, 240 -22 C 245 -32, 241 -44, 245 -50"
+            class="majors-3d__smoke-stream majors-3d__smoke-stream--b"
+            d="M 237 34 C 246 14, 228 -6, 240 -28 C 247 -44, 234 -58, 243 -72"
             fill="none"
             stroke="#2B1810"
-            stroke-width="1.4"
+            stroke-width="1.5"
             stroke-linecap="round"
-            opacity="0.34"
+            stroke-dasharray="22 22"
           />
+          <circle class="majors-3d__puff majors-3d__puff--1" cx="234" cy="28" r="5" fill="#2B1810" />
+          <circle class="majors-3d__puff majors-3d__puff--2" cx="236" cy="28" r="6" fill="#2B1810" />
+          <circle class="majors-3d__puff majors-3d__puff--3" cx="233" cy="28" r="4.5" fill="#2B1810" />
         </g>
 
         <!-- K67 Chimney -->
@@ -1840,20 +1845,56 @@
       mix-blend-mode: multiply;
     }
 
-    &__smoke {
-      transform-origin: 234px 34px;
-      animation: k67SmokeDrift 4.8s ease-in-out infinite;
+    &__smoke-stream {
+      opacity: 0.55;
+      animation: k67StreamRise 3.2s linear infinite;
+
+      &--b {
+        opacity: 0.34;
+        animation-duration: 4.1s;
+        animation-delay: -1.4s;
+      }
     }
 
-    @keyframes k67SmokeDrift {
-      0%,
-      100% {
-        transform: translateY(0) skewX(0deg);
-        opacity: 0.85;
+    &__puff {
+      opacity: 0;
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: k67PuffRise 4.8s ease-out infinite;
+
+      &--2 {
+        animation-delay: -1.6s;
       }
-      50% {
-        transform: translateY(-4px) skewX(2.5deg);
-        opacity: 1;
+
+      &--3 {
+        animation-delay: -3.2s;
+      }
+    }
+
+    @keyframes k67StreamRise {
+      from {
+        stroke-dashoffset: 0;
+      }
+      to {
+        stroke-dashoffset: 92;
+      }
+    }
+
+    @keyframes k67PuffRise {
+      0% {
+        transform: translate(0, 0) scale(0.55);
+        opacity: 0;
+      }
+      18% {
+        opacity: 0.22;
+      }
+      55% {
+        transform: translate(-7px, -42px) scale(1.35);
+        opacity: 0.14;
+      }
+      100% {
+        transform: translate(6px, -88px) scale(2.1);
+        opacity: 0;
       }
     }
 
