@@ -145,6 +145,14 @@
             <filter id="v6ClockShadow" x="-20%" y="-20%" width="150%" height="150%">
               <feDropShadow dx="6" dy="14" stdDeviation="11" flood-color="#2b1810" flood-opacity="0.28" />
             </filter>
+            <filter id="v6SmokeBlur" x="-40%" y="-40%" width="180%" height="180%">
+              <feGaussianBlur stdDeviation="3.4" />
+            </filter>
+            <linearGradient id="v6SmokeGrad" x1="0" y1="1" x2="0" y2="0">
+              <stop offset="0%" stop-color="#5c4636" stop-opacity="0.72" />
+              <stop offset="55%" stop-color="#7c6654" stop-opacity="0.4" />
+              <stop offset="100%" stop-color="#a08c78" stop-opacity="0" />
+            </linearGradient>
           </defs>
 
           <!-- 4-Colour 1970s Curved S-Ribbon sweeping symmetrically between Clock (top-left) and K67+Fićo (bottom-right) -->
@@ -273,29 +281,23 @@
 
           <!-- BOTTOM-RIGHT SYMMETRY ANCHOR: Yellow Fićo + Red K67 Kiosk with Rising Smoke -->
           <g class="v6-poster-hero__k67-group" transform="translate(334, 594)">
-            <!-- Continuous rising charcoal grill smoke -->
-            <g class="v6-poster-hero__smoke">
+            <!-- Soft organic rising charcoal smoke wisps -->
+            <g class="v6-poster-hero__smoke" filter="url(#v6SmokeBlur)">
               <path
-                class="v6-poster-hero__smoke-stream v6-poster-hero__smoke-stream--a"
-                d="M 272 30 C 262 4, 286 -20, 274 -52 C 266 -74, 280 -96, 272 -120"
-                fill="none"
-                stroke="#2B1810"
-                stroke-width="2.8"
-                stroke-linecap="round"
-                stroke-dasharray="36 22"
+                class="v6-poster-hero__wisp v6-poster-hero__wisp--1"
+                d="M 272 30 C 264 12, 279 -4, 269 -26 C 261 -44, 276 -64, 270 -84 C 276 -62, 286 -42, 279 -24 C 287 -4, 277 14, 275 30 Z"
+                fill="url(#v6SmokeGrad)"
               />
               <path
-                class="v6-poster-hero__smoke-stream v6-poster-hero__smoke-stream--b"
-                d="M 277 28 C 290 2, 264 -26, 282 -58 C 290 -78, 274 -98, 286 -122"
-                fill="none"
-                stroke="#2B1810"
-                stroke-width="1.9"
-                stroke-linecap="round"
-                stroke-dasharray="28 28"
+                class="v6-poster-hero__wisp v6-poster-hero__wisp--2"
+                d="M 274 30 C 284 10, 266 -8, 278 -30 C 288 -48, 270 -68, 281 -88 C 270 -66, 259 -46, 268 -26 C 260 -6, 271 12, 271 30 Z"
+                fill="url(#v6SmokeGrad)"
               />
-              <circle class="v6-poster-hero__puff v6-poster-hero__puff--1" cx="272" cy="22" r="6.5" fill="#2B1810" />
-              <circle class="v6-poster-hero__puff v6-poster-hero__puff--2" cx="275" cy="22" r="8" fill="#2B1810" />
-              <circle class="v6-poster-hero__puff v6-poster-hero__puff--3" cx="270" cy="22" r="6" fill="#2B1810" />
+              <path
+                class="v6-poster-hero__wisp v6-poster-hero__wisp--3"
+                d="M 272 30 C 267 14, 276 -2, 272 -20 C 267 -38, 280 -56, 275 -76 C 283 -56, 277 -36, 280 -20 C 284 -2, 276 14, 275 30 Z"
+                fill="url(#v6SmokeGrad)"
+              />
             </g>
 
             <!-- K67 Chimney -->
@@ -516,55 +518,34 @@
       }
     }
 
-    &__smoke-stream {
-      opacity: 0.56;
-      animation: v6StreamRise 3.2s linear infinite;
-
-      &--b {
-        opacity: 0.34;
-        animation-duration: 4.1s;
-        animation-delay: -1.4s;
-      }
-    }
-
-    &__puff {
+    &__wisp {
       opacity: 0;
-      transform-box: fill-box;
-      transform-origin: center;
-      animation: v6PuffRise 4.8s ease-out infinite;
+      transform-origin: 272px 30px;
+      animation: v6WispRise 5.4s ease-in-out infinite;
 
       &--2 {
-        animation-delay: -1.6s;
+        animation-delay: -1.8s;
       }
 
       &--3 {
-        animation-delay: -3.2s;
+        animation-delay: -3.6s;
       }
     }
 
-    @keyframes v6StreamRise {
-      from {
-        stroke-dashoffset: 0;
-      }
-      to {
-        stroke-dashoffset: 116;
-      }
-    }
-
-    @keyframes v6PuffRise {
+    @keyframes v6WispRise {
       0% {
-        transform: translate(0, 0) scale(0.55);
+        transform: translate(0, 3px) scale(0.7, 0.55) skewX(0deg);
         opacity: 0;
       }
-      18% {
-        opacity: 0.22;
+      22% {
+        opacity: 0.72;
       }
-      55% {
-        transform: translate(-10px, -58px) scale(1.4);
-        opacity: 0.14;
+      60% {
+        transform: translate(-7px, -42px) scale(1.22, 1.15) skewX(-5deg);
+        opacity: 0.45;
       }
       100% {
-        transform: translate(8px, -122px) scale(2.2);
+        transform: translate(8px, -86px) scale(1.65, 1.45) skewX(6deg);
         opacity: 0;
       }
     }

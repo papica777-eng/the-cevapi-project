@@ -78,7 +78,8 @@ async def verify() -> None:
             default_mode = await page.evaluate("() => document.documentElement.dataset.siteMode")
             assert default_mode == "option4", f"Expected default mode option4, got: {default_mode}"
             assert await page.locator("section.majors-3d.is-flatlay.is-newsprint").count() == 1, "Expected Version 4 aged newsprint hero"
-            assert await page.locator("svg.majors-3d__rainbow-bg").count() == 1, "Expected 4-colour rainbow + K67/Fićo SVG"
+            assert await page.locator("svg.majors-3d__rainbow-bg--desktop").count() == 1, "Expected 4-colour rainbow SVG"
+            assert await page.locator("svg.majors-3d__k67-corner").count() == 1, "Expected responsive K67/Fićo SVG"
             assert await page.locator(".grill-board-wrap").count() == 0, "Restaurant grill menu must be removed"
             assert await page.locator(".n3d-hud").count() == 0, "3D debug HUD buttons must be removed"
             assert await page.locator(".wr-bulk-tip").count() == 0, "Promo banner must be removed from main grid"
@@ -180,14 +181,18 @@ async def verify() -> None:
             await page.wait_for_timeout(350)
             await page.screenshot(path=str(ART_DIR / "verify_origigi_banner.png"))
 
-            # Mobile viewport check (375x812) — Version 6 1976 Archival Poster Edition
+            # Mobile viewport check (375x812) — Version 4 (newsprint + rainbow + K67/Fićo) + Version 6
             await page.set_viewport_size({"width": 375, "height": 812})
-            await page.goto(f"{url}?mode=6", wait_until="networkidle")
-            await page.wait_for_timeout(800)
+            await page.goto(f"{url}?mode=4", wait_until="networkidle")
+            await page.wait_for_timeout(1200)
             overflow_mobile = await page.evaluate(
                 "() => document.documentElement.scrollWidth > window.innerWidth"
             )
             assert not overflow_mobile, "Horizontal overflow detected on mobile (375x812)"
+            await page.screenshot(path=str(ART_DIR / "verify_v4_mobile.png"))
+
+            await page.goto(f"{url}?mode=6", wait_until="networkidle")
+            await page.wait_for_timeout(2400)
             await page.screenshot(path=str(ART_DIR / "verify_v6_mobile.png"))
 
             await browser.close()

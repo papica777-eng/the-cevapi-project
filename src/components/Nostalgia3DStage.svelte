@@ -1574,139 +1574,175 @@
   {/if}
 
   {#if showRainbow}
+    <!-- 4-Colour 1970s Curved Rainbow Backdrop (Desktop) -->
     <svg
-      class="majors-3d__rainbow-bg"
+      class="majors-3d__rainbow-bg majors-3d__rainbow-bg--desktop"
       viewBox="0 0 1440 900"
-      preserveAspectRatio="xMidYMid slice"
+      preserveAspectRatio="xMinYMin slice"
       aria-hidden="true"
     >
       <path
-        d="M 160 940 L 160 440 A 300 300 0 0 1 460 140 L 1480 140"
+        d="M 110 1200 L 110 420 A 280 280 0 0 1 390 140 L 2200 140"
         fill="none"
         stroke="#4A8B82"
         stroke-width="24"
       />
       <path
-        d="M 192 940 L 192 440 A 268 268 0 0 1 460 172 L 1480 172"
+        d="M 142 1200 L 142 420 A 248 248 0 0 1 390 172 L 2200 172"
         fill="none"
         stroke="#D95D39"
         stroke-width="24"
       />
       <path
-        d="M 224 940 L 224 440 A 236 236 0 0 1 460 204 L 1480 204"
+        d="M 174 1200 L 174 420 A 216 216 0 0 1 390 204 L 2200 204"
         fill="none"
         stroke="#E5A93B"
         stroke-width="24"
       />
       <path
-        d="M 256 940 L 256 440 A 204 204 0 0 1 460 236 L 1480 236"
+        d="M 206 1200 L 206 420 A 184 184 0 0 1 390 236 L 2200 236"
         fill="none"
         stroke="#2B1810"
         stroke-width="24"
       />
+    </svg>
 
-      <!-- 1976 Red K67 Charcoal Kiosk & Yellow Fićo (bottom-right, matching the 1976 poster) -->
-      <g class="majors-3d__k67-fico" transform="translate(1038, 678)">
-        <!-- Continuous rising charcoal grill smoke from K67 chimney -->
-        <g class="majors-3d__smoke">
-          <path
-            class="majors-3d__smoke-stream majors-3d__smoke-stream--a"
-            d="M 234 36 C 226 16, 244 -2, 235 -24 C 228 -40, 240 -54, 232 -70"
-            fill="none"
-            stroke="#2B1810"
-            stroke-width="2.2"
-            stroke-linecap="round"
-            stroke-dasharray="28 18"
-          />
-          <path
-            class="majors-3d__smoke-stream majors-3d__smoke-stream--b"
-            d="M 237 34 C 246 14, 228 -6, 240 -28 C 247 -44, 234 -58, 243 -72"
-            fill="none"
-            stroke="#2B1810"
-            stroke-width="1.5"
-            stroke-linecap="round"
-            stroke-dasharray="22 22"
-          />
-          <circle class="majors-3d__puff majors-3d__puff--1" cx="234" cy="28" r="5" fill="#2B1810" />
-          <circle class="majors-3d__puff majors-3d__puff--2" cx="236" cy="28" r="6" fill="#2B1810" />
-          <circle class="majors-3d__puff majors-3d__puff--3" cx="233" cy="28" r="4.5" fill="#2B1810" />
-        </g>
+    <!-- 4-Colour 1970s Curved Rainbow Backdrop (Mobile — hugs top & left edge so center copy stays 100% crisp) -->
+    <svg
+      class="majors-3d__rainbow-bg majors-3d__rainbow-bg--mobile"
+      viewBox="0 0 390 844"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M 14 860 L 14 196 A 110 110 0 0 1 124 86 L 410 86"
+        fill="none"
+        stroke="#4A8B82"
+        stroke-width="8"
+      />
+      <path
+        d="M 25 860 L 25 196 A 99 99 0 0 1 124 97 L 410 97"
+        fill="none"
+        stroke="#D95D39"
+        stroke-width="8"
+      />
+      <path
+        d="M 36 860 L 36 196 A 88 88 0 0 1 124 108 L 410 108"
+        fill="none"
+        stroke="#E5A93B"
+        stroke-width="8"
+      />
+      <path
+        d="M 47 860 L 47 196 A 77 77 0 0 1 124 119 L 410 119"
+        fill="none"
+        stroke="#2B1810"
+        stroke-width="8"
+      />
+    </svg>
 
-        <!-- K67 Chimney -->
-        <rect x="230" y="36" width="8" height="20" fill="#2B1810" />
+    <!-- Dedicated Responsive Bottom-Right 1976 Yellow Fićo & Red K67 Kiosk (NEVER cropped at any width) -->
+    <svg
+      class="majors-3d__k67-corner"
+      viewBox="0 -72 320 240"
+      aria-hidden="true"
+    >
+      <defs>
+        <filter id="v4SmokeBlur" x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur stdDeviation="2.6" />
+        </filter>
+        <linearGradient id="v4SmokeGrad" x1="0" y1="1" x2="0" y2="0">
+          <stop offset="0%" stop-color="#5c4636" stop-opacity="0.72" />
+          <stop offset="55%" stop-color="#7c6654" stop-opacity="0.4" />
+          <stop offset="100%" stop-color="#a08c78" stop-opacity="0" />
+        </linearGradient>
+      </defs>
 
-        <!-- Red K67 Modular Kiosk -->
-        <rect
-          x="130"
-          y="54"
-          width="168"
-          height="15"
-          rx="2"
-          fill="#D95D39"
-          stroke="#2B1810"
-          stroke-width="2.5"
-        />
-        <rect
-          x="142"
-          y="69"
-          width="144"
-          height="89"
-          fill="#D95D39"
-          stroke="#2B1810"
-          stroke-width="2.5"
-        />
-        <!-- Under-roof shadow & modular K67 panel seams -->
-        <rect x="143.5" y="70.5" width="141" height="8" fill="#7A2E14" opacity="0.45" />
-        <line x1="176" y1="69" x2="176" y2="158" stroke="#2B1810" stroke-width="2" />
-        <line x1="252" y1="69" x2="252" y2="158" stroke="#2B1810" stroke-width="2" />
-        <line x1="142" y1="126" x2="286" y2="126" stroke="#2B1810" stroke-width="2" />
-        <!-- Serving window -->
-        <rect x="181" y="80" width="66" height="42" fill="#2B1810" />
-        <rect x="218" y="108" width="9" height="14" fill="#FAF6EE" />
-        <rect x="230" y="102" width="11" height="20" fill="#FAF6EE" />
-        <!-- K67 Base Plinth -->
-        <rect x="142" y="150" width="144" height="8" fill="#2B1810" />
-
-        <!-- Yellow Fićo (Zastava 750) parked in front of K67 -->
+      <!-- Soft organic rising charcoal smoke wisps from K67 chimney -->
+      <g class="majors-3d__smoke" filter="url(#v4SmokeBlur)">
         <path
-          d="M 16 144 C 14 132, 22 117, 36 106 C 51 95, 76 92, 102 93 C 122 94, 134 103, 143 115 L 171 119 C 179 121, 183 128, 183 139 L 183 146 L 16 146 Z"
-          fill="#E5A93B"
-          stroke="#2B1810"
-          stroke-width="2.6"
-          stroke-linejoin="round"
-        />
-        <!-- Rear & front side windows -->
-        <path
-          d="M 45 117 C 52 105, 67 100, 82 100 L 82 117 Z"
-          fill="#FAF6EE"
-          stroke="#2B1810"
-          stroke-width="2.2"
-          stroke-linejoin="round"
+          class="majors-3d__wisp majors-3d__wisp--1"
+          d="M 234 36 C 228 22, 239 10, 232 -6 C 226 -18, 237 -32, 233 -46 C 237 -30, 244 -16, 239 -4 C 245 10, 238 24, 236 36 Z"
+          fill="url(#v4SmokeGrad)"
         />
         <path
-          d="M 88 100 L 112 100 C 123 101, 131 108, 136 117 L 88 117 Z"
-          fill="#FAF6EE"
-          stroke="#2B1810"
-          stroke-width="2.2"
-          stroke-linejoin="round"
+          class="majors-3d__wisp majors-3d__wisp--2"
+          d="M 235 36 C 242 20, 229 6, 238 -10 C 245 -24, 232 -38, 240 -52 C 232 -36, 224 -22, 231 -8 C 225 8, 233 22, 233 36 Z"
+          fill="url(#v4SmokeGrad)"
         />
-        <!-- Door seam, trim & handle -->
-        <line x1="85" y1="117" x2="85" y2="145" stroke="#2B1810" stroke-width="1.8" />
-        <line x1="25" y1="126" x2="177" y2="126" stroke="#2B1810" stroke-width="1.6" />
-        <line x1="92" y1="122" x2="100" y2="122" stroke="#2B1810" stroke-width="2.2" stroke-linecap="round" />
-        <!-- Headlight & bumpers -->
-        <rect x="177" y="124" width="6" height="9" rx="2" fill="#FAF6EE" stroke="#2B1810" stroke-width="1.8" />
-        <rect x="10" y="140" width="9" height="5" rx="1.5" fill="#2B1810" />
-        <rect x="179" y="140" width="9" height="5" rx="1.5" fill="#2B1810" />
-        <!-- Wheels -->
-        <circle cx="52" cy="145" r="14" fill="#2B1810" />
-        <circle cx="52" cy="145" r="7" fill="#FAF6EE" stroke="#E5A93B" stroke-width="2" />
-        <circle cx="152" cy="145" r="14" fill="#2B1810" />
-        <circle cx="152" cy="145" r="7" fill="#FAF6EE" stroke="#E5A93B" stroke-width="2" />
-
-        <!-- Ground baseline -->
-        <line x1="0" y1="159" x2="310" y2="159" stroke="#2B1810" stroke-width="2.6" stroke-linecap="round" />
+        <path
+          class="majors-3d__wisp majors-3d__wisp--3"
+          d="M 234 36 C 230 24, 237 12, 234 -2 C 230 -16, 240 -28, 236 -42 C 242 -28, 238 -14, 240 -2 C 243 12, 237 24, 236 36 Z"
+          fill="url(#v4SmokeGrad)"
+        />
       </g>
+
+      <!-- K67 Chimney -->
+      <rect x="230" y="36" width="8" height="20" fill="#2B1810" />
+
+      <!-- Red K67 Modular Kiosk -->
+      <rect
+        x="130"
+        y="54"
+        width="168"
+        height="15"
+        rx="2"
+        fill="#D95D39"
+        stroke="#2B1810"
+        stroke-width="2.5"
+      />
+      <rect
+        x="142"
+        y="69"
+        width="144"
+        height="89"
+        fill="#D95D39"
+        stroke="#2B1810"
+        stroke-width="2.5"
+      />
+      <rect x="143.5" y="70.5" width="141" height="8" fill="#7A2E14" opacity="0.45" />
+      <line x1="176" y1="69" x2="176" y2="158" stroke="#2B1810" stroke-width="2" />
+      <line x1="252" y1="69" x2="252" y2="158" stroke="#2B1810" stroke-width="2" />
+      <line x1="142" y1="126" x2="286" y2="126" stroke="#2B1810" stroke-width="2" />
+      <rect x="181" y="80" width="66" height="42" fill="#2B1810" />
+      <rect x="218" y="108" width="9" height="14" fill="#F1E8D2" />
+      <rect x="230" y="102" width="11" height="20" fill="#F1E8D2" />
+      <rect x="142" y="150" width="144" height="8" fill="#2B1810" />
+
+      <!-- Yellow Fićo (Zastava 750) parked in front of K67 -->
+      <path
+        d="M 16 144 C 14 132, 22 117, 36 106 C 51 95, 76 92, 102 93 C 122 94, 134 103, 143 115 L 171 119 C 179 121, 183 128, 183 139 L 183 146 L 16 146 Z"
+        fill="#E5A93B"
+        stroke="#2B1810"
+        stroke-width="2.6"
+        stroke-linejoin="round"
+      />
+      <path
+        d="M 45 117 C 52 105, 67 100, 82 100 L 82 117 Z"
+        fill="#F1E8D2"
+        stroke="#2B1810"
+        stroke-width="2.2"
+        stroke-linejoin="round"
+      />
+      <path
+        d="M 88 100 L 112 100 C 123 101, 131 108, 136 117 L 88 117 Z"
+        fill="#F1E8D2"
+        stroke="#2B1810"
+        stroke-width="2.2"
+        stroke-linejoin="round"
+      />
+      <line x1="85" y1="117" x2="85" y2="145" stroke="#2B1810" stroke-width="1.8" />
+      <line x1="25" y1="126" x2="177" y2="126" stroke="#2B1810" stroke-width="1.6" />
+      <line x1="92" y1="122" x2="100" y2="122" stroke="#2B1810" stroke-width="2.2" stroke-linecap="round" />
+      <rect x="177" y="124" width="6" height="9" rx="2" fill="#F1E8D2" stroke="#2B1810" stroke-width="1.8" />
+      <rect x="10" y="140" width="9" height="5" rx="1.5" fill="#2B1810" />
+      <rect x="179" y="140" width="9" height="5" rx="1.5" fill="#2B1810" />
+      <circle cx="52" cy="145" r="14" fill="#2B1810" />
+      <circle cx="52" cy="145" r="7" fill="#F1E8D2" stroke="#E5A93B" stroke-width="2" />
+      <circle cx="152" cy="145" r="14" fill="#2B1810" />
+      <circle cx="152" cy="145" r="7" fill="#F1E8D2" stroke="#E5A93B" stroke-width="2" />
+
+      <!-- Ground baseline -->
+      <line x1="0" y1="159" x2="310" y2="159" stroke="#2B1810" stroke-width="2.6" stroke-linecap="round" />
     </svg>
   {/if}
 
@@ -1816,9 +1852,7 @@
         /* Subtle vintage aging blotches */
         radial-gradient(circle at 12% 18%, rgba(154, 108, 54, 0.14) 0%, transparent 28%),
         radial-gradient(circle at 88% 82%, rgba(145, 98, 48, 0.16) 0%, transparent 32%),
-        radial-gradient(circle at 84% 14%, rgba(160, 118, 62, 0.11) 0%, transparent 24%),
-        /* Faint horizontal newspaper fold crease */
-        linear-gradient(180deg, transparent 49.4%, rgba(43, 24, 16, 0.055) 49.9%, rgba(255, 250, 238, 0.22) 50.2%, transparent 50.8%);
+        radial-gradient(circle at 84% 14%, rgba(160, 118, 62, 0.11) 0%, transparent 24%);
       box-shadow: inset 0 0 90px rgba(96, 62, 26, 0.2);
     }
 
@@ -1843,57 +1877,68 @@
       pointer-events: none;
       opacity: 0.9;
       mix-blend-mode: multiply;
-    }
 
-    &__smoke-stream {
-      opacity: 0.55;
-      animation: k67StreamRise 3.2s linear infinite;
+      &--mobile {
+        display: none;
+      }
 
-      &--b {
-        opacity: 0.34;
-        animation-duration: 4.1s;
-        animation-delay: -1.4s;
+      @media (max-width: 767px) {
+        &--desktop {
+          display: none;
+        }
+        &--mobile {
+          display: block;
+        }
       }
     }
 
-    &__puff {
+    &__k67-corner {
+      position: absolute;
+      right: clamp(0.85rem, 3.6vw, 3.6rem);
+      bottom: clamp(0.85rem, 2.8vh, 2.4rem);
+      width: clamp(132px, 21vw, 310px);
+      height: auto;
+      z-index: 2;
+      pointer-events: none;
+      overflow: visible;
+      mix-blend-mode: multiply;
+
+      @media (max-width: 640px) {
+        right: 0.75rem;
+        bottom: 0.75rem;
+        width: 118px;
+        opacity: 0.92;
+      }
+    }
+
+    &__wisp {
       opacity: 0;
-      transform-box: fill-box;
-      transform-origin: center;
-      animation: k67PuffRise 4.8s ease-out infinite;
+      transform-origin: 234px 36px;
+      animation: k67WispRise 5.4s ease-in-out infinite;
 
       &--2 {
-        animation-delay: -1.6s;
+        animation-delay: -1.8s;
       }
 
       &--3 {
-        animation-delay: -3.2s;
+        animation-delay: -3.6s;
       }
     }
 
-    @keyframes k67StreamRise {
-      from {
-        stroke-dashoffset: 0;
-      }
-      to {
-        stroke-dashoffset: 92;
-      }
-    }
-
-    @keyframes k67PuffRise {
+    @keyframes k67WispRise {
       0% {
-        transform: translate(0, 0) scale(0.55);
+        transform: translate(0, 2px) scale(0.7, 0.55) skewX(0deg);
         opacity: 0;
       }
-      18% {
-        opacity: 0.22;
+      22% {
+        opacity: 0.72;
       }
-      55% {
-        transform: translate(-7px, -42px) scale(1.35);
-        opacity: 0.14;
+      60% {
+        transform: translate(-5px, -28px) scale(1.22, 1.15) skewX(-5deg);
+        opacity: 0.45;
       }
       100% {
-        transform: translate(6px, -88px) scale(2.1);
+        transform: translate(6px, -62px) scale(1.65, 1.45) skewX(6deg);
         opacity: 0;
       }
     }
