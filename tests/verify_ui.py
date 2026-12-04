@@ -95,9 +95,10 @@ async def verify() -> None:
 
             # Verify switching across 06, 05, 03, 02, 01 and back to 04
             await page.click("button[data-mode-btn='option6']")
-            await page.wait_for_timeout(450)
+            await page.wait_for_timeout(2400)
             assert await page.evaluate("() => document.documentElement.dataset.siteMode") == "option6"
             assert await page.locator("section.v6-poster-hero").count() == 1
+            await page.screenshot(path=str(ART_DIR / "verify_v6_desktop.png"))
 
             await page.click("button[data-mode-btn='option5']")
             await page.wait_for_timeout(450)
