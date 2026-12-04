@@ -911,3 +911,18 @@
     margin-top: clamp(2.25rem, 4.5vw, 3.5rem);
   }
 }
+
+html[data-site-mode='option1'] .magma-shop-band {
+  background: $color-cream;
+  color: $color-ink;
+
+  &::before,
+  &::after {
+    display: none;
+  }
+
+  .magma-shop-head h2 {
+    color: $color-ink;
+    text-shadow: none;
+  }
+}

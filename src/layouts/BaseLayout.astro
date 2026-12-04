@@ -88,6 +88,16 @@ const restaurantSchema = {
     />
 
     <script type="application/ld+json" set:html={JSON.stringify(restaurantSchema)} />
+    <script is:inline>
+      (function () {
+        try {
+          var q = new URLSearchParams(window.location.search).get('mode');
+          var stored = window.localStorage.getItem('tcp-site-mode');
+          var mode = (q === '1' || q === 'option1') ? 'option1' : (q === '2' || q === 'option2') ? 'option2' : (stored === 'option1' ? 'option1' : 'option2');
+          document.documentElement.dataset.siteMode = mode;
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body>
     <slot />

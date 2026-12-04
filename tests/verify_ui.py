@@ -52,7 +52,8 @@ async def verify() -> None:
             )
 
             await page.goto(url, wait_until="networkidle")
-            await page.wait_for_timeout(700)
+            # Let cannon-es objects drop, bounce and cast soft studio shadows
+            await page.wait_for_timeout(1500)
 
             await page.evaluate(
                 """async () => {
@@ -61,7 +62,7 @@ async def verify() -> None:
                     }
                 }"""
             )
-            await page.wait_for_timeout(350)
+            await page.wait_for_timeout(300)
 
             overflow_desktop = await page.evaluate(
                 "() => document.documentElement.scrollWidth > window.innerWidth"
@@ -73,10 +74,10 @@ async def verify() -> None:
             )
             assert not broken, f"Broken images: {broken}"
 
-            # Assert zero test/debug buttons & zero restaurant grill menu
-            assert await page.locator("button[data-mode-btn]").count() == 0, "OPT 01/02 test switcher must be removed"
+            # Assert zero restaurant grill menu & zero 3D debug buttons
             assert await page.locator(".grill-board-wrap").count() == 0, "Restaurant grill menu must be removed"
-            assert await page.locator("header svg[aria-label='thecevapiproject']").count() == 1, "Expected morphing logo SVG in header"
+            assert await page.locator(".n3d-hud").count() == 0, "3D debug HUD buttons must be removed"
+            assert await page.locator("header svg[aria-label='thecevapiproject']").count() == 1, "Expected logo SVG in header"
 
             # Assert Cart counters both start synced at 0
             header_count_0 = (await page.locator("#headerBagCount").inner_text()).strip()
@@ -84,14 +85,28 @@ async def verify() -> None:
             assert header_count_0 == "(0)", f"Expected header bag count (0), got: {header_count_0}"
             assert "(0)" in shop_bag_btn_0, f"Expected shop bag button (0), got: {shop_bag_btn_0}"
 
-            # Verify Video 1 & SOUND OFF -> SOUND ON toggle
-            sound_btn = page.locator(".n-hero__sound-btn")
-            assert (await sound_btn.inner_text()).strip() == "SOUND OFF"
+            # Assert default Variant 02 Three.js + cannon-es 3D studio renders cleanly & responds to cursor/drag
+            assert await page.locator("section.majors-3d").count() == 1, "Expected majors-3d studio section in Variant 02"
+            await page.mouse.move(640, 620)
+            await page.mouse.down()
+            await page.mouse.move(860, 380, steps=8)
+            await page.mouse.up()
+            await page.wait_for_timeout(400)
             await page.screenshot(path=str(ART_DIR / "verify_desktop_hero.png"))
-            await sound_btn.click()
-            await page.wait_for_timeout(150)
-            assert (await sound_btn.inner_text()).strip() == "SOUND ON"
-            await sound_btn.click()
+
+            # Switch to Variant 01 (Classic Burgundy) & verify clean toggle + zero overflow
+            await page.click("button[data-mode-btn='option1']")
+            await page.wait_for_timeout(450)
+            mode1 = await page.evaluate("document.documentElement.dataset.siteMode")
+            assert mode1 == "option1", f"Expected option1 mode, got: {mode1}"
+            assert await page.locator("section.c-hero").count() == 1, "Expected Classic Burgundy Hero in Variant 01"
+            await page.screenshot(path=str(ART_DIR / "verify_opt1_hero.png"))
+
+            # Switch back to Variant 02 (3D Studio)
+            await page.click("button[data-mode-btn='option2']")
+            await page.wait_for_timeout(700)
+            mode2 = await page.evaluate("document.documentElement.dataset.siteMode")
+            assert mode2 == "option2", f"Expected option2 mode, got: {mode2}"
 
             # Verify 3-item full-screen menu overlay opens on '+' click
             await page.click("button[aria-label='Open navigation menu']")
@@ -153,28 +168,34 @@ async def verify() -> None:
             assert wasm_active > 0, "Expected silent Rust/Wasm engine active attribute on aside.retail-drawer"
             total_text = await page.locator("aside.retail-drawer .is-grand").inner_text()
             assert "A$" in total_text, f"Expected AUD total in retail drawer, got: {total_text}"
-            await page.screenshot(path=str(ART_DIR / "verify_retail_bag.png"))
 
             await page.click("button[aria-label='Close bag drawer']")
             await page.locator(".origigi-banner").scroll_into_view_if_needed()
             await page.wait_for_timeout(350)
             await page.screenshot(path=str(ART_DIR / "verify_origigi_banner.png"))
 
-            # Mobile viewport check (375x812)
+            # Mobile viewport check (375x812) in both Variant 02 & Variant 01
             await page.set_viewport_size({"width": 375, "height": 812})
             await page.evaluate("window.scrollTo(0, 0)")
-            await page.wait_for_timeout(350)
+            await page.wait_for_timeout(700)
             overflow_mobile = await page.evaluate(
                 "() => document.documentElement.scrollWidth > window.innerWidth"
             )
-            assert not overflow_mobile, "Horizontal overflow detected on mobile (375x812)"
+            assert not overflow_mobile, "Horizontal overflow detected on mobile Variant 02 (375x812)"
             await page.screenshot(path=str(ART_DIR / "verify_mobile_hero.png"))
+
+            await page.click("button[data-mode-btn='option1']")
+            await page.wait_for_timeout(350)
+            overflow_mobile_1 = await page.evaluate(
+                "() => document.documentElement.scrollWidth > window.innerWidth"
+            )
+            assert not overflow_mobile_1, "Horizontal overflow detected on mobile Variant 01 (375x812)"
 
             await browser.close()
 
         assert not errors, f"Page JS errors: {errors}"
         assert not failed_reqs, f"Failed requests: {failed_reqs}"
-        print("[UI-E2E OK] Zero JS/network errors, zero overflow, 0-synced bag, no duplicate pack labels, both videos verified.")
+        print("[UI-E2E OK] Three.js + cannon-es 3D studio, Variant 01/02 switcher, Laneway video, 0-synced bag & mobile verified.")
     finally:
         httpd.shutdown()
 

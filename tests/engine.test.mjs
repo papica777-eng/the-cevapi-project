@@ -58,10 +58,9 @@ test('Astro build outputs clean plastic-shine docs/ with thecevapiproject logo, 
   assert.match(html, /origigi-slogan\.svg/);
   assert.match(html, /origigi-wdfrd\.svg/);
   assert.match(html, /origigi-grease-paper\.webp/);
-  assert.match(html, /hero-nostalgia-falling\.mp4/);
-  assert.match(html, /hero-nostalgia-falling\.webm/);
   assert.match(html, /cevapi-laneway-fico\.mp4/);
   assert.match(html, /cevapi-laneway-fico\.webm/);
+  assert.match(html, /1970s Yugoslavia nostalgia/);
   assert.ok(
     html.indexOf('id="nostalgia"') < html.indexOf('id="the-cevapi"') &&
       html.indexOf('id="the-cevapi"') < html.indexOf('id="retail"'),
@@ -83,11 +82,8 @@ test('Astro build outputs clean plastic-shine docs/ with thecevapiproject logo, 
     '.nojekyll',
     'CNAME',
     'wasm/cevapi_engine.wasm',
-    'media/hero-nostalgia-falling.mp4',
-    'media/hero-nostalgia-falling.webm',
     'media/cevapi-laneway-fico.mp4',
     'media/cevapi-laneway-fico.webm',
-    'images/hero-nostalgia-poster.webp',
     'images/cevapi-laneway-poster.webp',
     'images/origigi-grease-paper.webp',
     'images/origigi-wordmark.svg',

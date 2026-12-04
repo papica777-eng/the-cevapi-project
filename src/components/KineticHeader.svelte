@@ -1,9 +1,16 @@
 <script lang="ts">
+  import { siteMode, initSiteMode, setSiteMode } from '../lib/siteMode.svelte';
   import YugoWordmark from './YugoWordmark.svelte';
 
   let menuOpen = $state(false);
   let bagCount = $state(0);
   let morphIdx = $state(0);
+
+  const isStudio = $derived(siteMode.current === 'option2');
+
+  $effect(() => {
+    initSiteMode();
+  });
 
   const MENU_ITEMS = [
     { num: '01 /', label: 'NOSTALGIA', href: '#nostalgia' },
@@ -33,6 +40,10 @@
   });
 
   $effect(() => {
+    if (!isStudio) {
+      morphIdx = 0;
+      return;
+    }
     const id = window.setInterval(() => {
       morphIdx = (morphIdx + 1) % MORPH_FRAMES.length;
     }, 520);
@@ -104,6 +115,33 @@
     </a>
 
     <div class="k-header__actions">
+      <div class="k-mode-switch" role="group" aria-label="Design Variant Switcher">
+        <button
+          type="button"
+          class="k-mode-btn"
+          class:is-active={siteMode.current === 'option1'}
+          data-mode-btn="option1"
+          aria-pressed={siteMode.current === 'option1'}
+          onclick={() => setSiteMode('option1')}
+          title="Variant 01: Classic Burgundy & Gold"
+        >
+          <span class="k-mode-btn__short">01</span>
+          <span class="k-mode-btn__full">OPT 01</span>
+        </button>
+        <button
+          type="button"
+          class="k-mode-btn"
+          class:is-active={siteMode.current === 'option2'}
+          data-mode-btn="option2"
+          aria-pressed={siteMode.current === 'option2'}
+          onclick={() => setSiteMode('option2')}
+          title="Variant 02: Studio 3D Physics"
+        >
+          <span class="k-mode-btn__short">02</span>
+          <span class="k-mode-btn__full">OPT 02</span>
+        </button>
+      </div>
+
       <button
         type="button"
         class="k-bag-btn"
@@ -186,10 +224,76 @@
     &__actions {
       display: flex;
       align-items: center;
-      gap: 0.55rem;
+      gap: 0.45rem;
       pointer-events: auto;
       flex-shrink: 0;
+
+      @media (max-width: 440px) {
+        gap: 0.28rem;
+      }
     }
+  }
+
+  .k-mode-switch {
+    display: inline-flex;
+    align-items: stretch;
+    border: 2px solid #0d0d0d;
+    background: #ffffff;
+    box-shadow: 4px 4px 0 #0d0d0d;
+    min-height: 46px;
+
+    @media (max-width: 440px) {
+      min-height: 40px;
+    }
+  }
+
+  .k-mode-btn {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: #0d0d0d;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    padding: 0 0.62rem;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 0.14s ease, color 0.14s ease;
+
+    &:first-child {
+      border-right: 2px solid #0d0d0d;
+    }
+
+    &:hover:not(.is-active) {
+      background: #f4a917;
+    }
+
+    &.is-active {
+      background: #5e0f1d;
+      color: #f4a917;
+    }
+
+    &__short {
+      display: none;
+    }
+
+    @media (max-width: 680px) {
+      padding: 0 0.44rem;
+      font-size: 0.7rem;
+
+      &__full {
+        display: none;
+      }
+      &__short {
+        display: inline;
+      }
+    }
+  }
+
+  :global(html[data-site-mode='option2']) .k-mode-btn.is-active {
+    background: #0d0d0d;
+    color: #f4a917;
   }
 
   .k-logo {

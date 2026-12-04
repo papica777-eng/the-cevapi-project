@@ -1,19 +1,17 @@
 <script lang="ts">
   import * as THREE from 'three';
+  import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+  import * as CANNON from 'cannon-es';
 
   let { baseUrl = '/' }: { baseUrl?: string } = $props();
 
   const normalizedBase = $derived(baseUrl.replace(/\/+$/, ''));
   const asset = (rel: string) => `${normalizedBase}/${rel.replace(/^\/+/, '')}`;
 
-  interface FallingBody {
+  interface PhysicsEntry {
     mesh: THREE.Mesh;
-    vy: number;
-    vx: number;
-    rx: number;
-    ry: number;
-    rz: number;
-    scale: number;
+    body: CANNON.Body;
+    radius: number;
   }
 
   interface TetraTheme {
@@ -26,14 +24,15 @@
   }
 
   const TETRA_THEMES: TetraTheme[] = [
-    { bg: '#5e0f1d', band: '#f4a917', text: '#f4a917', sub: '#fbf9f4', badge: '0.25L', useGoldLogo: true },
-    { bg: '#ee4b2b', band: '#f6f1e7', text: '#5e0f1d', sub: '#0d0d0d', badge: '3.2%', useGoldLogo: false },
-    { bg: '#f4a917', band: '#5e0f1d', text: '#5e0f1d', sub: '#0d0d0d', badge: 'ORIGIGI', useGoldLogo: false },
+    { bg: '#5e0f1d', band: '#f7c948', text: '#f7c948', sub: '#faf6ee', badge: '0.25L', useGoldLogo: true },
+    { bg: '#e84a27', band: '#faf6ee', text: '#5e0f1d', sub: '#0d0d0d', badge: '3.2%', useGoldLogo: false },
+    { bg: '#f7c948', band: '#5e0f1d', text: '#5e0f1d', sub: '#0d0d0d', badge: 'ORIGIGI', useGoldLogo: false },
   ];
 
-  let stageEl = $state<HTMLDivElement | null>(null);
+  let stageEl = $state<HTMLElement | null>(null);
   let canvasEl = $state<HTMLCanvasElement | null>(null);
   let webglAvailable = $state(true);
+  let isGrabbing = $state(false);
 
   function drawTetraCanvas(
     canvas: HTMLCanvasElement,
@@ -48,8 +47,8 @@
     ctx.fillRect(0, 0, size, size);
 
     ctx.fillStyle = theme.band;
-    ctx.fillRect(0, 92, size, 42);
-    ctx.fillRect(0, 410, size, 38);
+    ctx.fillRect(0, 88, size, 40);
+    ctx.fillRect(0, 412, size, 36);
 
     ctx.strokeStyle = '#0d0d0d';
     ctx.lineWidth = 10;
@@ -76,7 +75,7 @@
     ctx.fillText(`JOGURT · ${theme.badge}`, size / 2, size * 0.77);
 
     ctx.font = '700 20px monospace';
-    ctx.fillText('1978 · MELBOURNE', size / 2, 56);
+    ctx.fillText('1978 · MELBOURNE', size / 2, 54);
   }
 
   function createOrigigiTetraTexture(theme: TetraTheme) {
@@ -84,36 +83,160 @@
     canvas.width = 512;
     canvas.height = 512;
     drawTetraCanvas(canvas, theme, null);
-
     const tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = 4;
     return { canvas, tex, theme };
   }
 
-  function createGlyphBlockTexture(glyph: string, accent = false): THREE.CanvasTexture {
+  function createLetterCubeTexture(letter: string): THREE.CanvasTexture {
     const canvas = document.createElement('canvas');
     canvas.width = 512;
     canvas.height = 512;
     const ctx = canvas.getContext('2d');
     if (ctx) {
-      ctx.fillStyle = accent ? '#5e0f1d' : '#0f0f0f';
+      ctx.fillStyle = '#141414';
       ctx.fillRect(0, 0, 512, 512);
-
-      ctx.strokeStyle = accent ? '#f4a917' : '#2a2a2a';
+      ctx.strokeStyle = '#2d2d2d';
       ctx.lineWidth = 14;
-      ctx.strokeRect(14, 14, 484, 484);
-
-      ctx.fillStyle = accent ? '#f4a917' : '#f7f7f5';
-      ctx.font = glyph.length > 2 ? '800 108px sans-serif' : '800 280px sans-serif';
+      ctx.strokeRect(16, 16, 480, 480);
+      ctx.fillStyle = '#faf6ee';
+      ctx.font = '800 296px sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(glyph, 256, 268);
+      ctx.fillText(letter, 256, 272);
     }
     const tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = 4;
     return tex;
+  }
+
+  function createCassetteTexture(): THREE.CanvasTexture {
+    const canvas = document.createElement('canvas');
+    canvas.width = 512;
+    canvas.height = 320;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      ctx.fillStyle = '#ff5500';
+      ctx.fillRect(0, 0, 512, 320);
+
+      // Retro label strip
+      ctx.fillStyle = '#faf6ee';
+      ctx.fillRect(36, 30, 440, 185);
+      ctx.fillStyle = '#5e0f1d';
+      ctx.fillRect(36, 30, 440, 44);
+
+      ctx.fillStyle = '#f7c948';
+      ctx.font = '700 24px monospace';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('A · YUGO TAPE C-60', 54, 53);
+
+      // Tape window + twin sprockets
+      ctx.fillStyle = '#181818';
+      ctx.fillRect(108, 102, 296, 84);
+      ctx.fillStyle = '#faf6ee';
+      ctx.beginPath();
+      ctx.arc(178, 144, 24, 0, Math.PI * 2);
+      ctx.arc(334, 144, 24, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ff5500';
+      ctx.beginPath();
+      ctx.arc(178, 144, 10, 0, Math.PI * 2);
+      ctx.arc(334, 144, 10, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Bottom trapezoid recess
+      ctx.fillStyle = '#222222';
+      ctx.fillRect(96, 244, 320, 56);
+    }
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    return tex;
+  }
+
+  function createIskraClockTexture(): THREE.CanvasTexture {
+    const canvas = document.createElement('canvas');
+    canvas.width = 512;
+    canvas.height = 512;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      ctx.fillStyle = '#ff4b00';
+      ctx.fillRect(0, 0, 512, 512);
+
+      // Subtle glossy inset frame
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+      ctx.lineWidth = 14;
+      ctx.strokeRect(18, 18, 476, 476);
+
+      // Bold 1970s Iskra blocky numerals around square dial
+      ctx.fillStyle = '#111111';
+      ctx.font = '900 54px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const nums: Array<[string, number, number]> = [
+        ['12', 256, 76],
+        ['1', 362, 92],
+        ['2', 428, 162],
+        ['3', 436, 256],
+        ['4', 424, 356],
+        ['5', 356, 424],
+        ['6', 256, 434],
+        ['7', 156, 424],
+        ['8', 88, 356],
+        ['9', 76, 256],
+        ['10', 96, 158],
+        ['11', 158, 92],
+      ];
+      for (const [n, x, y] of nums) {
+        ctx.fillText(n, x, y);
+      }
+
+      // Iskra mark
+      ctx.font = '700 26px monospace';
+      ctx.fillText('iskra', 344, 336);
+
+      // Clock hands
+      ctx.strokeStyle = '#111111';
+      ctx.lineCap = 'square';
+      ctx.lineWidth = 18;
+      ctx.beginPath();
+      ctx.moveTo(256, 256);
+      ctx.lineTo(154, 186);
+      ctx.stroke();
+
+      ctx.lineWidth = 14;
+      ctx.beginPath();
+      ctx.moveTo(256, 256);
+      ctx.lineTo(368, 212);
+      ctx.stroke();
+
+      ctx.fillStyle = '#111111';
+      ctx.beginPath();
+      ctx.arc(256, 256, 18, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    return tex;
+  }
+
+  function createRoundedSquareShape(size: number, radius: number): THREE.Shape {
+    const s = new THREE.Shape();
+    const h = size / 2;
+    s.moveTo(-h + radius, -h);
+    s.lineTo(h - radius, -h);
+    s.quadraticCurveTo(h, -h, h, -h + radius);
+    s.lineTo(h, h - radius);
+    s.quadraticCurveTo(h, h, h - radius, h);
+    s.lineTo(-h + radius, h);
+    s.quadraticCurveTo(-h, h, -h, h - radius);
+    s.lineTo(-h, -h + radius);
+    s.quadraticCurveTo(-h, -h, -h + radius, -h);
+    return s;
   }
 
   $effect(() => {
@@ -137,7 +260,7 @@
       renderer = new THREE.WebGLRenderer({
         canvas,
         antialias: true,
-        alpha: true,
+        alpha: false,
         powerPreference: 'high-performance',
       });
     } catch {
@@ -147,15 +270,14 @@
 
     const disposables: Array<{ dispose: () => void }> = [];
     const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xfaf6ee);
 
-    const containerEl = container;
-    const measureTarget = (containerEl.closest('#the-cevapi') as HTMLElement | null) ?? containerEl;
-    const tanHalfFov = Math.tan((42 * Math.PI) / 360);
-
+    const tanHalfFov = Math.tan((40 * Math.PI) / 360);
     function viewBounds() {
-      const w = Math.max(measureTarget.clientWidth, 320);
-      const h = Math.max(measureTarget.clientHeight, 520);
-      const camZ = 12.8 * (h / 620);
+      const w = Math.max(container.clientWidth, 320);
+      const h = Math.max(container.clientHeight, 520);
+      const isNarrow = w < 640;
+      const camZ = isNarrow ? 17.5 : 14.2;
       const hh = camZ * tanHalfFov;
       const hw = hh * (w / h);
       return { w, h, camZ, hw, hh };
@@ -165,27 +287,107 @@
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(initial.w, initial.h, false);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
+    renderer.toneMappingExposure = 1.06;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-    const camera = new THREE.PerspectiveCamera(42, initial.w / initial.h, 0.1, 200);
-    camera.position.set(0, 0, initial.camZ);
+    // HDRI Studio Environment via PMREM + RoomEnvironment (zero external network fetches)
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const envScene = new RoomEnvironment();
+    const envRT = pmrem.fromScene(envScene, 0.04);
+    scene.environment = envRT.texture;
+    envScene.dispose();
+    pmrem.dispose();
+    disposables.push(envRT);
 
-    scene.add(new THREE.AmbientLight(0xffffff, 1.45));
+    const camera = new THREE.PerspectiveCamera(40, initial.w / initial.h, 0.1, 120);
+    camera.position.set(0, 0.4, initial.camZ);
 
-    const keyLight = new THREE.DirectionalLight(0xfff9ee, 2.5);
-    keyLight.position.set(5, 9, 11);
+    // Studio key light casting crisp-yet-soft contact shadows onto the cream studio floor
+    const ambient = new THREE.AmbientLight(0xfff9f0, 0.55);
+    scene.add(ambient);
+
+    const keyLight = new THREE.DirectionalLight(0xffffff, 2.0);
+    keyLight.position.set(6, 14, 9);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(1024, 1024);
+    keyLight.shadow.camera.near = 2;
+    keyLight.shadow.camera.far = 36;
+    keyLight.shadow.camera.left = -12;
+    keyLight.shadow.camera.right = 12;
+    keyLight.shadow.camera.top = 12;
+    keyLight.shadow.camera.bottom = -12;
+    keyLight.shadow.radius = 4;
+    keyLight.shadow.bias = -0.0005;
     scene.add(keyLight);
 
-    const specFill = new THREE.DirectionalLight(0xffffff, 1.55);
-    specFill.position.set(-7, 4, 8);
-    scene.add(specFill);
+    const warmRim = new THREE.DirectionalLight(0xffb454, 0.9);
+    warmRim.position.set(-9, 5, 6);
+    scene.add(warmRim);
 
-    const rimLight = new THREE.DirectionalLight(0xf4a917, 1.05);
-    rimLight.position.set(0, -8, 6);
-    scene.add(rimLight);
+    // Real-time contact shadow catcher floor
+    const floorGeo = new THREE.PlaneGeometry(40, 20);
+    const floorMat = new THREE.ShadowMaterial({ opacity: 0.18 });
+    const floorMesh = new THREE.Mesh(floorGeo, floorMat);
+    floorMesh.rotation.x = -Math.PI / 2;
+    floorMesh.position.y = -initial.hh + 0.15;
+    floorMesh.receiveShadow = true;
+    scene.add(floorMesh);
+    disposables.push(floorGeo, floorMat);
 
-    // 3D Geometry 1: ORIGIGI Tetra Pak pyramids
-    const tetraGeo = new THREE.TetrahedronGeometry(1.16, 0);
+    // CANNON-ES Rigid-Body World
+    const world = new CANNON.World({
+      gravity: new CANNON.Vec3(0, -15.5, 0),
+    });
+    world.broadphase = new CANNON.SAPBroadphase(world);
+    world.allowSleep = false;
+
+    const plasticPhysMat = new CANNON.Material('plastic');
+    const wallPhysMat = new CANNON.Material('wall');
+    world.addContactMaterial(
+      new CANNON.ContactMaterial(plasticPhysMat, plasticPhysMat, {
+        friction: 0.28,
+        restitution: 0.44,
+      })
+    );
+    world.addContactMaterial(
+      new CANNON.ContactMaterial(plasticPhysMat, wallPhysMat, {
+        friction: 0.32,
+        restitution: 0.48,
+      })
+    );
+
+    const floorBody = new CANNON.Body({ mass: 0, material: wallPhysMat });
+    floorBody.addShape(new CANNON.Plane());
+    floorBody.quaternion.setFromEuler(-Math.PI / 2, 0, 0);
+    floorBody.position.set(0, -initial.hh + 0.15, 0);
+    world.addBody(floorBody);
+
+    const leftWall = new CANNON.Body({ mass: 0, material: wallPhysMat });
+    leftWall.addShape(new CANNON.Plane());
+    leftWall.quaternion.setFromEuler(0, Math.PI / 2, 0);
+    leftWall.position.set(-initial.hw + 0.2, 0, 0);
+    world.addBody(leftWall);
+
+    const rightWall = new CANNON.Body({ mass: 0, material: wallPhysMat });
+    rightWall.addShape(new CANNON.Plane());
+    rightWall.quaternion.setFromEuler(0, -Math.PI / 2, 0);
+    rightWall.position.set(initial.hw - 0.2, 0, 0);
+    world.addBody(rightWall);
+
+    const backWall = new CANNON.Body({ mass: 0, material: wallPhysMat });
+    backWall.addShape(new CANNON.Plane());
+    backWall.position.set(0, 0, -2.6);
+    world.addBody(backWall);
+
+    const frontWall = new CANNON.Body({ mass: 0, material: wallPhysMat });
+    frontWall.addShape(new CANNON.Plane());
+    frontWall.quaternion.setFromEuler(0, Math.PI, 0);
+    frontWall.position.set(0, 0, 2.4);
+    world.addBody(frontWall);
+
+    // 1. ORIGIGI 3D Tetra Pak Geometries & Glossy Materials
+    const tetraGeo = new THREE.TetrahedronGeometry(1.08, 0);
     const uvAttr = tetraGeo.attributes.uv;
     if (uvAttr) {
       for (let i = 0; i < uvAttr.count; i += 3) {
@@ -195,23 +397,19 @@
       }
       uvAttr.needsUpdate = true;
     }
+    disposables.push(tetraGeo);
 
-    // 3D Geometry 2 & 3: Matte black letter cubes + vintage poster slabs
-    const boxGeo = new THREE.BoxGeometry(1.48, 1.48, 1.48);
-    const slabGeo = new THREE.BoxGeometry(1.06, 1.48, 0.22);
-    disposables.push(tetraGeo, boxGeo, slabGeo);
-
-    const texBundles = TETRA_THEMES.map((theme) => createOrigigiTetraTexture(theme));
-    const tetraMats = texBundles.map((bundle) => {
-      const mat = new THREE.MeshPhysicalMaterial({
-        map: bundle.tex,
-        roughness: 0.14,
-        metalness: 0.05,
+    const texBundles = TETRA_THEMES.map((t) => createOrigigiTetraTexture(t));
+    const tetraMats = texBundles.map((b) => {
+      const m = new THREE.MeshPhysicalMaterial({
+        map: b.tex,
+        roughness: 0.12,
+        metalness: 0.04,
         clearcoat: 1.0,
         clearcoatRoughness: 0.06,
       });
-      disposables.push(bundle.tex, mat);
-      return mat;
+      disposables.push(b.tex, m);
+      return m;
     });
 
     let disposed = false;
@@ -239,191 +437,344 @@
     };
     burgundyLogoImg.src = asset('images/origigi-wordmark-burgundy.svg');
 
-    const extraGeos: THREE.BufferGeometry[] = [];
-    const extraMats: THREE.Material[] = [];
-
-    const glyphs = ['Ć', 'E', 'V', 'A', 'P', 'I', '64', 'ORIGIGI'];
-    glyphs.forEach((glyph, idx) => {
-      const tex = createGlyphBlockTexture(glyph, idx % 4 === 3);
-      const mat = new THREE.MeshPhysicalMaterial({
-        map: tex,
-        roughness: 0.65,
-        metalness: 0.08,
-        clearcoat: 0.25,
-      });
-      disposables.push(tex, mat);
-      extraGeos.push(boxGeo);
-      extraMats.push(mat);
+    // 2. Translucent Glossy Orange Plastic Blocks & Retro Cassettes
+    const cassetteGeo = new THREE.BoxGeometry(1.66, 1.04, 0.28);
+    const cassetteTex = createCassetteTexture();
+    const translucentOrangeMat = new THREE.MeshPhysicalMaterial({
+      color: 0xff5500,
+      transmission: 0.6,
+      ior: 1.45,
+      thickness: 0.9,
+      roughness: 0.12,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.05,
     });
+    const cassetteFaceMat = new THREE.MeshPhysicalMaterial({
+      map: cassetteTex,
+      roughness: 0.14,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.08,
+    });
+    const cassetteMats = [
+      translucentOrangeMat,
+      translucentOrangeMat,
+      translucentOrangeMat,
+      translucentOrangeMat,
+      cassetteFaceMat,
+      cassetteFaceMat,
+    ];
+    const translucentBlockGeo = new THREE.BoxGeometry(1.15, 1.15, 1.15);
+    disposables.push(cassetteGeo, cassetteTex, translucentOrangeMat, cassetteFaceMat, translucentBlockGeo);
 
-    const loader = new THREE.TextureLoader();
-    for (const posterRel of [
-      'images/nostalgia-cockta-poster.webp',
-      'images/pin-tetrapak-1950.webp',
-      'images/pin-iskra-clock.webp',
-      'images/pin-sadni-jogurt.webp',
-    ]) {
-      const pTex = loader.load(asset(posterRel));
-      pTex.colorSpace = THREE.SRGBColorSpace;
-      const pMat = new THREE.MeshPhysicalMaterial({
-        map: pTex,
-        roughness: 0.22,
-        clearcoat: 0.85,
-      });
-      disposables.push(pTex, pMat);
-      extraGeos.push(slabGeo);
-      extraMats.push(pMat);
-    }
+    // 3. Bauhaus Glossy Spheres, Red Cylinders & Matte Black ĆEVAPI Cubes
+    const sphereGeo = new THREE.SphereGeometry(0.72, 24, 24);
+    const yellowMat = new THREE.MeshPhysicalMaterial({
+      color: 0xf7c948,
+      roughness: 0.12,
+      metalness: 0.02,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.05,
+    });
+    const cylGeo = new THREE.CylinderGeometry(0.56, 0.56, 1.44, 24);
+    const redMat = new THREE.MeshPhysicalMaterial({
+      color: 0xe84a27,
+      roughness: 0.12,
+      metalness: 0.02,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.06,
+    });
+    const cubeGeo = new THREE.BoxGeometry(1.16, 1.16, 1.16);
+    disposables.push(sphereGeo, yellowMat, cylGeo, redMat, cubeGeo);
 
-    const bodies: FallingBody[] = [];
+    // 4. 3D Rounded-Square Orange Iskra Clock
+    const clockBodyShape = createRoundedSquareShape(1.56, 0.28);
+    const clockGeo = new THREE.ExtrudeGeometry(clockBodyShape, {
+      depth: 0.34,
+      bevelEnabled: true,
+      bevelThickness: 0.08,
+      bevelSize: 0.08,
+      bevelSegments: 3,
+    });
+    clockGeo.center();
+    const clockFaceGeo = new THREE.PlaneGeometry(1.44, 1.44);
+    const iskraTex = createIskraClockTexture();
+    const clockOrangeMat = new THREE.MeshPhysicalMaterial({
+      color: 0xff4a00,
+      roughness: 0.1,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.04,
+    });
+    const clockFaceMat = new THREE.MeshPhysicalMaterial({
+      map: iskraTex,
+      roughness: 0.12,
+      clearcoat: 1.0,
+      clearcoatRoughness: 0.04,
+    });
+    disposables.push(clockGeo, clockFaceGeo, iskraTex, clockOrangeMat, clockFaceMat);
 
-    function spawnBody(idx: number) {
-      let mesh: THREE.Mesh;
-      let scale = 0.86 + Math.random() * 0.42;
+    const entries: PhysicsEntry[] = [];
+    const spreadX = Math.max(2.2, initial.hw - 1.5);
 
-      if (idx % 3 !== 0) {
-        const gIdx = idx % extraMats.length;
-        mesh = new THREE.Mesh(extraGeos[gIdx], extraMats[gIdx]);
-        scale = 0.78 + Math.random() * 0.38;
-      } else {
-        mesh = new THREE.Mesh(tetraGeo, tetraMats[idx % tetraMats.length]);
-      }
-
-      mesh.scale.setScalar(scale);
-
-      const { hw, hh } = viewBounds();
-      const spreadX = Math.max(1.2, hw - 1.0);
-      mesh.position.set(
-        (Math.random() * 2 - 1) * spreadX,
-        (Math.random() * 2 - 1) * (hh - 1.0),
-        (Math.random() * 2 - 1) * 1.6
-      );
-      mesh.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI);
+    function addEntry(
+      mesh: THREE.Mesh,
+      shape: CANNON.Shape,
+      mass: number,
+      radius: number,
+      spawnIdx: number
+    ) {
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
       scene.add(mesh);
 
-      bodies.push({
-        mesh,
-        vy: -(0.008 + Math.random() * 0.01),
-        vx: (Math.random() - 0.5) * 0.012,
-        rx: (Math.random() - 0.5) * 0.012 + 0.004,
-        ry: (Math.random() - 0.5) * 0.014 + 0.005,
-        rz: (Math.random() - 0.5) * 0.008,
-        scale,
+      const body = new CANNON.Body({
+        mass,
+        material: plasticPhysMat,
+        linearDamping: 0.16,
+        angularDamping: 0.22,
       });
+      body.addShape(shape);
+      body.position.set(
+        (Math.random() * 2 - 1) * spreadX,
+        initial.hh + 1.4 + spawnIdx * 0.72,
+        (Math.random() * 2 - 1) * 1.1
+      );
+      body.quaternion.setFromEuler(
+        Math.random() * Math.PI,
+        Math.random() * Math.PI,
+        Math.random() * Math.PI
+      );
+      body.angularVelocity.set(
+        (Math.random() - 0.5) * 3.2,
+        (Math.random() - 0.5) * 3.2,
+        (Math.random() - 0.5) * 2.5
+      );
+      world.addBody(body);
+      entries.push({ mesh, body, radius });
     }
 
-    for (let i = 0; i < 22; i++) {
-      spawnBody(i);
+    let spawnIdx = 0;
+
+    // 5 ORIGIGI 3D Tetra Pak pyramids
+    for (let i = 0; i < 5; i++) {
+      const m = new THREE.Mesh(tetraGeo, tetraMats[i % tetraMats.length]);
+      addEntry(m, new CANNON.Sphere(0.76), 1.2, 0.85, spawnIdx++);
     }
 
-    const onPointerKick = (e: MouseEvent) => {
+    // 6 Matte-black Ć E V A P I letter cubes
+    for (const letter of ['Ć', 'E', 'V', 'A', 'P', 'I']) {
+      const tex = createLetterCubeTexture(letter);
+      const mat = new THREE.MeshPhysicalMaterial({
+        map: tex,
+        roughness: 0.42,
+        metalness: 0.06,
+        clearcoat: 0.35,
+      });
+      disposables.push(tex, mat);
+      const m = new THREE.Mesh(cubeGeo, mat);
+      addEntry(m, new CANNON.Box(new CANNON.Vec3(0.58, 0.58, 0.58)), 1.5, 0.82, spawnIdx++);
+    }
+
+    // 3 Retro Cassettes + 2 Translucent Orange Plastic Blocks
+    for (let i = 0; i < 3; i++) {
+      const m = new THREE.Mesh(cassetteGeo, cassetteMats);
+      addEntry(m, new CANNON.Box(new CANNON.Vec3(0.83, 0.52, 0.16)), 1.1, 0.85, spawnIdx++);
+    }
+    for (let i = 0; i < 2; i++) {
+      const m = new THREE.Mesh(translucentBlockGeo, translucentOrangeMat);
+      addEntry(m, new CANNON.Box(new CANNON.Vec3(0.575, 0.575, 0.575)), 1.3, 0.8, spawnIdx++);
+    }
+
+    // 3 Bauhaus Yellow Spheres & 2 Deep Red Cylinders
+    for (let i = 0; i < 3; i++) {
+      const m = new THREE.Mesh(sphereGeo, yellowMat);
+      addEntry(m, new CANNON.Sphere(0.72), 1.1, 0.72, spawnIdx++);
+    }
+    for (let i = 0; i < 2; i++) {
+      const m = new THREE.Mesh(cylGeo, redMat);
+      addEntry(m, new CANNON.Cylinder(0.56, 0.56, 1.44, 12), 1.4, 0.85, spawnIdx++);
+    }
+
+    // 1 Hero 3D Rounded-Square Orange Iskra Clock
+    const clockMesh = new THREE.Mesh(clockGeo, clockOrangeMat);
+    const faceFront = new THREE.Mesh(clockFaceGeo, clockFaceMat);
+    faceFront.position.z = 0.255;
+    clockMesh.add(faceFront);
+    const faceBack = new THREE.Mesh(clockFaceGeo, clockFaceMat);
+    faceBack.position.z = -0.255;
+    faceBack.rotation.y = Math.PI;
+    clockMesh.add(faceBack);
+    addEntry(clockMesh, new CANNON.Box(new CANNON.Vec3(0.84, 0.84, 0.26)), 1.8, 0.95, spawnIdx++);
+
+    // Full Mouse & Touch Grab / Drag / Fling + Hover Push Interactivity
+    const raycaster = new THREE.Raycaster();
+    const pointerNdc = new THREE.Vector2();
+    const dragPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+    const hitPoint = new THREE.Vector3();
+    const lastDragPos = new THREE.Vector3();
+    const flingVel = new THREE.Vector3();
+
+    const dragBody = new CANNON.Body({ mass: 0, type: CANNON.Body.KINEMATIC });
+    dragBody.collisionFilterGroup = 0;
+    dragBody.collisionFilterMask = 0;
+    world.addBody(dragBody);
+
+    let activeConstraint: CANNON.PointToPointConstraint | null = null;
+    let grabbedBody: CANNON.Body | null = null;
+    let lastHoverPos = new THREE.Vector3();
+
+    function updatePointer(e: PointerEvent) {
       const rect = canvas.getBoundingClientRect();
-      const { hw, hh } = viewBounds();
-      const px = (((e.clientX - rect.left) / rect.width) * 2 - 1) * hw;
-      const py = (-((e.clientY - rect.top) / rect.height) * 2 + 1) * hh;
-      for (const b of bodies) {
-        const dx = b.mesh.position.x - px;
-        const dy = b.mesh.position.y - py;
-        const dist = Math.hypot(dx, dy) || 0.3;
-        if (dist < 4.8) {
-          b.vx += (dx / dist) * 0.04;
-          b.vy += 0.032;
-          b.ry += 0.035;
+      pointerNdc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointerNdc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    }
+
+    const onPointerDown = (e: PointerEvent) => {
+      updatePointer(e);
+      raycaster.setFromCamera(pointerNdc, camera);
+      const meshes = entries.map((en) => en.mesh);
+      const hits = raycaster.intersectObjects(meshes, true);
+      if (hits.length === 0) return;
+
+      let targetObj: THREE.Object3D | null = hits[0].object;
+      let found: PhysicsEntry | undefined;
+      while (targetObj && !found) {
+        found = entries.find((en) => en.mesh === targetObj);
+        targetObj = targetObj.parent;
+      }
+      if (!found) return;
+
+      grabbedBody = found.body;
+      isGrabbing = true;
+      canvas.setPointerCapture(e.pointerId);
+
+      const p = hits[0].point;
+      dragPlane.setFromNormalAndCoplanarPoint(new THREE.Vector3(0, 0, 1), p);
+      dragBody.position.set(p.x, p.y, p.z);
+      lastDragPos.copy(p);
+      flingVel.set(0, 0, 0);
+
+      const localPivot = grabbedBody.pointToLocalFrame(new CANNON.Vec3(p.x, p.y, p.z));
+      activeConstraint = new CANNON.PointToPointConstraint(
+        grabbedBody,
+        localPivot,
+        dragBody,
+        new CANNON.Vec3(0, 0, 0)
+      );
+      world.addConstraint(activeConstraint);
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      updatePointer(e);
+      raycaster.setFromCamera(pointerNdc, camera);
+
+      if (activeConstraint && grabbedBody) {
+        if (raycaster.ray.intersectPlane(dragPlane, hitPoint)) {
+          const { hw, hh } = viewBounds();
+          hitPoint.x = Math.max(-hw + 0.5, Math.min(hw - 0.5, hitPoint.x));
+          hitPoint.y = Math.max(-hh + 0.5, Math.min(hh - 0.4, hitPoint.y));
+          flingVel.subVectors(hitPoint, lastDragPos).multiplyScalar(28);
+          lastDragPos.copy(hitPoint);
+          dragBody.position.set(hitPoint.x, hitPoint.y, hitPoint.z);
         }
+        return;
+      }
+
+      // Gentle hover cursor push across nearby objects
+      dragPlane.set(new THREE.Vector3(0, 0, 1), 0);
+      if (raycaster.ray.intersectPlane(dragPlane, hitPoint)) {
+        const moveDist = hitPoint.distanceTo(lastHoverPos);
+        if (moveDist > 0.04 && moveDist < 3.0) {
+          for (const en of entries) {
+            const dx = en.body.position.x - hitPoint.x;
+            const dy = en.body.position.y - hitPoint.y;
+            const d = Math.hypot(dx, dy);
+            if (d < 2.2 && d > 0.01) {
+              const strength = (1 - d / 2.2) * Math.min(moveDist * 14, 7.5);
+              en.body.applyImpulse(new CANNON.Vec3((dx / d) * strength, (dy / d) * strength + 1.2, 0));
+            }
+          }
+        }
+        lastHoverPos.copy(hitPoint);
       }
     };
-    canvas.addEventListener('click', onPointerKick);
+
+    const releaseGrab = (e?: PointerEvent) => {
+      if (activeConstraint && grabbedBody) {
+        world.removeConstraint(activeConstraint);
+        grabbedBody.velocity.set(
+          Math.max(-22, Math.min(22, flingVel.x)),
+          Math.max(-22, Math.min(22, flingVel.y)),
+          Math.max(-6, Math.min(6, flingVel.z))
+        );
+      }
+      activeConstraint = null;
+      grabbedBody = null;
+      isGrabbing = false;
+      if (e && canvas.hasPointerCapture(e.pointerId)) {
+        canvas.releasePointerCapture(e.pointerId);
+      }
+    };
+
+    canvas.addEventListener('pointerdown', onPointerDown);
+    canvas.addEventListener('pointermove', onPointerMove);
+    canvas.addEventListener('pointerup', releaseGrab);
+    canvas.addEventListener('pointercancel', releaseGrab);
 
     const onResize = () => {
-      const { w, h, camZ } = viewBounds();
+      const { w, h, camZ, hw, hh } = viewBounds();
       camera.aspect = w / h;
       camera.position.z = camZ;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h, false);
+
+      floorMesh.position.y = -hh + 0.15;
+      floorBody.position.y = -hh + 0.15;
+      leftWall.position.x = -hw + 0.2;
+      rightWall.position.x = hw - 0.2;
     };
     window.addEventListener('resize', onResize);
     const resizeObs =
       typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => onResize()) : null;
-    resizeObs?.observe(measureTarget);
+    resizeObs?.observe(container);
 
     let rafId = 0;
-    const animate = () => {
+    let lastTime = performance.now();
+
+    const animate = (now: number) => {
       rafId = window.requestAnimationFrame(animate);
+      const dt = Math.min((now - lastTime) / 1000, 1 / 30);
+      lastTime = now;
+
+      world.step(1 / 60, dt, 3);
+
       const { hw, hh } = viewBounds();
-      const wallX = Math.max(1.0, hw - 0.9);
-
-      for (const b of bodies) {
-        b.vy = Math.max(-0.028, b.vy - 0.0003);
-        b.vx *= 0.992;
-
-        b.mesh.position.x += b.vx;
-        b.mesh.position.y += b.vy;
-        b.mesh.rotation.x += b.rx;
-        b.mesh.rotation.y += b.ry;
-        b.mesh.rotation.z += b.rz;
-
-        if (b.mesh.position.x > wallX) {
-          b.mesh.position.x = wallX;
-          b.vx = -Math.abs(b.vx);
-        } else if (b.mesh.position.x < -wallX) {
-          b.mesh.position.x = -wallX;
-          b.vx = Math.abs(b.vx);
+      for (const en of entries) {
+        // Safety keep-in-bounds if flung aggressively
+        if (en.body.position.y < -hh - 3) {
+          en.body.position.set((Math.random() * 2 - 1) * (hw - 1.5), hh + 2, 0);
+          en.body.velocity.set(0, -2, 0);
         }
-
-        if (b.mesh.position.y < -hh + 0.95) {
-          b.mesh.position.y = -hh + 0.95;
-          b.vy = Math.max(0.015, Math.abs(b.vy) * 0.78);
-          b.vx += (Math.random() - 0.5) * 0.014;
-          b.rz += (Math.random() - 0.5) * 0.014;
-        } else if (b.mesh.position.y > hh - 0.95) {
-          b.mesh.position.y = hh - 0.95;
-          b.vy = -Math.abs(b.vy) * 0.8;
-        }
-      }
-
-      for (let i = 0; i < bodies.length; i++) {
-        const a = bodies[i];
-        for (let j = i + 1; j < bodies.length; j++) {
-          const c = bodies[j];
-          const dx = c.mesh.position.x - a.mesh.position.x;
-          const dy = c.mesh.position.y - a.mesh.position.y;
-          const minDist = (a.scale + c.scale) * 0.94;
-          const distSq = dx * dx + dy * dy;
-          if (distSq > 0.0001 && distSq < minDist * minDist) {
-            const dist = Math.sqrt(distSq);
-            const nx = dx / dist;
-            const ny = dy / dist;
-            const overlap = (minDist - dist) * 0.5;
-            a.mesh.position.x -= nx * overlap;
-            a.mesh.position.y -= ny * overlap;
-            c.mesh.position.x += nx * overlap;
-            c.mesh.position.y += ny * overlap;
-
-            const dvx = a.vx - c.vx;
-            const dvy = a.vy - c.vy;
-            const relVel = dvx * nx + dvy * ny;
-            if (relVel > 0) {
-              const impulse = relVel * 0.86;
-              a.vx -= impulse * nx;
-              a.vy -= impulse * ny;
-              c.vx += impulse * nx;
-              c.vy += impulse * ny;
-              a.rx += ny * 0.008;
-              c.ry -= nx * 0.008;
-            }
-          }
-        }
+        en.mesh.position.set(en.body.position.x, en.body.position.y, en.body.position.z);
+        en.mesh.quaternion.set(
+          en.body.quaternion.x,
+          en.body.quaternion.y,
+          en.body.quaternion.z,
+          en.body.quaternion.w
+        );
       }
 
       renderer.render(scene, camera);
     };
 
-    animate();
+    rafId = window.requestAnimationFrame(animate);
 
     return () => {
       disposed = true;
       window.cancelAnimationFrame(rafId);
-      canvas.removeEventListener('click', onPointerKick);
+      canvas.removeEventListener('pointerdown', onPointerDown);
+      canvas.removeEventListener('pointermove', onPointerMove);
+      canvas.removeEventListener('pointerup', releaseGrab);
+      canvas.removeEventListener('pointercancel', releaseGrab);
       window.removeEventListener('resize', onResize);
       resizeObs?.disconnect();
       for (const d of disposables) {
@@ -434,22 +785,30 @@
   });
 </script>
 
-<section class="majors-stage" id="the-cevapi" bind:this={stageEl} aria-label="1970s Yugoslavia Philosophy">
+<section
+  class="majors-3d"
+  class:is-grabbing={isGrabbing}
+  id="nostalgia"
+  bind:this={stageEl}
+  aria-label="01 Nostalgia — Interactive 1970s Yugoslavia 3D Physics Studio"
+>
+  <h1 class="sr-only">The Ćevapi Project — 1970s Yugoslavia Nostalgia</h1>
+
   {#if webglAvailable}
     <canvas
       bind:this={canvasEl}
-      class="majors-stage__canvas"
-      aria-label="Interactive falling 3D ORIGIGI Tetra Pak pyramids and vintage artifacts"
+      class="majors-3d__canvas"
+      aria-label="Interactive 3D physics studio with falling ORIGIGI Tetra Paks, translucent orange cassettes, Bauhaus shapes and Iskra clock"
     ></canvas>
   {:else}
-    <div class="majors-fallback" aria-hidden="true">
-      <div class="majors-tri majors-tri--1">ORIGIGI</div>
-      <div class="majors-tri majors-tri--2">0.25L</div>
-      <div class="majors-tri majors-tri--3">1964</div>
+    <div class="majors-3d__fallback" aria-hidden="true">
+      <div class="m3d-tri m3d-tri--1">ORIGIGI</div>
+      <div class="m3d-tri m3d-tri--2">0.25L</div>
+      <div class="m3d-tri m3d-tri--3">1964</div>
     </div>
   {/if}
 
-  <div class="majors-statement">
+  <div class="majors-3d__statement">
     <p>
       <mark>
         1970s Yugoslavia nostalgia. Bold colours, plastic shine, hardwood charcoal &amp; zero delivery apps.
@@ -459,17 +818,27 @@
 </section>
 
 <style lang="scss">
-  .majors-stage {
+  .majors-3d {
     position: relative;
     width: 100%;
+    height: 100vh;
     height: 100svh;
     min-height: 540px;
-    background: #ffffff;
+    background: #faf6ee;
     color: #0d0d0d;
     border-bottom: 3px solid #0d0d0d;
     display: grid;
     place-items: center;
     overflow: hidden;
+    touch-action: pan-y;
+
+    &.is-grabbing {
+      touch-action: none;
+
+      .majors-3d__canvas {
+        cursor: grabbing;
+      }
+    }
 
     &__canvas {
       position: absolute;
@@ -478,43 +847,43 @@
       height: 100%;
       z-index: 1;
       display: block;
-      cursor: pointer;
+      cursor: grab;
+    }
+
+    &__statement {
+      position: relative;
+      z-index: 5;
+      pointer-events: none;
+      max-width: min(92vw, 780px);
+      padding-inline: 1rem;
+      text-align: center;
+
+      p {
+        margin: 0;
+      }
+
+      mark {
+        background: #233dff;
+        color: #ffffff;
+        font-family: 'Syne', sans-serif;
+        font-weight: 800;
+        font-size: clamp(1.35rem, 3.6vw, 2.85rem);
+        line-height: 1.32;
+        letter-spacing: -0.025em;
+        padding: 0.22rem 0.65rem;
+        box-decoration-break: clone;
+        -webkit-box-decoration-break: clone;
+      }
+    }
+
+    &__fallback {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
     }
   }
 
-  .majors-statement {
-    position: relative;
-    z-index: 6;
-    pointer-events: none;
-    max-width: min(92vw, 760px);
-    padding-inline: 1rem;
-    text-align: center;
-
-    p {
-      margin: 0;
-    }
-
-    mark {
-      background: #233dff;
-      color: #ffffff;
-      font-family: 'Syne', sans-serif;
-      font-weight: 800;
-      font-size: clamp(1.35rem, 3.6vw, 2.8rem);
-      line-height: 1.32;
-      letter-spacing: -0.025em;
-      padding: 0.24rem 0.68rem;
-      box-decoration-break: clone;
-      -webkit-box-decoration-break: clone;
-    }
-  }
-
-  .majors-fallback {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-  }
-
-  .majors-tri {
+  .m3d-tri {
     position: absolute;
     width: 112px;
     height: 98px;
@@ -525,16 +894,9 @@
     font-family: 'Syne', sans-serif;
     font-weight: 800;
     font-size: 0.78rem;
-    animation: m-fall 6s linear infinite;
 
-    &--1 { top: 12%; left: 12%; background: #5e0f1d; color: #f4a917; }
-    &--2 { top: 22%; right: 14%; background: #ee4b2b; color: #ffffff; animation-delay: 1.5s; }
-    &--3 { bottom: 18%; left: 24%; background: #233dff; color: #ffffff; animation-delay: 3s; }
-  }
-
-  @keyframes m-fall {
-    0% { transform: translateY(-25px) rotate(-6deg); }
-    50% { transform: translateY(25px) rotate(6deg); }
-    100% { transform: translateY(-25px) rotate(-6deg); }
+    &--1 { top: 14%; left: 12%; background: #5e0f1d; color: #f7c948; }
+    &--2 { top: 24%; right: 14%; background: #ff5500; color: #ffffff; }
+    &--3 { bottom: 18%; left: 22%; background: #233dff; color: #ffffff; }
   }
 </style>
