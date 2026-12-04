@@ -101,9 +101,11 @@ async def verify() -> None:
             assert await page.locator("section.majors-3d.is-flatlay.is-vintage70s").count() == 1
 
             await page.click("button[data-mode-btn='option4']")
-            await page.wait_for_timeout(450)
+            await page.wait_for_timeout(600)
             assert await page.evaluate("() => document.documentElement.dataset.siteMode") == "option4"
             assert await page.locator("section.majors-3d.is-flatlay").count() == 1
+            assert await page.locator("svg.majors-3d__rainbow-bg").count() == 1
+            await page.screenshot(path=str(ART_DIR / "verify_v4_desktop.png"))
 
             await page.click("button[data-mode-btn='option3']")
             await page.wait_for_timeout(450)

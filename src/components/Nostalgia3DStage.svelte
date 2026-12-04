@@ -7,10 +7,12 @@
     baseUrl = '/',
     variant = 'flatlay',
     palette = 'classic',
+    showRainbow = false,
   }: {
     baseUrl?: string;
     variant?: 'float' | 'stilllife' | 'flatlay';
     palette?: 'classic' | 'vintage70s';
+    showRainbow?: boolean;
   } = $props();
 
   const normalizedBase = $derived(baseUrl.replace(/\/+$/, ''));
@@ -390,6 +392,7 @@
   $effect(() => {
     const activeVariant = variant;
     const activePalette = palette;
+    const activeRainbow = showRainbow;
     const canvas = canvasEl;
     const container = stageEl;
     if (!canvas || !container) return;
@@ -410,9 +413,12 @@
       renderer = new THREE.WebGLRenderer({
         canvas,
         antialias: true,
-        alpha: false,
+        alpha: activeRainbow,
         powerPreference: 'high-performance',
       });
+      if (activeRainbow) {
+        renderer.setClearColor(0x000000, 0);
+      }
     } catch {
       webglAvailable = false;
       return;
@@ -420,7 +426,9 @@
 
     const disposables: Array<{ dispose: () => void }> = [];
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(activePalette === 'vintage70s' ? 0xf6f1e3 : 0xfaf6ee);
+    scene.background = activeRainbow
+      ? null
+      : new THREE.Color(activePalette === 'vintage70s' ? 0xf6f1e3 : 0xfaf6ee);
 
     const tanHalfFov = Math.tan((40 * Math.PI) / 360);
     function viewBounds() {
@@ -1558,6 +1566,40 @@
     </div>
   {/if}
 
+  {#if showRainbow}
+    <svg
+      class="majors-3d__rainbow-bg"
+      viewBox="0 0 1440 900"
+      preserveAspectRatio="xMidYMid slice"
+      aria-hidden="true"
+    >
+      <path
+        d="M 160 940 L 160 440 A 300 300 0 0 1 460 140 L 1480 140"
+        fill="none"
+        stroke="#4A8B82"
+        stroke-width="24"
+      />
+      <path
+        d="M 192 940 L 192 440 A 268 268 0 0 1 460 172 L 1480 172"
+        fill="none"
+        stroke="#D95D39"
+        stroke-width="24"
+      />
+      <path
+        d="M 224 940 L 224 440 A 236 236 0 0 1 460 204 L 1480 204"
+        fill="none"
+        stroke="#E5A93B"
+        stroke-width="24"
+      />
+      <path
+        d="M 256 940 L 256 440 A 204 204 0 0 1 460 236 L 1480 236"
+        fill="none"
+        stroke="#2B1810"
+        stroke-width="24"
+      />
+    </svg>
+  {/if}
+
   {#if webglAvailable}
     <canvas
       bind:this={canvasEl}
@@ -1637,6 +1679,16 @@
       .majors-3d__canvas {
         cursor: default;
       }
+    }
+
+    &__rainbow-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.9;
     }
 
     &__canvas {
