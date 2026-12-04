@@ -1,4 +1,4 @@
-export type SiteMode = 'option1' | 'option2' | 'option3' | 'option4' | 'option5';
+export type SiteMode = 'option1' | 'option2' | 'option3' | 'option4' | 'option5' | 'option6';
 
 const STORAGE_KEY = 'tcp-site-mode';
 
@@ -8,12 +8,13 @@ function isSiteMode(val: string | null | undefined): val is SiteMode {
     val === 'option2' ||
     val === 'option3' ||
     val === 'option4' ||
-    val === 'option5'
+    val === 'option5' ||
+    val === 'option6'
   );
 }
 
 function readInitialMode(): SiteMode {
-  if (typeof window === 'undefined') return 'option5';
+  if (typeof window === 'undefined') return 'option6';
   try {
     const params = new URLSearchParams(window.location.search);
     const param = params.get('mode');
@@ -22,6 +23,7 @@ function readInitialMode(): SiteMode {
     if (param === '3' || param === 'option3') return 'option3';
     if (param === '4' || param === 'option4') return 'option4';
     if (param === '5' || param === 'option5') return 'option5';
+    if (param === '6' || param === 'option6') return 'option6';
 
     const attr = document.documentElement.dataset.siteMode;
     if (isSiteMode(attr)) return attr;
@@ -31,11 +33,11 @@ function readInitialMode(): SiteMode {
   } catch {
     // Storage or URL API unavailable
   }
-  return 'option5';
+  return 'option6';
 }
 
 class SiteModeStore {
-  current = $state<SiteMode>('option5');
+  current = $state<SiteMode>('option6');
   initialized = false;
 
   init(): SiteMode {
@@ -81,7 +83,9 @@ class SiteModeStore {
               ? '3'
               : mode === 'option4'
                 ? '4'
-                : '5'
+                : mode === 'option5'
+                  ? '5'
+                  : '6'
       );
       window.history.replaceState(null, '', url.toString());
     } catch {

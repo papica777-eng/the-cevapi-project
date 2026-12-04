@@ -10,7 +10,8 @@
   const isCalmLogo = $derived(
     siteMode.current === 'option1' ||
       siteMode.current === 'option4' ||
-      siteMode.current === 'option5'
+      siteMode.current === 'option5' ||
+      siteMode.current === 'option6'
   );
 
   $effect(() => {
@@ -176,6 +177,17 @@
         >
           05
         </button>
+        <button
+          type="button"
+          class="k-mode-btn"
+          class:is-active={siteMode.current === 'option6'}
+          data-mode-btn="option6"
+          aria-pressed={siteMode.current === 'option6'}
+          onclick={() => setSiteMode('option6')}
+          title="Version 6: 1976 K67 & Fićo Archival Poster"
+        >
+          06
+        </button>
       </div>
 
       <button
@@ -327,9 +339,9 @@
     }
 
     @media (max-width: 480px) {
-      padding: 0 0.28rem;
-      font-size: 0.6rem;
-      letter-spacing: 0.03em;
+      padding: 0 0.24rem;
+      font-size: 0.58rem;
+      letter-spacing: 0.02em;
     }
   }
 
@@ -340,7 +352,8 @@
     color: #faf6ee;
   }
 
-  :global(html[data-site-mode='option5']) .k-mode-btn.is-active {
+  :global(html[data-site-mode='option5']) .k-mode-btn.is-active,
+  :global(html[data-site-mode='option6']) .k-mode-btn.is-active {
     background: #2b1810;
     color: #f6f1e3;
   }
@@ -361,7 +374,9 @@
   }
 
   :global(html[data-site-mode='option5']) .k-mode-switch,
-  :global(html[data-site-mode='option5']) .k-bag-btn {
+  :global(html[data-site-mode='option5']) .k-bag-btn,
+  :global(html[data-site-mode='option6']) .k-mode-switch,
+  :global(html[data-site-mode='option6']) .k-bag-btn {
     border: 1px solid rgba(43, 24, 16, 0.2);
     box-shadow: none;
     background: rgba(246, 241, 227, 0.88);
@@ -369,11 +384,13 @@
     backdrop-filter: blur(10px);
   }
 
-  :global(html[data-site-mode='option5']) .k-mode-btn {
+  :global(html[data-site-mode='option5']) .k-mode-btn,
+  :global(html[data-site-mode='option6']) .k-mode-btn {
     color: #2b1810;
   }
 
-  :global(html[data-site-mode='option5']) .k-mode-btn:hover:not(.is-active) {
+  :global(html[data-site-mode='option5']) .k-mode-btn:hover:not(.is-active),
+  :global(html[data-site-mode='option6']) .k-mode-btn:hover:not(.is-active) {
     background: #e5a93b;
     color: #2b1810;
   }
@@ -384,7 +401,8 @@
     border-right: 1px solid rgba(13, 13, 13, 0.16);
   }
 
-  :global(html[data-site-mode='option5']) .k-mode-btn:not(:last-child) {
+  :global(html[data-site-mode='option5']) .k-mode-btn:not(:last-child),
+  :global(html[data-site-mode='option6']) .k-mode-btn:not(:last-child) {
     border-right: 1px solid rgba(43, 24, 16, 0.18);
   }
 
@@ -397,7 +415,8 @@
     color: #faf6ee;
   }
 
-  :global(html[data-site-mode='option5']) .k-menu-btn {
+  :global(html[data-site-mode='option5']) .k-menu-btn,
+  :global(html[data-site-mode='option6']) .k-menu-btn {
     border: 1px solid rgba(43, 24, 16, 0.24);
     box-shadow: none;
     background: #2b1810;
@@ -405,7 +424,8 @@
   }
 
   :global(html[data-site-mode='option4']) .k-logo,
-  :global(html[data-site-mode='option5']) .k-logo {
+  :global(html[data-site-mode='option5']) .k-logo,
+  :global(html[data-site-mode='option6']) .k-logo {
     border: 0;
     box-shadow: none;
     background: transparent;
@@ -413,7 +433,8 @@
     padding-left: 0;
   }
 
-  :global(html[data-site-mode='option5']) .k-logo {
+  :global(html[data-site-mode='option5']) .k-logo,
+  :global(html[data-site-mode='option6']) .k-logo {
     color: #2b1810;
   }
 
@@ -438,9 +459,9 @@
     }
 
     @media (max-width: 480px) {
-      max-width: 104px;
-      padding: 0.2rem 0.25rem;
-      min-height: 38px;
+      max-width: 92px;
+      padding: 0.18rem 0.15rem;
+      min-height: 36px;
     }
 
     &__mark {
@@ -448,7 +469,7 @@
       display: block;
 
       @media (max-width: 480px) {
-        width: 98px;
+        width: 88px;
       }
     }
 

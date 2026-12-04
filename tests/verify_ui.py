@@ -73,13 +73,13 @@ async def verify() -> None:
             )
             assert not broken, f"Broken images: {broken}"
 
-            # Assert calm minimalism + hairline 01 | 02 | 03 | 04 | 05 switcher defaulting to option5
-            assert await page.locator("button[data-mode-btn]").count() == 5, "Expected 01 | 02 | 03 | 04 | 05 switcher buttons"
+            # Assert calm minimalism + hairline 01 | 02 | 03 | 04 | 05 | 06 switcher defaulting to option6
+            assert await page.locator("button[data-mode-btn]").count() == 6, "Expected 01 | 02 | 03 | 04 | 05 | 06 switcher buttons"
             default_mode = await page.evaluate("() => document.documentElement.dataset.siteMode")
-            assert default_mode == "option5", f"Expected default mode option5, got: {default_mode}"
-            assert await page.locator(".v70-paper-grain").is_visible(), "Expected 1970s paper grain overlay in option5"
-            assert await page.locator(".v70-stripe-divider").first.is_visible(), "Expected 1970s 4-colour stripe divider in option5"
-            assert await page.locator(".v70-hero-stamp .v70-num").count() == 2, "Expected 01 and 1964 retro inline numbers in option5"
+            assert default_mode == "option6", f"Expected default mode option6, got: {default_mode}"
+            assert await page.locator(".v70-paper-grain").is_visible(), "Expected 1970s paper grain overlay in option6"
+            assert await page.locator(".v70-stripe-divider").first.is_visible(), "Expected 1970s 4-colour stripe divider in option6"
+            assert await page.locator("section.v6-poster-hero").count() == 1, "Expected Version 6 1976 poster hero"
             assert await page.locator(".grill-board-wrap").count() == 0, "Restaurant grill menu must be removed"
             assert await page.locator(".n3d-hud").count() == 0, "3D debug HUD buttons must be removed"
             assert await page.locator(".wr-bulk-tip").count() == 0, "Promo banner must be removed from main grid"
@@ -91,12 +91,15 @@ async def verify() -> None:
             assert header_count_0 == "(0)", f"Expected header bag count (0), got: {header_count_0}"
             assert "(0)" in shop_bag_btn_0, f"Expected shop bag button (0), got: {shop_bag_btn_0}"
 
-            # Assert Version 5 (1970s Print-Vintage Gallery) renders cleanly & capture desktop screenshot
-            assert await page.locator("section.majors-3d.is-flatlay.is-vintage70s").count() == 1
-            assert await page.locator("a.majors-3d__scroll").count() == 1
-            await page.screenshot(path=str(ART_DIR / "verify_v5_desktop.png"))
+            # Capture Version 6 (1976 Archival Poster Edition) desktop screenshot
+            await page.screenshot(path=str(ART_DIR / "verify_v6_desktop.png"))
 
-            # Verify switching across 04, 03, 02, 01 and back to 05
+            # Verify switching across 05, 04, 03, 02, 01 and back to 06
+            await page.click("button[data-mode-btn='option5']")
+            await page.wait_for_timeout(450)
+            assert await page.evaluate("() => document.documentElement.dataset.siteMode") == "option5"
+            assert await page.locator("section.majors-3d.is-flatlay.is-vintage70s").count() == 1
+
             await page.click("button[data-mode-btn='option4']")
             await page.wait_for_timeout(450)
             assert await page.evaluate("() => document.documentElement.dataset.siteMode") == "option4"
@@ -118,9 +121,9 @@ async def verify() -> None:
             assert await page.locator("section.k-hero#top").count() == 1
             assert await page.locator("#nostalgia .n3d-stage").count() == 1
 
-            await page.click("button[data-mode-btn='option5']")
+            await page.click("button[data-mode-btn='option6']")
             await page.wait_for_timeout(450)
-            assert await page.evaluate("() => document.documentElement.dataset.siteMode") == "option5"
+            assert await page.evaluate("() => document.documentElement.dataset.siteMode") == "option6"
 
             # Verify 3-item full-screen menu overlay opens on '+' click
             await page.click("button[aria-label='Open navigation menu']")
@@ -177,21 +180,21 @@ async def verify() -> None:
             await page.wait_for_timeout(350)
             await page.screenshot(path=str(ART_DIR / "verify_origigi_banner.png"))
 
-            # Mobile viewport check (375x812) — Version 5 print-vintage gallery
+            # Mobile viewport check (375x812) — Version 6 1976 Archival Poster Edition
             await page.set_viewport_size({"width": 375, "height": 812})
-            await page.goto(f"{url}?mode=5", wait_until="networkidle")
-            await page.wait_for_timeout(1200)
+            await page.goto(f"{url}?mode=6", wait_until="networkidle")
+            await page.wait_for_timeout(800)
             overflow_mobile = await page.evaluate(
                 "() => document.documentElement.scrollWidth > window.innerWidth"
             )
             assert not overflow_mobile, "Horizontal overflow detected on mobile (375x812)"
-            await page.screenshot(path=str(ART_DIR / "verify_v5_mobile.png"))
+            await page.screenshot(path=str(ART_DIR / "verify_v6_mobile.png"))
 
             await browser.close()
 
         assert not errors, f"Page JS errors: {errors}"
         assert not failed_reqs, f"Failed requests: {failed_reqs}"
-        print("[UI-E2E OK] All 5 variants (05 1970s print-vintage default, 04 flat-lay, 03 still-life, 02 float, 01 classic) verified.")
+        print("[UI-E2E OK] All 6 variants (06 1976 poster default, 05 1970s print-vintage, 04 flat-lay, 03 still-life, 02 float, 01 classic) verified.")
     finally:
         httpd.shutdown()
 

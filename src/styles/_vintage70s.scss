@@ -24,7 +24,8 @@ $v70-rust: #7a2e14;
   display: none;
 }
 
-html[data-site-mode='option5'] {
+html[data-site-mode='option5'],
+html[data-site-mode='option6'] {
   color-scheme: light;
 
   // 1. Subtle fixed 1970s paper & film grain overlay across the whole page
