@@ -988,12 +988,10 @@ html[data-site-mode='option2'] {
 
   .nostalgia-wall .section-header {
     text-shadow: none;
+    grid-template-columns: 1fr;
 
     p {
-      background: #0d0d0d;
-      color: #ffffff;
-      padding: 0.72rem 0.9rem;
-      box-shadow: 5px 5px 0 #f4a917;
+      display: none;
     }
   }
 
@@ -1005,21 +1003,45 @@ html[data-site-mode='option2'] {
     display: grid;
   }
 
+  // Strip restaurant menu & ~80% copy in Option 2 ("Fuck the menu, no hot food ordering")
+  #the-cevapi {
+    .craft-split,
+    .grill-board-wrap,
+    .reviews-row,
+    .visit-panel,
+    .origigi-banner__desc {
+      display: none;
+    }
+
+    .origigi-banner {
+      margin-top: 0;
+    }
+  }
+
+  #retail .section-header {
+    grid-template-columns: 1fr;
+
+    p {
+      display: none;
+    }
+  }
+
   .section-band--cream,
   .section-band--paper {
-    background: #ffffff;
+    background: #f6f1e7;
     color: #0d0d0d;
   }
 
+  // Pizzeria Magma retro colour block backdrop
   .section-band--burgundy {
-    background: #0d0d0d;
+    background: #5e0f1d;
 
     &::before {
-      opacity: 0.12;
+      opacity: 0.14;
     }
 
     &::after {
-      background: linear-gradient(180deg, rgba(13, 13, 13, 0.72) 0%, rgba(13, 13, 13, 0.92) 100%);
+      background: linear-gradient(180deg, rgba(94, 15, 29, 0.28) 0%, rgba(71, 10, 21, 0.56) 100%);
     }
   }
 }

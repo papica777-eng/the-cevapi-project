@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import KineticHeader from '../components/KineticHeader.svelte';
 import KineticHero from '../components/KineticHero.svelte';
 import Nostalgia3DStage from '../components/Nostalgia3DStage.svelte';
+import MagmaShowcase from '../components/MagmaShowcase.svelte';
 import LiveStatusBar from '../components/LiveStatusBar.svelte';
 import WholesaleRetailHub from '../components/WholesaleRetailHub.svelte';
 import {
@@ -155,6 +156,7 @@ const STUDIO_POSTERS = [
          ===================================================== -->
     <section id="the-cevapi" class="section-band section-band--burgundy">
       <div class="container">
+        <MagmaShowcase client:load baseUrl={baseUrl} />
         <div class="craft-split">
           <div class="craft-copy">
             <span class="kicker">02 · THE ĆEVAPI · BAŠČARŠIJA TO MELBOURNE</span>

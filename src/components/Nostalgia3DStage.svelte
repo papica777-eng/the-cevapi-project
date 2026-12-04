@@ -422,10 +422,20 @@
             b.vx = Math.abs(b.vx);
           }
 
-          if (!zeroG && b.mesh.position.y < -hh - 1.4) {
+          if (!zeroG && mode !== 'option2' && b.mesh.position.y < -hh - 1.4) {
             b.mesh.position.y = hh + 1.4;
             b.mesh.position.x = (Math.random() * 2 - 1) * wallX;
             b.vy = -(0.01 + Math.random() * 0.009);
+          } else if (mode === 'option2') {
+            if (!zeroG && b.mesh.position.y < -hh + 0.95) {
+              b.mesh.position.y = -hh + 0.95;
+              b.vy = Math.max(0.012, Math.abs(b.vy) * 0.74);
+              b.vx += (Math.random() - 0.5) * 0.012;
+              b.rz += (Math.random() - 0.5) * 0.014;
+            } else if (b.mesh.position.y > hh - 0.95) {
+              b.mesh.position.y = hh - 0.95;
+              b.vy = -Math.abs(b.vy) * 0.8;
+            }
           } else if (zeroG) {
             if (b.mesh.position.y > hh - 0.9) {
               b.mesh.position.y = hh - 0.9;
@@ -433,6 +443,43 @@
             } else if (b.mesh.position.y < -hh + 0.9) {
               b.mesh.position.y = -hh + 0.9;
               b.vy = Math.abs(b.vy) + 0.004;
+            }
+          }
+        }
+
+        // Elastic pairwise body collisions in Studio 3D mode (TheMajors physics feel)
+        if (mode === 'option2') {
+          for (let i = 0; i < bodies.length; i++) {
+            const a = bodies[i];
+            for (let j = i + 1; j < bodies.length; j++) {
+              const c = bodies[j];
+              const dx = c.mesh.position.x - a.mesh.position.x;
+              const dy = c.mesh.position.y - a.mesh.position.y;
+              const minDist = (a.scale + c.scale) * 0.92;
+              const distSq = dx * dx + dy * dy;
+              if (distSq > 0.0001 && distSq < minDist * minDist) {
+                const dist = Math.sqrt(distSq);
+                const nx = dx / dist;
+                const ny = dy / dist;
+                const overlap = (minDist - dist) * 0.5;
+                a.mesh.position.x -= nx * overlap;
+                a.mesh.position.y -= ny * overlap;
+                c.mesh.position.x += nx * overlap;
+                c.mesh.position.y += ny * overlap;
+
+                const dvx = a.vx - c.vx;
+                const dvy = a.vy - c.vy;
+                const relVel = dvx * nx + dvy * ny;
+                if (relVel > 0) {
+                  const impulse = relVel * 0.85;
+                  a.vx -= impulse * nx;
+                  a.vy -= impulse * ny;
+                  c.vx += impulse * nx;
+                  c.vy += impulse * ny;
+                  a.rx += ny * 0.008;
+                  c.ry -= nx * 0.008;
+                }
+              }
             }
           }
         }
@@ -470,14 +517,8 @@
 
   <div class="n3d-manifesto">
     {#if isStudio}
-      <p class="n3d-manifesto__line">
-        <span>NO FOOD PICS — PURE 1970s–80s NOSTALGIA,</span>
-      </p>
-      <p class="n3d-manifesto__line">
-        <span>TUMBLING 3D GLYPHS, COCKTA &amp; ORIGIGI TETRA PAK</span>
-      </p>
-      <p class="n3d-manifesto__line">
-        <span>FROM LJUBLJANA &amp; SARAJEVO TO QUEEN VIC MARKET.</span>
+      <p class="n3d-manifesto__single">
+        <mark>Taking people back to 1970s Yugoslavia — pure nostalgia, zero menus.</mark>
       </p>
     {:else}
       <p class="n3d-manifesto__line">
@@ -623,11 +664,28 @@
     }
   }
 
-  .n3d-stage--studio .n3d-manifesto__line span {
-    background: #0d0d0d;
-    color: #ffffff;
-    border-color: #0d0d0d;
-    box-shadow: 5px 5px 0 #f4a917;
+  .n3d-stage--studio {
+    height: 100svh;
+    min-height: 100svh;
+    background: #ffffff;
+  }
+
+  .n3d-manifesto__single {
+    margin: 0 auto;
+    max-width: min(92vw, 760px);
+
+    mark {
+      background: #f4a917;
+      color: #0d0d0d;
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: clamp(1.35rem, 3.6vw, 2.95rem);
+      line-height: 1.25;
+      letter-spacing: -0.025em;
+      padding: 0.22rem 0.55rem;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+    }
   }
 
   .n3d-stage--studio .n3d-hud__count {

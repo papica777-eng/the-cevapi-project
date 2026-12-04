@@ -163,9 +163,27 @@ async def verify() -> None:
             assert not overflow_opt2_desktop, "Horizontal overflow detected in Option 2 desktop (1440x900)"
             await page.screenshot(path=str(ART_DIR / "verify_opt2_hero.png"))
 
+            # Verify Option 2 fullscreen + 3-link menu overlay
+            await page.click("button[aria-label='Open navigation menu']")
+            await page.wait_for_timeout(300)
+            nav_opt2 = await page.locator("#fullScreenMenuDrawer .k-overlay__title").all_text_contents()
+            assert nav_opt2 == ["NOSTALGIA", "THE ĆEVAPI", "WHOLESALE / RETAIL"], (
+                f"Unexpected Option 2 menu items: {nav_opt2}"
+            )
+            await page.screenshot(path=str(ART_DIR / "verify_opt2_menu.png"))
+            await page.click("#fullScreenMenuDrawer button[aria-label='Close navigation menu']")
+            await page.wait_for_timeout(250)
+
             await page.locator(".n3d-stage").scroll_into_view_if_needed()
             await page.wait_for_timeout(700)
             await page.screenshot(path=str(ART_DIR / "verify_opt2_nostalgia.png"))
+
+            # Verify restaurant grill menu is stripped in Option 2 ("Fuck the menu") & Magma slideshow is visible
+            grill_visible = await page.locator(".grill-board-wrap").is_visible()
+            assert not grill_visible, "Grill menu board should be stripped in Option 2"
+            await page.locator(".magma-studio").scroll_into_view_if_needed()
+            await page.wait_for_timeout(450)
+            await page.screenshot(path=str(ART_DIR / "verify_opt2_magma.png"))
 
             await page.locator(".studio-poster-grid").scroll_into_view_if_needed()
             await page.wait_for_timeout(550)

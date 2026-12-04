@@ -8,48 +8,14 @@
   const asset = (rel: string) => `${normalizedBase}/${rel.replace(/^\/+/, '')}`;
 
   const STUDIO_SLIDES = [
-    {
-      num: '01',
-      tag: 'LJUBLJANA · 1967',
-      title: 'K67 MODULAR KIOSK',
-      caption: 'Saša Mächtig fiberglass icon — hot charcoal served out the hatch.',
-      image: 'images/nostalgia-k67-kiosk.webp',
-    },
-    {
-      num: '02',
-      tag: 'ADRIATIC · 1953',
-      title: 'COCKTA · 11 HERBS',
-      caption: 'Dog-rose, lemon peel and caramel fizz beside every somun plate.',
-      image: 'images/nostalgia-cockta-poster.webp',
-    },
-    {
-      num: '03',
-      tag: 'ZAGREB · 1978',
-      title: 'ORIGIGI TETRA PAK',
-      caption: 'Triangular 0.25L cardboard geometry torn open ice cold every dawn.',
-      image: 'images/nostalgia-tetrapak-yogurt.webp',
-    },
-    {
-      num: '04',
-      tag: 'SPLIT · 1974',
-      title: 'JUGOPLASTIKA SHELL',
-      caption: 'Molded terrace chairs in plastic shine — built to outlast decades.',
-      image: 'images/nostalgia-jugoplastika-chairs.webp',
-    },
-    {
-      num: '05',
-      tag: 'BELGRADE · 1976',
-      title: 'CALL FOR COFFEE',
-      caption: 'No delivery apps, no shortcuts — walk in or ring the QVM line.',
-      image: 'images/nostalgia-rotary-phone.webp',
-    },
-    {
-      num: '06',
-      tag: 'YUGO TOY · 1982',
-      title: 'SHOOT THE NEXT ĆEVAPI',
-      caption: 'Red & blue plastic dart pistol — pure street nostalgia.',
-      image: 'images/nostalgia-toy-gun.webp',
-    },
+    { image: 'images/nostalgia-k67-kiosk.webp', label: 'K67 Red Modular Kiosk' },
+    { image: 'images/nostalgia-jugoplastika-chairs.webp', label: 'Jugoplastika Terrace Chairs' },
+    { image: 'images/nostalgia-cockta-poster.webp', label: 'Cockta 11-Herb Soda' },
+    { image: 'images/fico-real-hood.webp', label: 'Ochre Zastava 750 Fićo' },
+    { image: 'images/nostalgia-toy-gun.webp', label: 'Retro Toy Dart Pistol' },
+    { image: 'images/smoke-embers-bg.webp', label: 'Hardwood Charcoal Smoke' },
+    { image: 'images/nostalgia-tetrapak-yogurt.webp', label: 'Origigi Tetra Pak Jogurt' },
+    { image: 'images/nostalgia-rotary-phone.webp', label: 'Iskra ETA Rotary Phone' },
   ] as const;
 
   let videoPaused = $state(false);
@@ -57,13 +23,12 @@
   let activeSlide = $state(0);
 
   const isStudio = $derived(siteMode.current === 'option2');
-  const currentSlide = $derived(STUDIO_SLIDES[activeSlide]);
 
   $effect(() => {
     if (!isStudio || videoPaused) return;
     const id = window.setInterval(() => {
       activeSlide = (activeSlide + 1) % STUDIO_SLIDES.length;
-    }, 2200);
+    }, 950);
     return () => window.clearInterval(id);
   });
 
@@ -79,20 +44,22 @@
 </script>
 
 <section class="k-hero" class:k-hero--studio={isStudio} id="top">
-  <div class="k-hero__ticker">
-    <div class="container">
-      <span class="mono">
-        {#if isStudio}
-          OPTION 02 · STUDIO KINETIC · OPENSEASON × THEMAJORS · QUEEN VICTORIA MARKET
-        {:else}
+  {#if !isStudio}
+    <div class="k-hero__ticker">
+      <div class="container">
+        <span class="mono">
           RETAIL &amp; WHOLESALE DROPPING JANUARY · QUEEN VICTORIA MARKET · ORIGIGI COMING 2026
-        {/if}
-      </span>
+        </span>
+      </div>
     </div>
-  </div>
+  {/if}
 
-  <!-- Kinetic 3D Flying Nostalgia Video + Option 2 Poster Storyboard Layer -->
-  <div class="k-hero__backdrop" aria-hidden="true">
+  <!-- Kinetic 3D Flying Nostalgia Video + Option 2 Pure Visual Storyboard -->
+  <div
+    class="k-hero__backdrop"
+    aria-hidden={!isStudio}
+    onclick={() => isStudio && toggleMotion()}
+  >
     {#if isStudio}
       <div class="k-hero__storyboard">
         {#each STUDIO_SLIDES as slide, i}
@@ -119,61 +86,18 @@
     <div class="k-hero__tint"></div>
   </div>
 
-  <div class="container k-hero__stage">
-    <div class="k-hero__top-meta">
-      <span class="kicker">
-        {#if isStudio}
-          {currentSlide.num} / 06 · {currentSlide.tag}
-        {:else}
-          MELBOURNE · EST. 1964 · NO SHORTCUTS
-        {/if}
-      </span>
+  {#if isStudio}
+    <h1 class="sr-only">thecevapiproject — Vintage 1970s Yugoslavia Nostalgia</h1>
+  {:else}
+    <div class="container k-hero__stage">
+      <div class="k-hero__top-meta">
+        <span class="kicker">MELBOURNE · EST. 1964 · NO SHORTCUTS</span>
 
-      <button type="button" class="k-hero__ctrl-btn" onclick={toggleMotion}>
-        {#if isStudio}
-          {videoPaused ? 'PLAY STORYBOARD ▶' : 'PAUSE STORYBOARD ❚❚'}
-        {:else}
+        <button type="button" class="k-hero__ctrl-btn" onclick={toggleMotion}>
           {videoPaused ? 'PLAY MOTION ▶' : 'PAUSE MOTION ❚❚'}
-        {/if}
-      </button>
-    </div>
-
-    {#if isStudio}
-      <!-- Option 2: OpenSeason-Style Full-Bleed Billboard & Monumental Wordmark -->
-      <div class="k-studio-center">
-        <div class="k-studio-center__badge mono">
-          <span>NO FOOD PICS · PURE 1970s–80s NOSTALGIA</span>
-          <span>{currentSlide.title}</span>
-        </div>
-
-        <div class="k-studio-center__wordmark">
-          <YugoWordmark
-            maskId="hero-studio-yugo"
-            color="#ffffff"
-            label="thecevapiproject"
-            outerStroke={14.5}
-            innerStroke={4.2}
-          />
-        </div>
-
-        <p class="k-studio-center__caption mono">{currentSlide.caption}</p>
-
-        <div class="k-studio-dots" role="tablist" aria-label="Nostalgia storyboard slides">
-          {#each STUDIO_SLIDES as slide, i}
-            <button
-              type="button"
-              role="tab"
-              aria-selected={i === activeSlide}
-              class="k-studio-dot"
-              class:is-active={i === activeSlide}
-              onclick={() => (activeSlide = i)}
-            >
-              {slide.num}
-            </button>
-          {/each}
-        </div>
+        </button>
       </div>
-    {:else}
+
       <!-- Option 1: Clean Central Plastic-Shine Burgundy Emblem Placard -->
       <div class="k-hero__centerpiece">
         <div class="k-hero__placard plastic-shine">
@@ -197,17 +121,17 @@
           </p>
         </div>
       </div>
-    {/if}
 
-    <div class="k-hero__bottom">
-      <div class="k-hero__anchors">
-        <a href="#nostalgia" class="btn btn--amber btn--sm">01 NOSTALGIA &darr;</a>
-        <a href="#the-cevapi" class="btn btn--cream btn--sm">02 THE ĆEVAPI &darr;</a>
-        <a href="#retail" class="btn btn--magma btn--sm">03 WHOLESALE / RETAIL &darr;</a>
+      <div class="k-hero__bottom">
+        <div class="k-hero__anchors">
+          <a href="#nostalgia" class="btn btn--amber btn--sm">01 NOSTALGIA &darr;</a>
+          <a href="#the-cevapi" class="btn btn--cream btn--sm">02 THE ĆEVAPI &darr;</a>
+          <a href="#retail" class="btn btn--magma btn--sm">03 WHOLESALE / RETAIL &darr;</a>
+        </div>
+        <span class="mono k-hero__coord">15 DHANGA DJEEMBANA WALK · MELBOURNE</span>
       </div>
-      <span class="mono k-hero__coord">15 DHANGA DJEEMBANA WALK · MELBOURNE</span>
     </div>
-  </div>
+  {/if}
 </section>
 
 <style lang="scss">
@@ -399,33 +323,34 @@
     &--studio {
       background: #0d0d0d;
 
-      .k-hero__ticker {
-        background: #ffffff;
-        color: #0d0d0d;
-      }
-
       .k-hero__backdrop {
         background: #0d0d0d;
+        cursor: pointer;
       }
 
       .k-hero__video {
-        opacity: 0.24;
+        opacity: 0.16;
         mix-blend-mode: screen;
       }
 
       .k-hero__tint {
         background: linear-gradient(
           180deg,
-          rgba(13, 13, 13, 0.42) 0%,
-          rgba(13, 13, 13, 0.22) 48%,
-          rgba(13, 13, 13, 0.78) 100%
+          rgba(13, 13, 13, 0.22) 0%,
+          rgba(13, 13, 13, 0.04) 45%,
+          rgba(13, 13, 13, 0.28) 100%
         );
       }
 
-      .k-hero__coord {
-        background: #ffffff;
-        color: #0d0d0d;
-        border-color: #0d0d0d;
+      .k-hero__slide {
+        opacity: 0;
+        transform: scale(1.03);
+        transition: opacity 0.2s ease, transform 0.95s ease;
+
+        &.is-active {
+          opacity: 1;
+          transform: scale(1);
+        }
       }
     }
 

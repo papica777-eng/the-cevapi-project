@@ -5,9 +5,32 @@
 
   let menuOpen = $state(false);
   let bagCount = $state(0);
+  let morphIdx = $state(0);
+
+  const isStudio = $derived(siteMode.current === 'option2');
+
+  const MORPH_FRAMES = [
+    { kind: 'yugo', label: 'thecevapiproject' },
+    { kind: 'syne', label: 'THE ĆEVAPI' },
+    { kind: 'k67', label: 'K67 · 1967' },
+    { kind: 'mono', label: '★ EST 1964' },
+    { kind: 'origigi', label: 'ORIGIGI' },
+    { kind: 'serif', label: 'ćevapiproject' },
+  ] as const;
 
   $effect(() => {
     initSiteMode();
+  });
+
+  $effect(() => {
+    if (!isStudio) {
+      morphIdx = 0;
+      return;
+    }
+    const id = window.setInterval(() => {
+      morphIdx = (morphIdx + 1) % MORPH_FRAMES.length;
+    }, 620);
+    return () => window.clearInterval(id);
   });
 
   const MENU_ITEMS = [
@@ -52,18 +75,47 @@
 
 <svelte:window onkeydown={handleKeydown} />
 
-<header class="k-header">
+<header class="k-header" class:k-header--studio={isStudio}>
   <div class="container k-header__inner">
     <a href="#top" class="k-logo" aria-label="thecevapiproject — Home">
-      <div class="k-logo__mark">
-        <YugoWordmark
-          maskId="header-yugo"
-          color="currentColor"
-          label="thecevapiproject"
-          outerStroke={15.0}
-          innerStroke={4.8}
-        />
-      </div>
+      {#if isStudio}
+        <div class="k-logo__morph k-logo__morph--{MORPH_FRAMES[morphIdx].kind}">
+          {#if morphIdx === 0}
+            <div class="k-logo__mark">
+              <YugoWordmark
+                maskId="header-yugo"
+                color="currentColor"
+                label="thecevapiproject"
+                outerStroke={15.0}
+                innerStroke={4.8}
+              />
+            </div>
+          {:else if morphIdx === 2}
+            <svg viewBox="0 0 180 42" class="k-morph-svg" aria-label="thecevapiproject">
+              <rect x="3" y="4" width="34" height="34" rx="7" fill="#ee4b2b" stroke="currentColor" stroke-width="3" />
+              <rect x="9" y="10" width="22" height="14" rx="3" fill="#f4a917" stroke="currentColor" stroke-width="2" />
+              <text x="46" y="29" fill="currentColor" font-family="Syne, sans-serif" font-weight="800" font-size="22">K67 · 64</text>
+            </svg>
+          {:else if morphIdx === 4}
+            <svg viewBox="0 0 180 42" class="k-morph-svg" aria-label="thecevapiproject">
+              <polygon points="21,4 38,36 4,36" fill="#f4a917" stroke="currentColor" stroke-width="3" />
+              <text x="48" y="29" fill="currentColor" font-family="Syne, sans-serif" font-weight="800" font-size="22">ORIGIGI</text>
+            </svg>
+          {:else}
+            <span class="k-morph-text">{MORPH_FRAMES[morphIdx].label}</span>
+          {/if}
+        </div>
+      {:else}
+        <div class="k-logo__mark">
+          <YugoWordmark
+            maskId="header-yugo"
+            color="currentColor"
+            label="thecevapiproject"
+            outerStroke={15.0}
+            innerStroke={4.8}
+          />
+        </div>
+      {/if}
     </a>
 
     <div class="k-header__actions">
@@ -100,7 +152,19 @@
         onclick={openRetailBag}
         aria-label={`Open Wholesale and Retail bag (${bagCount} items)`}
       >
-        <span>BAG</span>
+        {#if isStudio}
+          <svg viewBox="0 0 24 24" class="k-bag-btn__icon" aria-hidden="true">
+            <path
+              d="M6 7h12l1 13H5L6 7zm3 0a3 3 0 0 1 6 0"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2.2"
+              stroke-linecap="square"
+            />
+          </svg>
+        {:else}
+          <span class="k-bag-btn__label">BAG</span>
+        {/if}
         <span class="k-bag-btn__count" id="headerBagCount">{bagCount}</span>
       </button>
 
@@ -113,7 +177,9 @@
         aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
         onclick={toggleMenu}
       >
-        <span>{menuOpen ? 'CLOSE' : 'MENU'}</span>
+        {#if !isStudio}
+          <span class="k-menu-btn__label">{menuOpen ? 'CLOSE' : 'MENU'}</span>
+        {/if}
         <span class="k-menu-btn__symbol" aria-hidden="true">{menuOpen ? '×' : '+'}</span>
       </button>
     </div>
@@ -124,6 +190,7 @@
   <div
     id="fullScreenMenuDrawer"
     class="k-overlay"
+    class:k-overlay--studio={isStudio}
     role="dialog"
     aria-modal="true"
     aria-label="Primary navigation"
@@ -131,10 +198,10 @@
     <div class="container k-overlay__wrap">
       <div class="k-overlay__top">
         <div class="k-overlay__brand">
-          <YugoWordmark maskId="drawer-yugo" color="#fbf9f4" label="thecevapiproject" />
+          <YugoWordmark maskId="drawer-yugo" color={isStudio ? '#f4a917' : '#fbf9f4'} label="thecevapiproject" />
         </div>
         <button type="button" class="k-overlay__close" onclick={closeMenu} aria-label="Close navigation menu">
-          × CLOSE
+          {isStudio ? '×' : '× CLOSE'}
         </button>
       </div>
 
@@ -143,12 +210,15 @@
           <a href={item.href} class="k-overlay__link" onclick={closeMenu}>
             <span class="k-overlay__num">{item.num}</span>
             <span class="k-overlay__title">{item.label}</span>
-            <span class="k-overlay__note">{item.note}</span>
+            {#if !isStudio}
+              <span class="k-overlay__note">{item.note}</span>
+            {/if}
           </a>
         {/each}
       </nav>
 
-      <div class="k-overlay__foot">
+      {#if !isStudio}
+        <div class="k-overlay__foot">
         <div>
           <span class="mono k-overlay__label">QUEEN VICTORIA MARKET</span>
           <strong>{BUSINESS.address}</strong>
@@ -165,6 +235,7 @@
           </a>
         </div>
       </div>
+      {/if}
     </div>
   </div>
 {/if}
@@ -495,6 +566,124 @@
           color: #5e0f1d;
         }
       }
+    }
+  }
+
+  .k-header--studio {
+    .k-logo {
+      background: #ffffff;
+      color: #0d0d0d;
+      min-height: 44px;
+      padding: 0.28rem 0.72rem;
+    }
+
+    .k-logo__morph {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 140px;
+
+      @media (max-width: 440px) {
+        min-width: 108px;
+      }
+
+      &--syne .k-morph-text {
+        font-family: 'Syne', sans-serif;
+        font-weight: 800;
+        font-size: clamp(0.95rem, 2.2vw, 1.28rem);
+        letter-spacing: -0.04em;
+        color: #ee4b2b;
+      }
+
+      &--mono .k-morph-text {
+        font-family: 'IBM Plex Mono', monospace;
+        font-weight: 700;
+        font-size: clamp(0.82rem, 1.8vw, 1.05rem);
+        letter-spacing: 0.14em;
+        background: #5e0f1d;
+        color: #f4a917;
+        padding: 0.12rem 0.45rem;
+      }
+
+      &--serif .k-morph-text {
+        font-family: Georgia, serif;
+        font-style: italic;
+        font-weight: 700;
+        font-size: clamp(0.98rem, 2.2vw, 1.25rem);
+        color: #0d0d0d;
+      }
+    }
+
+    .k-morph-svg {
+      height: 28px;
+      width: auto;
+      display: block;
+
+      @media (max-width: 440px) {
+        height: 22px;
+      }
+    }
+
+    .k-bag-btn {
+      background: #ffffff;
+      color: #0d0d0d;
+      padding: 0.44rem 0.62rem;
+      gap: 0.32rem;
+    }
+
+    .k-bag-btn__icon {
+      width: 18px;
+      height: 18px;
+      display: block;
+    }
+
+    .k-menu-btn {
+      background: #0d0d0d;
+      color: #f4a917;
+      padding: 0.34rem 0.72rem;
+      min-width: 46px;
+      justify-content: center;
+
+      .k-menu-btn__symbol {
+        font-size: 1.55rem;
+        line-height: 1;
+        font-weight: 400;
+      }
+    }
+  }
+
+  .k-overlay--studio {
+    background: #0d0d0d;
+    color: #f4a917;
+
+    .k-overlay__wrap {
+      justify-content: space-between;
+    }
+
+    .k-overlay__nav {
+      margin-block: auto;
+      gap: 0.85rem;
+    }
+
+    .k-overlay__link {
+      border-bottom: 2px solid rgba(244, 169, 23, 0.25);
+      padding: 1.35rem 0.4rem;
+    }
+
+    .k-overlay__title {
+      font-size: clamp(2.5rem, 8.2vw, 6.8rem);
+      color: #fbf9f4;
+    }
+
+    .k-overlay__link:hover .k-overlay__title {
+      color: #f4a917;
+    }
+
+    .k-overlay__close {
+      background: #f4a917;
+      color: #0d0d0d;
+      font-size: 1.45rem;
+      padding: 0.2rem 0.85rem;
     }
   }
 </style>
