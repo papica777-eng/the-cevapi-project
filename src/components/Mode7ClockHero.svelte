@@ -14,10 +14,11 @@
   let minutesDeg = $state(60);
   let secondsDeg = $state(210);
 
-  // Normalized mouse parallax (-1..1) & scroll curtain parallax
+  // Normalized mouse parallax (-1..1), scroll curtain parallax & grand opening state
   let mouseX = $state(0);
   let mouseY = $state(0);
   let scrollY = $state(0);
+  let opened = $state(false);
 
   let touchStartX = 0;
 
@@ -164,8 +165,12 @@
 
   $effect(() => {
     updateClock();
+    const openTimer = window.setTimeout(() => {
+      opened = true;
+    }, 80);
     const id = window.setInterval(updateClock, 1000);
     return () => {
+      window.clearTimeout(openTimer);
       window.clearInterval(id);
       if (audioCtx) {
         audioCtx.close().catch(() => {});
@@ -208,18 +213,27 @@
 
 <svelte:window onmousemove={handleMouseMove} bind:scrollY={scrollY} />
 
-<section class="mode7-hero" id="nostalgia" aria-label="01 Nostalgia — Interactive Iskra Clock Dial">
+<section
+  class="mode7-hero"
+  class:is-opened={opened}
+  id="nostalgia"
+  aria-label="01 Nostalgia — Interactive Iskra Clock Dial"
+>
   <h1 class="sr-only">The Ćevapi Project — Interactive Iskra Clock</h1>
 
-  <!-- 1970s Origigi Grease-Paper Side Curtains (open outward on scroll) -->
+  <!-- 1970s Origigi Grease-Paper Theater Curtains (part open on load + open further on scroll) -->
   <div
     class="m7-curtain m7-curtain--left"
-    style={`background-image: url(${asset('images/origigi-grease-paper.webp')}); transform: translateX(${-Math.min(scrollY * 0.28, 160)}px);`}
+    style={opened
+      ? `background-image: url(${asset('images/origigi-grease-paper.webp')}); transform: translateX(calc(-86% - ${Math.min(scrollY * 0.28, 160)}px));`
+      : `background-image: url(${asset('images/origigi-grease-paper.webp')}); transform: translateX(0);`}
     aria-hidden="true"
   ></div>
   <div
     class="m7-curtain m7-curtain--right"
-    style={`background-image: url(${asset('images/origigi-grease-paper.webp')}); transform: translateX(${Math.min(scrollY * 0.28, 160)}px);`}
+    style={opened
+      ? `background-image: url(${asset('images/origigi-grease-paper.webp')}); transform: translateX(calc(86% + ${Math.min(scrollY * 0.28, 160)}px));`
+      : `background-image: url(${asset('images/origigi-grease-paper.webp')}); transform: translateX(0);`}
     aria-hidden="true"
   ></div>
 
@@ -283,8 +297,11 @@
         <span class="dot"></span><span class="num">03</span><span class="text">WHOLESALE</span>
       </button>
 
-      <!-- Glossy 1970s Orange Iskra Wall Clock with UPRIGHT numerals & radial face ticks -->
-      <div class="iskra-clock">
+      <!-- Glossy 1970s Orange Iskra Wall Clock dropping down from above on twin dark ropes -->
+      <div class="iskra-clock" class:is-dropped={opened}>
+        <div class="iskra-ropes" aria-hidden="true">
+          <span></span><span></span>
+        </div>
         <div class="iskra-face">
           <svg class="iskra-face-ticks" viewBox="0 0 200 200" aria-hidden="true">
             {#each FACE_TICKS as ft}
@@ -322,12 +339,13 @@
         </div>
       </div>
 
-      <!-- 4 real photorealistic WebP nostalgia objects tucked tightly around the dial -->
-      {#each OBJECTS as o}
+      <!-- 4 real photorealistic WebP nostalgia objects popping out around the dial -->
+      {#each OBJECTS as o, idx}
         <button
           type="button"
           class={`m7-obj ${o.cls}`}
-          style={`transform: translate(${mouseX * o.px}px, ${mouseY * o.py}px) rotate(${o.rot}deg);`}
+          class:is-popped={opened}
+          style={`--pop-delay: ${460 + idx * 120}ms; transform: translate(${mouseX * o.px}px, ${mouseY * o.py}px) rotate(${o.rot}deg);`}
           onclick={() => scrollToTarget(o.target)}
           onmouseenter={() => focusDial(o.target)}
           onmouseleave={() => focusDial(null)}
@@ -415,23 +433,24 @@
     position: absolute;
     top: 0;
     bottom: 0;
-    width: clamp(64px, 7vw, 112px);
-    background-size: 100% auto;
-    background-repeat: repeat-y;
-    z-index: 1;
+    width: 52vw;
+    background-size: 160px auto;
+    background-repeat: repeat;
+    z-index: 20;
     pointer-events: none;
     will-change: transform;
-    transition: transform 0.08s linear;
+    transition: transform 1.35s cubic-bezier(0.22, 1, 0.36, 1);
 
     &--left {
       left: 0;
-      border-right: 2px solid $burgundy;
+      border-right: 3px solid $burgundy;
+      box-shadow: 12px 0 32px rgba(26, 24, 22, 0.24);
     }
 
     &--right {
       right: 0;
-      border-left: 2px solid $burgundy;
-      background-position: right top;
+      border-left: 3px solid $burgundy;
+      box-shadow: -12px 0 32px rgba(26, 24, 22, 0.24);
     }
 
     @media (max-width: 768px) {
@@ -526,7 +545,7 @@
     }
   }
 
-  /* Glossy 3D-beveled 1970s Iskra Wall Clock */
+  /* Glossy 3D-beveled 1970s Iskra Wall Clock dropping from above */
   .iskra-clock {
     position: relative;
     z-index: 3;
@@ -542,6 +561,30 @@
       inset 0 -5px 8px rgba(102, 26, 0, 0.38);
     display: grid;
     place-items: center;
+    transform: translateY(-115vh);
+    transition: transform 1.65s cubic-bezier(0.22, 1, 0.36, 1) 0.22s;
+
+    &.is-dropped {
+      transform: translateY(0);
+    }
+  }
+
+  .iskra-ropes {
+    position: absolute;
+    bottom: 98%;
+    left: 28%;
+    right: 28%;
+    height: 60vh;
+    display: flex;
+    justify-content: space-between;
+    pointer-events: none;
+
+    span {
+      display: block;
+      width: 3px;
+      height: 100%;
+      background: #2b1810;
+    }
   }
 
   .iskra-face {
@@ -679,7 +722,10 @@
     width: 27%;
     aspect-ratio: 1;
     cursor: pointer;
-    transition: transform 0.22s ease-out;
+    opacity: 0;
+    transition:
+      transform 0.22s ease-out,
+      opacity 0.45s ease var(--pop-delay, 500ms);
 
     img {
       display: block;
@@ -689,13 +735,23 @@
       border-radius: 16px;
       border: 2px solid rgba(255, 250, 240, 0.9);
       filter: drop-shadow(0 22px 28px rgba(26, 24, 22, 0.22));
-      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform: scale(0.28);
+      transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) var(--pop-delay, 500ms);
       user-select: none;
       pointer-events: none;
     }
 
+    &.is-popped {
+      opacity: 1;
+
+      img {
+        transform: scale(1);
+      }
+    }
+
     &:hover img {
       transform: scale(1.08) rotate(4deg);
+      transition-delay: 0ms;
     }
 
     &.obj-tl {

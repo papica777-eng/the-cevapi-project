@@ -103,7 +103,7 @@ async def verify() -> None:
 
             # Verify switching across 07, 06, 05, 03, 02, 01 and back to 04 via dropdown
             await select_variant("option7")
-            await page.wait_for_timeout(500)
+            await page.wait_for_timeout(2000)
             assert await page.evaluate("() => document.documentElement.dataset.siteMode") == "option7"
             assert await page.locator("section.mode7-hero").count() == 1
             assert await page.locator(".m7-dial-wrap .iskra-clock").count() == 1
