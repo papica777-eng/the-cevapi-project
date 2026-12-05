@@ -93,7 +93,7 @@ const restaurantSchema = {
         try {
           var q = new URLSearchParams(window.location.search).get('mode');
           var stored = window.localStorage.getItem('tcp-site-mode');
-          var mode = (q === '1' || q === 'option1') ? 'option1' : (q === '2' || q === 'option2') ? 'option2' : (q === '3' || q === 'option3') ? 'option3' : (q === '4' || q === 'option4') ? 'option4' : (q === '5' || q === 'option5') ? 'option5' : (q === '6' || q === 'option6') ? 'option6' : (stored === 'option1' || stored === 'option2' || stored === 'option3' || stored === 'option4' || stored === 'option5' || stored === 'option6' ? stored : 'option4');
+          var mode = (q === '1' || q === 'option1') ? 'option1' : (q === '2' || q === 'option2') ? 'option2' : (q === '3' || q === 'option3') ? 'option3' : (q === '4' || q === 'option4') ? 'option4' : (q === '5' || q === 'option5') ? 'option5' : (q === '6' || q === 'option6') ? 'option6' : (q === '7' || q === 'option7') ? 'option7' : (stored === 'option1' || stored === 'option2' || stored === 'option3' || stored === 'option4' || stored === 'option5' || stored === 'option6' || stored === 'option7' ? stored : 'option4');
           document.documentElement.dataset.siteMode = mode;
         } catch (e) {}
       })();

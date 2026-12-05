@@ -5,6 +5,7 @@
   import ClassicTetraFall from './ClassicTetraFall.svelte';
   import Nostalgia3DStage from './Nostalgia3DStage.svelte';
   import VintagePosterHero from './VintagePosterHero.svelte';
+  import Mode7ClockHero from './Mode7ClockHero.svelte';
 
   let { baseUrl = '/' }: { baseUrl?: string } = $props();
   const mode = $derived(siteMode.current);
@@ -59,6 +60,8 @@
   <Nostalgia3DStage {baseUrl} variant="flatlay" palette="classic" showRainbow={true} />
 {:else if mode === 'option5'}
   <Nostalgia3DStage {baseUrl} variant="flatlay" palette="vintage70s" />
-{:else}
+{:else if mode === 'option6'}
   <VintagePosterHero {baseUrl} />
+{:else}
+  <Mode7ClockHero {baseUrl} />
 {/if}

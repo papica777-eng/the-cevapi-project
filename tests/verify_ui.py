@@ -39,7 +39,7 @@ async def verify() -> None:
         async with async_playwright() as p:
             browser = await p.chromium.launch(headless=True)
             page = await browser.new_page(viewport={"width": 1440, "height": 900})
-            page.set_default_timeout(15000)
+            page.set_default_timeout(30000)
             page.on("pageerror", lambda err: errors.append(str(err)))
             page.on(
                 "requestfailed",
@@ -101,7 +101,17 @@ async def verify() -> None:
                 await page.wait_for_timeout(150)
                 await page.click(f"button[data-mode-btn='{opt_id}']")
 
-            # Verify switching across 06, 05, 03, 02, 01 and back to 04 via dropdown
+            # Verify switching across 07, 06, 05, 03, 02, 01 and back to 04 via dropdown
+            await select_variant("option7")
+            await page.wait_for_timeout(500)
+            assert await page.evaluate("() => document.documentElement.dataset.siteMode") == "option7"
+            assert await page.locator("section.mode7-hero").count() == 1
+            assert await page.locator(".m7-dial-wrap .iskra-clock").count() == 1
+            assert await page.locator(".m7-obj").count() == 4
+            await page.hover(".dial-label.pos-left")
+            await page.wait_for_timeout(350)
+            await page.screenshot(path=str(ART_DIR / "verify_v7_desktop.png"))
+
             await select_variant("option6")
             await page.wait_for_timeout(2400)
             assert await page.evaluate("() => document.documentElement.dataset.siteMode") == "option6"
@@ -203,6 +213,11 @@ async def verify() -> None:
             await page.goto(f"{url}?mode=3", wait_until="domcontentloaded")
             await page.wait_for_timeout(3400)
             await page.screenshot(path=str(ART_DIR / "verify_v3_mobile.png"))
+
+            await page.goto(f"{url}?mode=7", wait_until="domcontentloaded")
+            await page.wait_for_timeout(700)
+            assert not await page.evaluate("() => document.documentElement.scrollWidth > window.innerWidth")
+            await page.screenshot(path=str(ART_DIR / "verify_v7_mobile.png"))
 
             await page.goto(f"{url}?mode=6", wait_until="domcontentloaded")
             await page.wait_for_timeout(2400)

@@ -1,4 +1,4 @@
-export type SiteMode = 'option1' | 'option2' | 'option3' | 'option4' | 'option5' | 'option6';
+export type SiteMode = 'option1' | 'option2' | 'option3' | 'option4' | 'option5' | 'option6' | 'option7';
 
 const STORAGE_KEY = 'tcp-site-mode';
 
@@ -9,7 +9,8 @@ function isSiteMode(val: string | null | undefined): val is SiteMode {
     val === 'option3' ||
     val === 'option4' ||
     val === 'option5' ||
-    val === 'option6'
+    val === 'option6' ||
+    val === 'option7'
   );
 }
 
@@ -24,6 +25,7 @@ function readInitialMode(): SiteMode {
     if (param === '4' || param === 'option4') return 'option4';
     if (param === '5' || param === 'option5') return 'option5';
     if (param === '6' || param === 'option6') return 'option6';
+    if (param === '7' || param === 'option7') return 'option7';
 
     const attr = document.documentElement.dataset.siteMode;
     if (isSiteMode(attr)) return attr;
@@ -85,7 +87,9 @@ class SiteModeStore {
                 ? '4'
                 : mode === 'option5'
                   ? '5'
-                  : '6'
+                  : mode === 'option6'
+                    ? '6'
+                    : '7'
       );
       window.history.replaceState(null, '', url.toString());
     } catch {

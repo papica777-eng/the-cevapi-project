@@ -14,6 +14,7 @@
     { id: 'option4', num: '04', label: '04 · Aged Newsprint' },
     { id: 'option5', num: '05', label: '05 · 70s Print Gallery' },
     { id: 'option6', num: '06', label: '06 · Archival Poster' },
+    { id: 'option7', num: '07', label: '07 · Iskra Dial Nav' },
   ] as const;
 
   const activeVariantNum = $derived(
@@ -25,7 +26,8 @@
     siteMode.current === 'option1' ||
       siteMode.current === 'option4' ||
       siteMode.current === 'option5' ||
-      siteMode.current === 'option6'
+      siteMode.current === 'option6' ||
+      siteMode.current === 'option7'
   );
 
   $effect(() => {
@@ -151,6 +153,14 @@
     </a>
 
     <div class="k-header__actions">
+      {#if siteMode.current === 'option7'}
+        <nav class="k-top-nav" aria-label="Primary Sections">
+          <a href="#nostalgia">NOSTALGIA</a>
+          <a href="#the-cevapi">THE ĆEVAPI</a>
+          <a href="#retail">WHOLESALE</a>
+        </nav>
+      {/if}
+
       <div class="k-mode-dropdown">
         <button
           type="button"
@@ -360,7 +370,8 @@
 
   :global(html[data-site-mode='option2']) .k-mode-btn.is-active,
   :global(html[data-site-mode='option3']) .k-mode-btn.is-active,
-  :global(html[data-site-mode='option4']) .k-mode-btn.is-active {
+  :global(html[data-site-mode='option4']) .k-mode-btn.is-active,
+  :global(html[data-site-mode='option7']) .k-mode-btn.is-active {
     background: #141414;
     color: #faf6ee;
   }
@@ -379,7 +390,10 @@
   :global(html[data-site-mode='option3']) .k-bag-btn,
   :global(html[data-site-mode='option4']) .k-logo,
   :global(html[data-site-mode='option4']) .k-mode-trigger,
-  :global(html[data-site-mode='option4']) .k-bag-btn {
+  :global(html[data-site-mode='option4']) .k-bag-btn,
+  :global(html[data-site-mode='option7']) .k-logo,
+  :global(html[data-site-mode='option7']) .k-mode-trigger,
+  :global(html[data-site-mode='option7']) .k-bag-btn {
     border: 1px solid rgba(13, 13, 13, 0.16);
     box-shadow: none;
     background: rgba(250, 246, 238, 0.84);
@@ -388,11 +402,55 @@
 
   :global(html[data-site-mode='option2']) .k-mode-menu,
   :global(html[data-site-mode='option3']) .k-mode-menu,
-  :global(html[data-site-mode='option4']) .k-mode-menu {
+  :global(html[data-site-mode='option4']) .k-mode-menu,
+  :global(html[data-site-mode='option7']) .k-mode-menu {
     border: 1px solid rgba(13, 13, 13, 0.18);
     box-shadow: 0 14px 32px rgba(13, 13, 13, 0.14);
     background: rgba(250, 246, 238, 0.96);
     backdrop-filter: blur(12px);
+  }
+
+  :global(html[data-site-mode='option4']) .k-logo,
+  :global(html[data-site-mode='option5']) .k-logo,
+  :global(html[data-site-mode='option6']) .k-logo,
+  :global(html[data-site-mode='option7']) .k-logo {
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+    backdrop-filter: none;
+    padding-left: 0;
+  }
+
+  :global(html[data-site-mode='option7']) .k-menu-btn {
+    border: 1px solid rgba(13, 13, 13, 0.2);
+    box-shadow: none;
+    background: #141414;
+    color: #faf6ee;
+  }
+
+  .k-top-nav {
+    display: inline-flex;
+    align-items: center;
+    gap: 1.25rem;
+    margin-right: 0.45rem;
+
+    a {
+      font-family: 'IBM Plex Mono', monospace;
+      font-size: 0.74rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: #1a1816;
+      text-decoration: none;
+      transition: color 0.18s ease;
+
+      &:hover {
+        color: #e86b24;
+      }
+    }
+
+    @media (max-width: 820px) {
+      display: none;
+    }
   }
 
   :global(html[data-site-mode='option5']) .k-mode-trigger,
