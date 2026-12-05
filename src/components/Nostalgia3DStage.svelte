@@ -492,7 +492,7 @@
     // Real-time soft gallery shadow catcher (horizontal floor for float/stilllife, vertical studio table backdrop for flatlay)
     const floorGeo = new THREE.PlaneGeometry(40, 24);
     const floorMat = new THREE.ShadowMaterial({
-      opacity: activeVariant === 'flatlay' ? 0.13 : 0.1,
+      opacity: activeVariant === 'stilllife' ? 0.24 : activeVariant === 'flatlay' ? 0.13 : 0.1,
     });
     const floorMesh = new THREE.Mesh(floorGeo, floorMat);
     if (activeVariant === 'flatlay') {
@@ -502,12 +502,56 @@
       floorMesh.rotation.x = -Math.PI / 2;
       floorMesh.position.y =
         activeVariant === 'stilllife'
-          ? getStillFloorY(initial.w, initial.hh)
+          ? getStillFloorY(initial.w, initial.hh) + 0.004
           : -initial.hh + 0.15;
     }
     floorMesh.receiveShadow = true;
     scene.add(floorMesh);
     disposables.push(floorGeo, floorMat);
+
+    // VERSION 3: 3D Retro Burgundy & Marigold Studio Rug beneath the still-life sculpture
+    let rugGroup: THREE.Group | null = null;
+    if (activeVariant === 'stilllife') {
+      const rugTex = new THREE.TextureLoader().load(asset('images/origigi-grease-paper.webp'));
+      rugTex.colorSpace = THREE.SRGBColorSpace;
+      rugTex.wrapS = THREE.RepeatWrapping;
+      rugTex.wrapT = THREE.RepeatWrapping;
+      rugTex.center.set(0.5, 0.5);
+      rugTex.rotation = Math.PI / 2;
+      rugTex.repeat.set(1.35, 1.0);
+      rugTex.anisotropy = 8;
+
+      const rugW = initial.w < 640 ? 7.2 : 11.8;
+      const rugD = initial.w < 640 ? 2.9 : 3.5;
+
+      const rugBorderGeo = new THREE.PlaneGeometry(1, 1);
+      const rugBorderMat = new THREE.MeshStandardMaterial({
+        color: 0x240b0e,
+        roughness: 0.9,
+      });
+      const rugBorderMesh = new THREE.Mesh(rugBorderGeo, rugBorderMat);
+      rugBorderMesh.rotation.x = -Math.PI / 2;
+      rugBorderMesh.scale.set(rugW + 0.14, rugD + 0.14, 1);
+      rugBorderMesh.position.y = -0.004;
+
+      const rugTopGeo = new THREE.PlaneGeometry(1, 1);
+      const rugTopMat = new THREE.MeshStandardMaterial({
+        map: rugTex,
+        roughness: 0.88,
+        metalness: 0.02,
+      });
+      const rugTopMesh = new THREE.Mesh(rugTopGeo, rugTopMat);
+      rugTopMesh.rotation.x = -Math.PI / 2;
+      rugTopMesh.scale.set(rugW, rugD, 1);
+      rugTopMesh.receiveShadow = true;
+
+      rugGroup = new THREE.Group();
+      rugGroup.add(rugBorderMesh, rugTopMesh);
+      rugGroup.position.set(0, getStillFloorY(initial.w, initial.hh), 0.35);
+      rugGroup.rotation.y = -0.03;
+      scene.add(rugGroup);
+      disposables.push(rugTex, rugBorderGeo, rugBorderMat, rugTopGeo, rugTopMat);
+    }
 
     // CANNON-ES Rigid-Body World — True Weightless Antigravity Float
     const world = new CANNON.World({
@@ -1398,7 +1442,14 @@
       } else {
         floorMesh.rotation.x = -Math.PI / 2;
         floorMesh.position.y =
-          activeVariant === 'stilllife' ? getStillFloorY(w, hh) : -hh + 0.15;
+          activeVariant === 'stilllife' ? getStillFloorY(w, hh) + 0.004 : -hh + 0.15;
+      }
+      if (rugGroup) {
+        rugGroup.position.y = getStillFloorY(w, hh);
+        const rw = w < 640 ? 7.2 : 11.8;
+        const rd = w < 640 ? 2.9 : 3.5;
+        rugGroup.children[0].scale.set(rw + 0.14, rd + 0.14, 1);
+        rugGroup.children[1].scale.set(rw, rd, 1);
       }
       floorBody.position.y = -hh + 0.35;
       ceilingBody.position.y = hh - 0.35;

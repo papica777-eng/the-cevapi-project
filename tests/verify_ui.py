@@ -39,7 +39,7 @@ async def verify() -> None:
         async with async_playwright() as p:
             browser = await p.chromium.launch(headless=True)
             page = await browser.new_page(viewport={"width": 1440, "height": 900})
-            page.set_default_timeout(8000)
+            page.set_default_timeout(15000)
             page.on("pageerror", lambda err: errors.append(str(err)))
             page.on(
                 "requestfailed",
@@ -114,9 +114,10 @@ async def verify() -> None:
             assert await page.locator("section.majors-3d.is-flatlay.is-vintage70s").count() == 1
 
             await select_variant("option3")
-            await page.wait_for_timeout(450)
+            await page.wait_for_timeout(3400)
             assert await page.evaluate("() => document.documentElement.dataset.siteMode") == "option3"
             assert await page.locator("section.majors-3d").count() == 1
+            await page.screenshot(path=str(ART_DIR / "verify_v3_desktop.png"))
 
             await select_variant("option2")
             await page.wait_for_timeout(1400)
@@ -198,6 +199,10 @@ async def verify() -> None:
             )
             assert not overflow_mobile, "Horizontal overflow detected on mobile (375x812)"
             await page.screenshot(path=str(ART_DIR / "verify_v4_mobile.png"))
+
+            await page.goto(f"{url}?mode=3", wait_until="domcontentloaded")
+            await page.wait_for_timeout(3400)
+            await page.screenshot(path=str(ART_DIR / "verify_v3_mobile.png"))
 
             await page.goto(f"{url}?mode=6", wait_until="domcontentloaded")
             await page.wait_for_timeout(2400)
