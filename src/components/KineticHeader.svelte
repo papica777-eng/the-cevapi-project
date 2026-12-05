@@ -3,8 +3,22 @@
   import YugoWordmark from './YugoWordmark.svelte';
 
   let menuOpen = $state(false);
+  let modeOpen = $state(false);
   let bagCount = $state(0);
   let morphIdx = $state(0);
+
+  const VARIANT_OPTIONS = [
+    { id: 'option1', num: '01', label: '01 · Classic Burgundy' },
+    { id: 'option2', num: '02', label: '02 · Falling 3D Objects' },
+    { id: 'option3', num: '03', label: '03 · Still-Life Floor' },
+    { id: 'option4', num: '04', label: '04 · Aged Newsprint' },
+    { id: 'option5', num: '05', label: '05 · 70s Print Gallery' },
+    { id: 'option6', num: '06', label: '06 · Archival Poster' },
+  ] as const;
+
+  const activeVariantNum = $derived(
+    VARIANT_OPTIONS.find((v) => v.id === siteMode.current)?.num ?? '04'
+  );
 
   const isClassic = $derived(siteMode.current === 'option1');
   const isCalmLogo = $derived(
@@ -57,6 +71,7 @@
   });
 
   function toggleMenu() {
+    modeOpen = false;
     menuOpen = !menuOpen;
   }
 
@@ -64,19 +79,34 @@
     menuOpen = false;
   }
 
+  function selectVariant(id: (typeof VARIANT_OPTIONS)[number]['id']) {
+    setSiteMode(id);
+    modeOpen = false;
+  }
+
   function openRetailBag() {
     menuOpen = false;
+    modeOpen = false;
     window.dispatchEvent(new CustomEvent('cevapi:open-bag'));
   }
 
   function handleKeydown(e: KeyboardEvent) {
-    if (e.key === 'Escape' && menuOpen) {
-      menuOpen = false;
+    if (e.key === 'Escape') {
+      if (menuOpen) menuOpen = false;
+      if (modeOpen) modeOpen = false;
+    }
+  }
+
+  function handleWindowClick(e: MouseEvent) {
+    if (!modeOpen) return;
+    const target = e.target as HTMLElement | null;
+    if (!target?.closest('.k-mode-dropdown')) {
+      modeOpen = false;
     }
   }
 </script>
 
-<svelte:window onkeydown={handleKeydown} />
+<svelte:window onkeydown={handleKeydown} onclick={handleWindowClick} />
 
 <header class="k-header">
   <div class="container k-header__inner">
@@ -121,73 +151,39 @@
     </a>
 
     <div class="k-header__actions">
-      <div class="k-mode-switch" role="group" aria-label="Design Variant">
+      <div class="k-mode-dropdown">
         <button
           type="button"
-          class="k-mode-btn"
-          class:is-active={siteMode.current === 'option1'}
-          data-mode-btn="option1"
-          aria-pressed={siteMode.current === 'option1'}
-          onclick={() => setSiteMode('option1')}
-          title="Version 1: Classic Burgundy & Falling Tetra Paks"
+          class="k-mode-trigger"
+          aria-expanded={modeOpen}
+          aria-haspopup="menu"
+          aria-label={`Switch design variant (current ${activeVariantNum})`}
+          onclick={() => {
+            menuOpen = false;
+            modeOpen = !modeOpen;
+          }}
         >
-          01
+          <span>{activeVariantNum}</span>
+          <span class="k-mode-trigger__caret" aria-hidden="true">&#9662;</span>
         </button>
-        <button
-          type="button"
-          class="k-mode-btn"
-          class:is-active={siteMode.current === 'option2'}
-          data-mode-btn="option2"
-          aria-pressed={siteMode.current === 'option2'}
-          onclick={() => setSiteMode('option2')}
-          title="Version 2: Open-Space Antigravity Float"
-        >
-          02
-        </button>
-        <button
-          type="button"
-          class="k-mode-btn"
-          class:is-active={siteMode.current === 'option3'}
-          data-mode-btn="option3"
-          aria-pressed={siteMode.current === 'option3'}
-          onclick={() => setSiteMode('option3')}
-          title="Version 3: Still-Life Sculpture Drop"
-        >
-          03
-        </button>
-        <button
-          type="button"
-          class="k-mode-btn"
-          class:is-active={siteMode.current === 'option4'}
-          data-mode-btn="option4"
-          aria-pressed={siteMode.current === 'option4'}
-          onclick={() => setSiteMode('option4')}
-          title="Version 4: Museum Gallery Flat-Lay"
-        >
-          04
-        </button>
-        <button
-          type="button"
-          class="k-mode-btn"
-          class:is-active={siteMode.current === 'option5'}
-          data-mode-btn="option5"
-          aria-pressed={siteMode.current === 'option5'}
-          onclick={() => setSiteMode('option5')}
-          title="Version 5: 1970s Print-Vintage Gallery"
-        >
-          05
-        </button>
-        <button
-          type="button"
-          class="k-mode-btn"
-          class:is-active={siteMode.current === 'option6'}
-          data-mode-btn="option6"
-          aria-pressed={siteMode.current === 'option6'}
-          onclick={() => setSiteMode('option6')}
-          title="Version 6: 1976 K67 & Fićo Archival Poster"
-        >
-          06
-        </button>
+
+        {#if modeOpen}
+          <div class="k-mode-menu" role="menu" aria-label="Design Variants">
+            {#each VARIANT_OPTIONS as opt}
+              <button
+                type="button"
+                role="menuitemradio"
+                class="k-mode-btn"
+                class:is-active={siteMode.current === opt.id}
+                data-mode-btn={opt.id}
+                aria-checked={siteMode.current === opt.id}
+                onclick={() => selectVariant(opt.id)}
+              >
+                {opt.label}
+              </button>
+            {/each}
+          </div>
+        {/if}
       </div>
 
       <button
@@ -282,17 +278,55 @@
     }
   }
 
-  .k-mode-switch {
+  .k-mode-dropdown {
+    position: relative;
+  }
+
+  .k-mode-trigger {
+    appearance: none;
     display: inline-flex;
-    align-items: stretch;
+    align-items: center;
+    gap: 0.32rem;
     border: 2px solid #0d0d0d;
     background: #ffffff;
+    color: #0d0d0d;
     box-shadow: 4px 4px 0 #0d0d0d;
     min-height: 46px;
+    padding: 0 0.72rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: background-color 0.14s ease, color 0.14s ease;
+
+    &:hover {
+      background: #f4a917;
+    }
+
+    &__caret {
+      font-size: 0.65rem;
+      line-height: 1;
+    }
 
     @media (max-width: 440px) {
       min-height: 40px;
+      padding: 0 0.56rem;
+      font-size: 0.7rem;
     }
+  }
+
+  .k-mode-menu {
+    position: absolute;
+    top: calc(100% + 0.45rem);
+    right: 0;
+    min-width: 218px;
+    display: flex;
+    flex-direction: column;
+    border: 2px solid #0d0d0d;
+    background: #faf6ee;
+    box-shadow: 5px 5px 0 #0d0d0d;
+    z-index: 120;
   }
 
   .k-mode-btn {
@@ -302,15 +336,16 @@
     color: #0d0d0d;
     font-family: 'IBM Plex Mono', monospace;
     font-size: 0.72rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    padding: 0 0.62rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    padding: 0.58rem 0.78rem;
+    text-align: left;
     cursor: pointer;
     white-space: nowrap;
     transition: background-color 0.14s ease, color 0.14s ease;
 
     &:not(:last-child) {
-      border-right: 2px solid #0d0d0d;
+      border-bottom: 1px solid rgba(13, 13, 13, 0.14);
     }
 
     &:hover:not(.is-active) {
@@ -320,28 +355,6 @@
     &.is-active {
       background: #5e0f1d;
       color: #f4a917;
-    }
-
-    &__short {
-      display: none;
-    }
-
-    @media (max-width: 680px) {
-      padding: 0 0.42rem;
-      font-size: 0.68rem;
-
-      &__full {
-        display: none;
-      }
-      &__short {
-        display: inline;
-      }
-    }
-
-    @media (max-width: 480px) {
-      padding: 0 0.24rem;
-      font-size: 0.58rem;
-      letter-spacing: 0.02em;
     }
   }
 
@@ -359,13 +372,13 @@
   }
 
   :global(html[data-site-mode='option2']) .k-logo,
-  :global(html[data-site-mode='option2']) .k-mode-switch,
+  :global(html[data-site-mode='option2']) .k-mode-trigger,
   :global(html[data-site-mode='option2']) .k-bag-btn,
   :global(html[data-site-mode='option3']) .k-logo,
-  :global(html[data-site-mode='option3']) .k-mode-switch,
+  :global(html[data-site-mode='option3']) .k-mode-trigger,
   :global(html[data-site-mode='option3']) .k-bag-btn,
   :global(html[data-site-mode='option4']) .k-logo,
-  :global(html[data-site-mode='option4']) .k-mode-switch,
+  :global(html[data-site-mode='option4']) .k-mode-trigger,
   :global(html[data-site-mode='option4']) .k-bag-btn {
     border: 1px solid rgba(13, 13, 13, 0.16);
     box-shadow: none;
@@ -373,15 +386,32 @@
     backdrop-filter: blur(10px);
   }
 
-  :global(html[data-site-mode='option5']) .k-mode-switch,
+  :global(html[data-site-mode='option2']) .k-mode-menu,
+  :global(html[data-site-mode='option3']) .k-mode-menu,
+  :global(html[data-site-mode='option4']) .k-mode-menu {
+    border: 1px solid rgba(13, 13, 13, 0.18);
+    box-shadow: 0 14px 32px rgba(13, 13, 13, 0.14);
+    background: rgba(250, 246, 238, 0.96);
+    backdrop-filter: blur(12px);
+  }
+
+  :global(html[data-site-mode='option5']) .k-mode-trigger,
   :global(html[data-site-mode='option5']) .k-bag-btn,
-  :global(html[data-site-mode='option6']) .k-mode-switch,
+  :global(html[data-site-mode='option6']) .k-mode-trigger,
   :global(html[data-site-mode='option6']) .k-bag-btn {
     border: 1px solid rgba(43, 24, 16, 0.2);
     box-shadow: none;
     background: rgba(246, 241, 227, 0.88);
     color: #2b1810;
     backdrop-filter: blur(10px);
+  }
+
+  :global(html[data-site-mode='option5']) .k-mode-menu,
+  :global(html[data-site-mode='option6']) .k-mode-menu {
+    border: 1px solid rgba(43, 24, 16, 0.22);
+    box-shadow: 0 14px 32px rgba(43, 24, 16, 0.16);
+    background: rgba(246, 241, 227, 0.97);
+    backdrop-filter: blur(12px);
   }
 
   :global(html[data-site-mode='option5']) .k-mode-btn,
@@ -393,17 +423,6 @@
   :global(html[data-site-mode='option6']) .k-mode-btn:hover:not(.is-active) {
     background: #e5a93b;
     color: #2b1810;
-  }
-
-  :global(html[data-site-mode='option2']) .k-mode-btn:not(:last-child),
-  :global(html[data-site-mode='option3']) .k-mode-btn:not(:last-child),
-  :global(html[data-site-mode='option4']) .k-mode-btn:not(:last-child) {
-    border-right: 1px solid rgba(13, 13, 13, 0.16);
-  }
-
-  :global(html[data-site-mode='option5']) .k-mode-btn:not(:last-child),
-  :global(html[data-site-mode='option6']) .k-mode-btn:not(:last-child) {
-    border-right: 1px solid rgba(43, 24, 16, 0.18);
   }
 
   :global(html[data-site-mode='option2']) .k-menu-btn,
@@ -459,9 +478,9 @@
     }
 
     @media (max-width: 480px) {
-      max-width: 92px;
-      padding: 0.18rem 0.15rem;
-      min-height: 36px;
+      max-width: 162px;
+      padding: 0.22rem 0.35rem;
+      min-height: 40px;
     }
 
     &__mark {
@@ -469,7 +488,7 @@
       display: block;
 
       @media (max-width: 480px) {
-        width: 88px;
+        width: 144px;
       }
     }
 

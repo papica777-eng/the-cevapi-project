@@ -19,9 +19,10 @@ class QuietHandler(http.server.SimpleHTTPRequestHandler):
         pass
 
 
-def start_server() -> tuple[socketserver.TCPServer, int]:
+def start_server() -> tuple[socketserver.ThreadingTCPServer, int]:
     handler = functools.partial(QuietHandler, directory=str(DOCS))
-    httpd = socketserver.TCPServer(("127.0.0.1", 0), handler)
+    httpd = socketserver.ThreadingTCPServer(("127.0.0.1", 0), handler)
+    httpd.daemon_threads = True
     port = httpd.server_address[1]
     thread = threading.Thread(target=httpd.serve_forever, daemon=True)
     thread.start()
@@ -38,6 +39,7 @@ async def verify() -> None:
         async with async_playwright() as p:
             browser = await p.chromium.launch(headless=True)
             page = await browser.new_page(viewport={"width": 1440, "height": 900})
+            page.set_default_timeout(8000)
             page.on("pageerror", lambda err: errors.append(str(err)))
             page.on(
                 "requestfailed",
@@ -51,8 +53,8 @@ async def verify() -> None:
                 ),
             )
 
-            await page.goto(url, wait_until="networkidle")
-            await page.wait_for_timeout(1200)
+            await page.goto(url, wait_until="domcontentloaded")
+            await page.wait_for_timeout(1500)
 
             await page.evaluate(
                 """async () => {
@@ -73,8 +75,8 @@ async def verify() -> None:
             )
             assert not broken, f"Broken images: {broken}"
 
-            # Assert calm minimalism + hairline 01 | 02 | 03 | 04 | 05 | 06 switcher defaulting to option4
-            assert await page.locator("button[data-mode-btn]").count() == 6, "Expected 01 | 02 | 03 | 04 | 05 | 06 switcher buttons"
+            # Assert calm minimalism + compact right-side variant dropdown defaulting to option4
+            assert await page.locator("button.k-mode-trigger").count() == 1, "Expected compact variant dropdown trigger"
             default_mode = await page.evaluate("() => document.documentElement.dataset.siteMode")
             assert default_mode == "option4", f"Expected default mode option4, got: {default_mode}"
             assert await page.locator("section.majors-3d.is-flatlay.is-newsprint").count() == 1, "Expected Version 4 aged newsprint hero"
@@ -94,35 +96,41 @@ async def verify() -> None:
             # Capture Version 4 (Aged Newsprint + Rainbow + K67/Fićo + 3D Iskra Clock) desktop screenshot
             await page.screenshot(path=str(ART_DIR / "verify_v4_desktop.png"))
 
-            # Verify switching across 06, 05, 03, 02, 01 and back to 04
-            await page.click("button[data-mode-btn='option6']")
+            async def select_variant(opt_id: str) -> None:
+                await page.click("button.k-mode-trigger")
+                await page.wait_for_timeout(150)
+                await page.click(f"button[data-mode-btn='{opt_id}']")
+
+            # Verify switching across 06, 05, 03, 02, 01 and back to 04 via dropdown
+            await select_variant("option6")
             await page.wait_for_timeout(2400)
             assert await page.evaluate("() => document.documentElement.dataset.siteMode") == "option6"
             assert await page.locator("section.v6-poster-hero").count() == 1
             await page.screenshot(path=str(ART_DIR / "verify_v6_desktop.png"))
 
-            await page.click("button[data-mode-btn='option5']")
+            await select_variant("option5")
             await page.wait_for_timeout(450)
             assert await page.evaluate("() => document.documentElement.dataset.siteMode") == "option5"
             assert await page.locator("section.majors-3d.is-flatlay.is-vintage70s").count() == 1
 
-            await page.click("button[data-mode-btn='option3']")
+            await select_variant("option3")
             await page.wait_for_timeout(450)
             assert await page.evaluate("() => document.documentElement.dataset.siteMode") == "option3"
             assert await page.locator("section.majors-3d").count() == 1
 
-            await page.click("button[data-mode-btn='option2']")
-            await page.wait_for_timeout(450)
+            await select_variant("option2")
+            await page.wait_for_timeout(1400)
             assert await page.evaluate("() => document.documentElement.dataset.siteMode") == "option2"
             assert await page.locator("section.majors-3d").count() == 1
+            await page.screenshot(path=str(ART_DIR / "verify_v2_desktop.png"))
 
-            await page.click("button[data-mode-btn='option1']")
+            await select_variant("option1")
             await page.wait_for_timeout(450)
             assert await page.evaluate("() => document.documentElement.dataset.siteMode") == "option1"
             assert await page.locator("section.k-hero#top").count() == 1
             assert await page.locator("#nostalgia .n3d-stage").count() == 1
 
-            await page.click("button[data-mode-btn='option4']")
+            await select_variant("option4")
             await page.wait_for_timeout(450)
             assert await page.evaluate("() => document.documentElement.dataset.siteMode") == "option4"
 
@@ -183,15 +191,15 @@ async def verify() -> None:
 
             # Mobile viewport check (375x812) — Version 4 (newsprint + rainbow + K67/Fićo) + Version 6
             await page.set_viewport_size({"width": 375, "height": 812})
-            await page.goto(f"{url}?mode=4", wait_until="networkidle")
-            await page.wait_for_timeout(1200)
+            await page.goto(f"{url}?mode=4", wait_until="domcontentloaded")
+            await page.wait_for_timeout(1500)
             overflow_mobile = await page.evaluate(
                 "() => document.documentElement.scrollWidth > window.innerWidth"
             )
             assert not overflow_mobile, "Horizontal overflow detected on mobile (375x812)"
             await page.screenshot(path=str(ART_DIR / "verify_v4_mobile.png"))
 
-            await page.goto(f"{url}?mode=6", wait_until="networkidle")
+            await page.goto(f"{url}?mode=6", wait_until="domcontentloaded")
             await page.wait_for_timeout(2400)
             await page.screenshot(path=str(ART_DIR / "verify_v6_mobile.png"))
 

@@ -535,13 +535,16 @@
     floorBody.addShape(new CANNON.Plane());
     floorBody.quaternion.setFromEuler(-Math.PI / 2, 0, 0);
     floorBody.position.set(0, -initial.hh + 0.35, 0);
-    world.addBody(floorBody);
 
     const ceilingBody = new CANNON.Body({ mass: 0, material: wallPhysMat });
     ceilingBody.addShape(new CANNON.Plane());
     ceilingBody.quaternion.setFromEuler(Math.PI / 2, 0, 0);
     ceilingBody.position.set(0, initial.hh - 0.35, 0);
-    world.addBody(ceilingBody);
+
+    if (activeVariant !== 'float') {
+      world.addBody(floorBody);
+      world.addBody(ceilingBody);
+    }
 
     const leftWall = new CANNON.Body({ mass: 0, material: wallPhysMat });
     leftWall.addShape(new CANNON.Plane());
@@ -1182,15 +1185,10 @@
         2150
       );
     } else {
-      // VERSION 2: Curated perimeter coordinates leaving generous calm open gallery space in the center
-      const PERIMETER_SLOTS: Array<[number, number]> = [
-        [-0.82, 0.44],
-        [0.82, 0.44],
-        [-0.84, -0.34],
-        [0.84, -0.32],
-        [0.02, -0.76],
-      ];
+      // VERSION 2 (Restored Brutal Antigravity Studio): 17 interactive floating retro objects
+      // (5 Tetra Paks + 5 Detailed Toy Pistols + 3 1964 Shield Emblems + 4 Audio Cassettes)
       let slotIdx = 0;
+      const totalSlots = 17;
 
       function addEntry(
         mesh: THREE.Object3D,
@@ -1206,11 +1204,17 @@
         });
         scene.add(mesh);
 
-        const [nx, ny] = PERIMETER_SLOTS[slotIdx % PERIMETER_SLOTS.length];
+        const cols = initial.w < 640 ? 4 : 5;
+        const rows = Math.ceil(totalSlots / cols);
+        const col = slotIdx % cols;
+        const row = Math.floor(slotIdx / cols);
         slotIdx++;
 
-        const sx = nx * spreadX;
-        const sy = ny * spreadY;
+        let sx = (((col + 0.5) / cols) * 2 - 1) * spreadX + (Math.random() - 0.5) * 0.45;
+        let sy = (((row + 0.5) / rows) * 2 - 1) * spreadY + (Math.random() - 0.5) * 0.45;
+        if (Math.abs(sx) < 1.9 && sy > 0.2) {
+          sy = -Math.abs(sy) - 0.85;
+        }
 
         const body = new CANNON.Body({
           mass,
@@ -1219,14 +1223,13 @@
           angularDamping: 0.03,
         });
         body.addShape(shape);
-        body.position.set(sx, sy, (Math.random() * 2 - 1) * 1.4);
+        body.position.set(sx, sy, (Math.random() * 2 - 1) * 1.6);
 
-        const angle = Math.random() * Math.PI * 2;
-        const drift = 0.24 + Math.random() * 0.24;
+        const fallSpeed = -(0.55 + Math.random() * 0.45);
         body.velocity.set(
-          Math.cos(angle) * drift,
-          Math.sin(angle) * drift,
-          (Math.random() - 0.5) * 0.12
+          (Math.random() - 0.5) * 0.36,
+          fallSpeed,
+          (Math.random() - 0.5) * 0.14
         );
         body.quaternion.setFromEuler(
           Math.random() * Math.PI,
@@ -1234,28 +1237,37 @@
           Math.random() * Math.PI
         );
         body.angularVelocity.set(
-          (Math.random() - 0.5) * 0.28,
-          (Math.random() - 0.5) * 0.28,
-          (Math.random() - 0.5) * 0.22
+          (Math.random() - 0.5) * 0.36,
+          (Math.random() - 0.5) * 0.36,
+          (Math.random() - 0.5) * 0.28
         );
         world.addBody(body);
         entries.push({ mesh, body, radius });
       }
 
-      // Curated calm open-space set: 5 key retro pieces + hero Iskra clock
-      for (let i = 0; i < 2; i++) {
+      // 5 Glossy 3D ORIGIGI Tetra Pak pyramids
+      for (let i = 0; i < 5; i++) {
         const m = new THREE.Mesh(tetraGeo, tetraMats[i % tetraMats.length]);
         addEntry(m, new CANNON.Sphere(0.59), 1.0, 0.66);
       }
 
-      const pistol = createToyPistolGroup(true);
-      addEntry(pistol, new CANNON.Box(new CANNON.Vec3(0.78, 0.44, 0.15)), 1.1, 0.74);
+      // 5 Detailed Multi-Part 3D Retro Toy Dart Pistols
+      for (let i = 0; i < 5; i++) {
+        const pistol = createToyPistolGroup(i % 2 === 0);
+        addEntry(pistol, new CANNON.Box(new CANNON.Vec3(0.78, 0.44, 0.15)), 1.1, 0.74);
+      }
 
-      const emblem = createCrestEmblemGroup();
-      addEntry(emblem, new CANNON.Box(new CANNON.Vec3(0.68, 0.82, 0.14)), 1.15, 0.78);
+      // 3 Glossy 3D "THE ĆEVAPI PROJECT SINCE 1964" Shield Emblems
+      for (let i = 0; i < 3; i++) {
+        const emblem = createCrestEmblemGroup();
+        addEntry(emblem, new CANNON.Box(new CANNON.Vec3(0.68, 0.82, 0.14)), 1.15, 0.78);
+      }
 
-      const cassetteMesh = new THREE.Mesh(cassetteGeo, cassetteMatSets[0]);
-      addEntry(cassetteMesh, new CANNON.Box(new CANNON.Vec3(0.68, 0.42, 0.12)), 0.95, 0.68);
+      // 4 Retro 1970s Audio Cassettes
+      for (let i = 0; i < 4; i++) {
+        const m = new THREE.Mesh(cassetteGeo, cassetteMatSets[i % cassetteMatSets.length]);
+        addEntry(m, new CANNON.Box(new CANNON.Vec3(0.68, 0.42, 0.12)), 0.95, 0.68);
+      }
     }
 
     // Full Mouse & Touch Grab / Drag / Fling + Hover Push Interactivity
@@ -1493,26 +1505,34 @@
         }
       } else {
         for (const en of entries) {
-          // Calm gallery-pace Antigravity cruise
+          // Continuous slow-motion Antigravity fall (respawns seamlessly at top)
           if (en.body !== grabbedBody) {
-            const speed = en.body.velocity.length();
-            if (speed < 0.2) {
-              const ang = Math.random() * Math.PI * 2;
-              en.body.velocity.set(
-                Math.cos(ang) * 0.36,
-                Math.sin(ang) * 0.36,
-                (Math.random() - 0.5) * 0.08
-              );
-            } else if (speed > 1.8) {
-              en.body.velocity.scale(1.8 / speed, en.body.velocity);
+            if (en.body.velocity.y > -0.42) {
+              en.body.velocity.y -= 0.8 * dt;
+            } else if (en.body.velocity.y < -1.35) {
+              en.body.velocity.y = -1.35;
+            }
+            if (Math.abs(en.body.velocity.x) > 0.7) {
+              en.body.velocity.x *= 0.96;
             }
 
-            if (Math.abs(en.body.position.x) > hw + 1.5 || Math.abs(en.body.position.y) > hh + 1.5) {
+            if (en.body.position.y < -hh - 1.45) {
               en.body.position.set(
-                Math.max(-hw + 1, Math.min(hw - 1, en.body.position.x)),
-                Math.max(-hh + 1, Math.min(hh - 1, en.body.position.y)),
-                0
+                (Math.random() * 2 - 1) * Math.max(1.4, hw - 0.85),
+                hh + 1.45 + Math.random() * 0.8,
+                (Math.random() * 2 - 1) * 1.4
               );
+              en.body.velocity.set(
+                (Math.random() - 0.5) * 0.36,
+                -(0.55 + Math.random() * 0.45),
+                (Math.random() - 0.5) * 0.14
+              );
+            } else if (en.body.position.y > hh + 2.4) {
+              en.body.position.y = hh + 1.4;
+            }
+
+            if (Math.abs(en.body.position.x) > hw + 1.5) {
+              en.body.position.x = Math.max(-hw + 0.9, Math.min(hw - 0.9, en.body.position.x));
             }
           }
           en.mesh.position.set(en.body.position.x, en.body.position.y, en.body.position.z);
