@@ -14,9 +14,10 @@
   let minutesDeg = $state(60);
   let secondsDeg = $state(210);
 
-  // Normalized mouse parallax (-1..1)
+  // Normalized mouse parallax (-1..1) & scroll curtain parallax
   let mouseX = $state(0);
   let mouseY = $state(0);
+  let scrollY = $state(0);
 
   let touchStartX = 0;
 
@@ -205,10 +206,22 @@
   const displayMinuteDeg = $derived(activeSection ? SECTION_ANGLES[activeSection] : minutesDeg);
 </script>
 
-<svelte:window onmousemove={handleMouseMove} />
+<svelte:window onmousemove={handleMouseMove} bind:scrollY={scrollY} />
 
 <section class="mode7-hero" id="nostalgia" aria-label="01 Nostalgia — Interactive Iskra Clock Dial">
   <h1 class="sr-only">The Ćevapi Project — Interactive Iskra Clock</h1>
+
+  <!-- 1970s Origigi Grease-Paper Side Curtains (open outward on scroll) -->
+  <div
+    class="m7-curtain m7-curtain--left"
+    style={`background-image: url(${asset('images/origigi-grease-paper.webp')}); transform: translateX(${-Math.min(scrollY * 0.28, 160)}px);`}
+    aria-hidden="true"
+  ></div>
+  <div
+    class="m7-curtain m7-curtain--right"
+    style={`background-image: url(${asset('images/origigi-grease-paper.webp')}); transform: translateX(${Math.min(scrollY * 0.28, 160)}px);`}
+    aria-hidden="true"
+  ></div>
 
   <div class="m7-stage">
     <div class="m7-dial-wrap" ontouchstart={onDialTouchStart} ontouchend={onDialTouchEnd}>
@@ -381,6 +394,7 @@
 <style lang="scss">
   $bg-cream: #f6f1e7;
   $ink: #1a1816;
+  $burgundy: #5e0f1d;
   $iskra-orange: #e86b24;
 
   .mode7-hero {
@@ -395,6 +409,34 @@
     padding: clamp(5.2rem, 10vh, 6.4rem) clamp(1.25rem, 3.5vw, 2.5rem) 1.6rem;
     overflow: hidden;
     border-bottom: 1px solid rgba($ink, 0.1);
+  }
+
+  .m7-curtain {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: clamp(64px, 7vw, 112px);
+    background-size: 100% auto;
+    background-repeat: repeat-y;
+    z-index: 1;
+    pointer-events: none;
+    will-change: transform;
+    transition: transform 0.08s linear;
+
+    &--left {
+      left: 0;
+      border-right: 2px solid $burgundy;
+    }
+
+    &--right {
+      right: 0;
+      border-left: 2px solid $burgundy;
+      background-position: right top;
+    }
+
+    @media (max-width: 768px) {
+      display: none;
+    }
   }
 
   .m7-stage {
@@ -454,12 +496,12 @@
 
     &:hover,
     &.active {
-      color: $iskra-orange;
+      color: $burgundy;
 
       .dot {
         background: $iskra-orange;
         transform: scale(1.6);
-        box-shadow: 0 0 0 4px rgba(232, 107, 36, 0.18);
+        box-shadow: 0 0 0 4px rgba(232, 107, 36, 0.22);
       }
     }
 
@@ -703,14 +745,14 @@
 
       &:hover {
         opacity: 1;
-        color: $iskra-orange;
+        color: $burgundy;
       }
     }
   }
 
   .m7-sound-btn {
     position: absolute;
-    right: clamp(1rem, 3vw, 2.2rem);
+    right: clamp(5.4rem, 9vw, 8.8rem);
     bottom: 1.4rem;
     z-index: 10;
     background: transparent;
@@ -724,8 +766,8 @@
     cursor: pointer;
 
     &:hover {
-      border-color: $iskra-orange;
-      color: $iskra-orange;
+      border-color: $burgundy;
+      color: $burgundy;
     }
   }
 
